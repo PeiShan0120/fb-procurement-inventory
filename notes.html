@@ -136,6 +136,45 @@
     <div class="text-xs text-slate-500 mt-2">→ <strong class="text-red-400">Action taken:</strong> Applied open-diagram concept (interactive visual document with embedded diagrams, nested context). notes.html uses this layout. Applied interactive diagram-view to project.html with Mermaid.js embedded. Fits HW perfectly — visual system flow demos counts as demo evidence.</div>
   </div>
 
+  <!-- Prompt 7 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #7</span>
+      <span class="text-xs text-slate-500 mono">2026-12-06 · Session 2 · Mermaid Bug Report</span>
+      <span class="tag-red text-xs px-2 py-1 rounded-full">Bug Fix</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300">
+      "i see lots of Syntax error in text / mermaid version 10.9.8 in option 2"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-red-400">Action taken:</strong> Identified 5 root causes in Mermaid v10.9.8: (1) <code class="mono bg-black/30 px-1">GW --> OS &amp; PS &amp; ...</code> multi-target chains, (2) <code class="mono bg-black/30 px-1">OS &amp; PS &amp; ... --> PG</code> multi-source chains, (3) <code class="mono bg-black/30 px-1">M2 &amp; M4 -->|...| M6</code>, (4) <code class="mono bg-black/30 px-1">participant AG as LangGraph\nOrder Agent</code> with literal \n, (5) <code class="mono bg-black/30 px-1">K1 &amp; K2 --> G</code> and <code class="mono bg-black/30 px-1">I &amp; J --> K</code>. All split into individual edge statements. Fixed and committed (a27aaf6).</div>
+  </div>
+
+  <!-- Prompt 8 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #8</span>
+      <span class="text-xs text-slate-500 mono">2026-12-06 · Session 2 · IG Skills Implementation</span>
+      <span class="tag-purple text-xs px-2 py-1 rounded-full">Skills Research</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300">
+      "from the ig posts i gave you before, list how to implement the skill steps that posts, so I can use the skills or download the skill for you to use properly"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-green-400">Action taken:</strong> Mapped 3 Instagram reels to concrete implementation steps. Reel 1 (DeV1fyFiA8A) = AI Agent Office → <code class="mono bg-black/30 px-1">pip install crewai</code> or <code class="mono bg-black/30 px-1">pip install langgraph</code>. Reel 2 (Dfg9v40j_p7) = Diagram Design → Eraser.io, Mermaid Live, D2lang (<code class="mono bg-black/30 px-1">brew install d2</code>), VSCode extensions. Reel 3 (Df16YmuNEvI) = Open Diagram → already applied in project.html via Mermaid.js embed pattern. SVG pan-zoom extension noted for interactivity.</div>
+  </div>
+
+  <!-- Prompt 9 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #9</span>
+      <span class="text-xs text-slate-500 mono">2026-12-06 · Session 2 · Notes Auto-update Check</span>
+      <span class="tag-yellow text-xs px-2 py-1 rounded-full">Meta</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300">
+      "did you update this response into notes.html?"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-yellow-400">Action taken:</strong> Acknowledged miss — notes.html had not been updated after session resume. Added prompts #7, #8, #9, changelog entries, and committed. Standing instruction reinforced: auto-update notes.html after every session change, no reminder needed.</div>
+  </div>
+
   <!-- Standing Instruction -->
   <div class="card p-5 border border-blue-500/30 bg-blue-900/10">
     <div class="flex items-center gap-2 mb-3">
@@ -488,6 +527,21 @@
       <div class="text-xs text-slate-500 mono">2026-12-06 · Final</div>
       <div class="font-medium text-white mt-1">All files committed to git</div>
       <div class="text-sm text-slate-400">git add . && git commit -m "feat: complete SA+SD+Skills+Notes for Case 14 AgriSync"</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 2 — Bug Fix</div>
+      <div class="font-medium text-white mt-1">Fixed all Mermaid v10.9.8 syntax errors in project.html</div>
+      <div class="text-sm text-slate-400">5 fixes: multi-target/source <code class="mono bg-black/30 px-1 text-xs">&amp;</code> chains split into individual edges (L2 Container, Module Design, RAG flow, Food Safety flow). Removed literal \n from sequenceDiagram participant alias. Committed a27aaf6, pushed to GitHub.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 2 — Skills Research</div>
+      <div class="font-medium text-white mt-1">Instagram reels → concrete skill implementation steps documented</div>
+      <div class="text-sm text-slate-400">Reel DeV1fyFiA8A → AI Agent Office (CrewAI / LangGraph install steps). Reel Dfg9v40j_p7 → Diagram Design (Eraser.io, D2lang, Mermaid Live, VSCode extensions). Reel Df16YmuNEvI → Open Diagram (already applied in project.html, svg-pan-zoom noted).</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 2 — Auto-update</div>
+      <div class="font-medium text-white mt-1">notes.html back-updated with Prompts #7–#9 and changelog</div>
+      <div class="text-sm text-slate-400">Standing instruction reminder: notes.html auto-updates every session — no prompt needed. Committed and pushed.</div>
     </div>
   </div>
 </div>
