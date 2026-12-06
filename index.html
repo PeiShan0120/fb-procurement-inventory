@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSync — 農產品批發採購與庫存管理系統</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#0f0f1a; color:#e2e8f0; }
+  .gradient-text { background:linear-gradient(135deg,#60a5fa,#a78bfa,#4ade80); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:16px; transition:all .2s; }
+  .card:hover { background:rgba(255,255,255,0.08); border-color:rgba(96,165,250,0.4); transform:translateY(-2px); box-shadow:0 8px 32px rgba(96,165,250,0.15); }
+  .badge { display:inline-block; padding:2px 10px; border-radius:9999px; font-size:0.7rem; font-weight:600; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Hero -->
+<div class="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+  <div class="mb-6">
+    <span class="badge bg-green-900/60 text-green-400 border border-green-500/30 mb-4">Case 14 · NYCU GMBA Gen AI Course 2026</span>
+  </div>
+  <h1 class="text-5xl md:text-6xl font-black mb-4">
+    <span class="gradient-text">AgriSync</span>
+  </h1>
+  <p class="text-xl md:text-2xl font-light text-slate-300 mb-2">農產品批發採購與庫存管理系統</p>
+  <p class="text-sm text-slate-500 mb-12 max-w-xl">Agricultural Wholesale Procurement & Inventory Management Platform — Full SDD + AI Workflow + ROI Analysis</p>
+
+  <!-- Main Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl w-full mb-12">
+
+    <a href="project.html" class="card p-7 text-left group">
+      <div class="text-4xl mb-4">📐</div>
+      <h2 class="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition">Final Project SDD</h2>
+      <p class="text-sm text-slate-400 leading-relaxed mb-4">System Design Document — Architecture, Modules, DB, APIs, AI Workflows, Exception Handling, Demo, ROI/NPV.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge bg-blue-900/50 text-blue-400">Architecture</span>
+        <span class="badge bg-purple-900/50 text-purple-400">AI Workflow</span>
+        <span class="badge bg-green-900/50 text-green-400">ROI/NPV</span>
+      </div>
+    </a>
+
+    <a href="skills.html" class="card p-7 text-left group">
+      <div class="text-4xl mb-4">🛠</div>
+      <h2 class="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition">Skills Toolkit</h2>
+      <p class="text-sm text-slate-400 leading-relaxed mb-4">60+ tools & GitHub repos — AI Agent Frameworks, LLM APIs, Diagram Tools, Marketing AI, Backend, AgriTech, Finance.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge bg-blue-900/50 text-blue-400">LangGraph</span>
+        <span class="badge bg-purple-900/50 text-purple-400">CrewAI</span>
+        <span class="badge bg-yellow-900/50 text-yellow-400">HeyGen</span>
+      </div>
+    </a>
+
+    <a href="notes.html" class="card p-7 text-left group">
+      <div class="text-4xl mb-4">📝</div>
+      <h2 class="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition">Session Notes</h2>
+      <p class="text-sm text-slate-400 leading-relaxed mb-4">Living session log — all prompts, key decisions, resources found, AI Agent Office design, Change Log.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge bg-green-900/50 text-green-400">9 Prompts</span>
+        <span class="badge bg-red-900/50 text-red-400">Change Log</span>
+        <span class="badge bg-blue-900/50 text-blue-400">Decisions</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl w-full mb-12">
+    <div class="bg-white/5 rounded-xl p-4 text-center">
+      <div class="text-2xl font-black text-blue-400">NT$9.9M</div>
+      <div class="text-xs text-slate-500 mt-1">5-Year NPV</div>
+    </div>
+    <div class="bg-white/5 rounded-xl p-4 text-center">
+      <div class="text-2xl font-black text-green-400">148%</div>
+      <div class="text-xs text-slate-500 mt-1">IRR</div>
+    </div>
+    <div class="bg-white/5 rounded-xl p-4 text-center">
+      <div class="text-2xl font-black text-purple-400">6.7mo</div>
+      <div class="text-xs text-slate-500 mt-1">Payback Period</div>
+    </div>
+    <div class="bg-white/5 rounded-xl p-4 text-center">
+      <div class="text-2xl font-black text-yellow-400">NT$150M</div>
+      <div class="text-xs text-slate-500 mt-1">Taiwan TAM</div>
+    </div>
+  </div>
+
+  <!-- Tech Stack Pills -->
+  <div class="flex flex-wrap justify-center gap-2 max-w-2xl">
+    <span class="text-xs text-slate-500 mr-2 self-center">Tech Stack:</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">FastAPI</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">PostgreSQL</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">Redis</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">LangGraph</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">Claude claude-sonnet-4-6</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">LINE Bot SDK</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">AWS ECS Fargate</span>
+    <span class="badge bg-white/5 text-slate-300 border border-white/10">Prophet</span>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="border-t border-white/10 px-6 py-4 text-center text-xs text-slate-600">
+  AgriSync · Case 14 · 農產品批發採購與庫存管理系統 · NYCU GMBA Gen AI System Design Course 2026 ·
+  <a href="https://github.com/PeiShan0120/fb-procurement-inventory" target="_blank" class="text-slate-500 hover:text-blue-400 transition ml-2">GitHub ↗</a>
+</div>
+
+</body>
+</html>
