@@ -593,7 +593,7 @@ sequenceDiagram
     participant AG as OrderAgent
     participant CL as Claude API
     participant DB as PostgreSQL
-    participant S as Sales Rep (Human)
+    participant S as SalesRep
 
     L->>W: POST /webhook (message event)
     W->>AG: trigger parse_order_graph()
@@ -623,7 +623,7 @@ flowchart LR
     D --> E["季節性調整\n(節慶/天氣)"]
     E --> F["7日預測需求\n每SKU kg/件"]
     F --> G["比較現有\n在途採購量"]
-    G --> H{差距 >\n門檻?}
+    G --> H{"差距超門檻?"}
     H -->|Yes| I["生成採購建議\n草稿"]
     H -->|No| J["無需額外採購\n通知"]
     I --> K["採購主管\n審核核准"]
@@ -978,16 +978,16 @@ gantt
     title AgriSync Growth Roadmap
     dateFormat YYYY-MM
     section MVP
-    Core System Dev       :2027-01, 6M
-    PoC with 1 wholesaler :2027-04, 3M
+    Core System Dev       :2027-01, 2027-07
+    PoC with 1 wholesaler :2027-04, 2027-07
     section Taiwan Scale
-    5 paying clients      :2027-07, 3M
-    北農 Partnership      :2027-10, 2M
-    30 clients            :2028-01, 6M
+    5 paying clients      :2027-07, 2027-10
+    Partnership           :2027-10, 2027-12
+    30 clients            :2028-01, 2028-07
     section Regional
-    HK / Singapore        :2028-07, 6M
-    Vietnam / Thailand    :2029-01, 6M
-    200 clients           :2029-07, 6M
+    HK / Singapore        :2028-07, 2029-01
+    Vietnam / Thailand    :2029-01, 2029-07
+    200 clients           :2029-07, 2030-01
     </div>
   </div>
 </div>
