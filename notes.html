@@ -48,6 +48,7 @@
   <button class="nav-link text-sm whitespace-nowrap" onclick="showSection('agentoffice',this)">🤖 AI Agent Office</button>
   <button class="nav-link text-sm whitespace-nowrap" onclick="showSection('diagrams',this)">📊 Diagram Tools</button>
   <button class="nav-link text-sm whitespace-nowrap" onclick="showSection('changelog',this)">📋 Change Log</button>
+  <button class="nav-link text-sm whitespace-nowrap" onclick="showSection('skillsinventory',this)">📦 Skills Inventory</button>
 </div>
 
 <div class="max-w-5xl mx-auto px-6 py-8">
@@ -173,6 +174,32 @@
       "did you update this response into notes.html?"
     </div>
     <div class="text-xs text-slate-500 mt-2">→ <strong class="text-yellow-400">Action taken:</strong> Acknowledged miss — notes.html had not been updated after session resume. Added prompts #7, #8, #9, changelog entries, and committed. Standing instruction reinforced: auto-update notes.html after every session change, no reminder needed.</div>
+  </div>
+
+  <!-- Prompt 10 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #10</span>
+      <span class="text-xs text-slate-500 mono">2026-12-06 · Session 3 · Interactive Demo</span>
+      <span class="tag-red text-xs px-2 py-1 rounded-full">Final Project</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300">
+      "did you make the demo system for my final project?" → "A first, and then B afterward"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-red-400">Action taken:</strong> Built <code class="mono bg-black/30 px-1">demo.html</code> — fully self-contained browser demo with 3 scenario tabs: (1) Normal Flow LINE→CONFIRMED→SHIPPED→INVOICED, (2) EX-OD-001 Duplicate Order → Redis SHA256 hash BLOCKED, (3) EX-WH-002 Food Safety QC fail → QUARANTINED &lt;1s → P0 alarm → recall flow. Animated terminal output, JSON syntax highlighting, timeline dots with pulse animation, acceptance evidence panels. No backend required — pure JavaScript animation. Option B (FastAPI backend) deferred to next phase.</div>
+  </div>
+
+  <!-- Prompt 11 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #11</span>
+      <span class="text-xs text-slate-500 mono">2026-12-06 · Session 3 · Skill Creation + Inventory</span>
+      <span class="tag-purple text-xs px-2 py-1 rounded-full">Skills</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300">
+      "could you integrate the whole request, and create a skill for this, so I could use it in the future to do the same thing, and make a skills list that I have now into the note vercal"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-purple-400">Action taken:</strong> Created <code class="mono bg-black/30 px-1">~/.claude/commands/agrisync-sdd-demo.md</code> — a reusable <code class="mono bg-black/30 px-1">/agrisync-sdd-demo</code> skill capturing the full 9-phase workflow (requirements → SDD → demo → agents → skills install → Vercel deploy). Added Skills Inventory tab to notes.html showing all 436 commands, 378 agents, and 9 cloned repos. Added demo.html card to index.html. Committed and pushed all changes.</div>
   </div>
 
   <!-- Standing Instruction -->
@@ -543,6 +570,186 @@
       <div class="font-medium text-white mt-1">notes.html back-updated with Prompts #7–#9 and changelog</div>
       <div class="text-sm text-slate-400">Standing instruction reminder: notes.html auto-updates every session — no prompt needed. Committed and pushed.</div>
     </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 3 — Demo Build</div>
+      <div class="font-medium text-white mt-1">demo.html created — interactive 3-scenario browser demo</div>
+      <div class="text-sm text-slate-400">Scenario 1 (Normal), Scenario 2 (EX-OD-001 Duplicate Order), Scenario 3 (EX-WH-002 Food Safety). Animated terminal output, JSON syntax highlighting, timeline dots, acceptance evidence panels. Zero backend dependency.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 3 — Skill Created</div>
+      <div class="font-medium text-white mt-1">/agrisync-sdd-demo skill installed as Claude Code slash command</div>
+      <div class="text-sm text-slate-400">Created <code class="mono bg-black/30 px-1 text-xs">~/.claude/commands/agrisync-sdd-demo.md</code> — 9-phase workflow skill for future projects. Covers: requirements intake, multi-role agents, 5-HTML site, Mermaid v10.9.8 rules, sub-agents setup, skill installation, financial model, Vercel deploy.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-06 · Session 3 — Site Updated</div>
+      <div class="font-medium text-white mt-1">demo.html card added to index.html · Skills Inventory tab added to notes.html</div>
+      <div class="text-sm text-slate-400">index.html: new Demo card linking to demo.html. notes.html: new Skills Inventory tab showing 436 commands, 378 agents, 9 repos. Prompts #10–#11 added. All committed and pushed.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS INVENTORY SECTION -->
+<div id="skillsinventory" class="section space-y-6">
+  <h2 class="text-2xl font-bold text-white mb-2">📦 Skills Inventory</h2>
+  <p class="text-slate-400 text-sm mb-6">All Claude Code slash commands, sub-agents, and GitHub repos installed in this environment as of 2026-12-06.</p>
+
+  <!-- Summary Stats -->
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="card p-4 text-center">
+      <div class="text-3xl font-black text-blue-400">436</div>
+      <div class="text-sm text-slate-400 mt-1">Slash Commands</div>
+      <div class="text-xs text-slate-500 mono mt-1">~/.claude/commands/</div>
+    </div>
+    <div class="card p-4 text-center">
+      <div class="text-3xl font-black text-purple-400">378</div>
+      <div class="text-sm text-slate-400 mt-1">Sub-Agents</div>
+      <div class="text-xs text-slate-500 mono mt-1">~/.claude/agents/</div>
+    </div>
+    <div class="card p-4 text-center">
+      <div class="text-3xl font-black text-green-400">9</div>
+      <div class="text-sm text-slate-400 mt-1">GitHub Repos</div>
+      <div class="text-xs text-slate-500 mono mt-1">Cloned &amp; installed</div>
+    </div>
+  </div>
+
+  <!-- Commands Breakdown -->
+  <div class="card p-5">
+    <h3 class="font-semibold text-white mb-4">⚡ Slash Commands Breakdown (436 total)</h3>
+    <div class="space-y-3">
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-blue-300">ECC Skill Commands</div>
+          <div class="text-xs text-slate-400 mono mt-1">/ecc-skill-api-design, /ecc-skill-agentic-engineering, /ecc-skill-android-clean-architecture ... (328 total)</div>
+        </div>
+        <span class="tag-blue text-sm px-3 py-1 rounded-full font-bold">328</span>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-green-300">ECC Core Commands</div>
+          <div class="text-xs text-slate-400 mono mt-1">/code-review, /build-fix, /checkpoint, /epic-decompose, /feature-dev, /plan, /pr, /security-scan ... (99 total)</div>
+        </div>
+        <span class="tag-green text-sm px-3 py-1 rounded-full font-bold">99</span>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-purple-300">UI/UX Pro Max Skills</div>
+          <div class="text-xs text-slate-400 mono mt-1">/uiux-ui-ux-pro-max, /uiux-design, /uiux-brand, /uiux-design-system, /uiux-slides, /uiux-banner-design, /uiux-ui-styling</div>
+        </div>
+        <span class="tag-purple text-sm px-3 py-1 rounded-full font-bold">7</span>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-yellow-300">Custom / Utility Commands</div>
+          <div class="text-xs text-slate-400 mono mt-1">/stop-slop (quality), /teardown (refactoring), /agrisync-sdd-demo (this project workflow)</div>
+        </div>
+        <span class="tag-yellow text-sm px-3 py-1 rounded-full font-bold">2+1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agents Breakdown -->
+  <div class="card p-5">
+    <h3 class="font-semibold text-white mb-4">🤖 Sub-Agents Breakdown (378 total)</h3>
+    <div class="space-y-3">
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-purple-300">Agency Agents (msitarzewski)</div>
+          <div class="text-xs text-slate-400 mt-1">Design, research, marketing, engineering, product, legal, finance, academic, language, analytics agents</div>
+        </div>
+        <span class="tag-purple text-sm px-3 py-1 rounded-full font-bold">~306</span>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-blue-300">ECC Agents (affaan-m)</div>
+          <div class="text-xs text-slate-400 mt-1">Agentic OS, evaluation, security, harness, payment, gateway, sort agents</div>
+        </div>
+        <span class="tag-blue text-sm px-3 py-1 rounded-full font-bold">~72</span>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+        <div>
+          <div class="font-medium text-green-300">AgriSync Sub-Agents (this project)</div>
+          <div class="text-xs text-slate-400 mono mt-1">manager, frontend, backend, warehouse, settlement, data, devops, qa</div>
+        </div>
+        <span class="tag-green text-sm px-3 py-1 rounded-full font-bold">8</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repos -->
+  <div class="card p-5">
+    <h3 class="font-semibold text-white mb-4">📁 GitHub Repos Cloned (9 total)</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-green text-xs px-2 py-0.5 rounded-full">INSTALLED</span>
+          <span class="font-medium text-white text-sm">affaan-m/ECC</span>
+        </div>
+        <div class="text-xs text-slate-400">Agent harness OS. Installed via <code class="mono bg-black/30 px-1">bash install.sh --target claude</code>. Added 400+ skills + agents.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-green text-xs px-2 py-0.5 rounded-full">INSTALLED</span>
+          <span class="font-medium text-white text-sm">msitarzewski/agency-agents</span>
+        </div>
+        <div class="text-xs text-slate-400">306 domain sub-agents. Copied all <code class="mono bg-black/30 px-1">*.md</code> to <code class="mono bg-black/30 px-1">~/.claude/agents/</code>.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-green text-xs px-2 py-0.5 rounded-full">INSTALLED</span>
+          <span class="font-medium text-white text-sm">nextlevelbuilder/ui-ux-pro-max-skill</span>
+        </div>
+        <div class="text-xs text-slate-400">7 UI/UX design skills. Copied <code class="mono bg-black/30 px-1">SKILL.md</code> files to <code class="mono bg-black/30 px-1">~/.claude/commands/</code>.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-green text-xs px-2 py-0.5 rounded-full">INSTALLED</span>
+          <span class="font-medium text-white text-sm">hardikpandya/stop-slop</span>
+        </div>
+        <div class="text-xs text-slate-400"><code class="mono bg-black/30 px-1">/stop-slop</code> command for output quality enforcement.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-green text-xs px-2 py-0.5 rounded-full">INSTALLED</span>
+          <span class="font-medium text-white text-sm">elvarofficial/teardown</span>
+        </div>
+        <div class="text-xs text-slate-400"><code class="mono bg-black/30 px-1">/teardown</code> command for strategic code refactoring. npm installed with <code class="mono bg-black/30 px-1">--ignore-scripts</code>.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-yellow text-xs px-2 py-0.5 rounded-full">CLONED</span>
+          <span class="font-medium text-white text-sm">GENERAL009/Agent-Office</span>
+        </div>
+        <div class="text-xs text-slate-400">3D AI Agent Office visualizer (React Three Fiber). Requires <code class="mono bg-black/30 px-1">/plugin install agent-office</code> inside Claude Code. Node v26+ required.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-yellow text-xs px-2 py-0.5 rounded-full">CLONED</span>
+          <span class="font-medium text-white text-sm">thedotmack/claude-mem</span>
+        </div>
+        <div class="text-xs text-slate-400">Persistent memory across Claude sessions. <strong class="text-yellow-400">Note:</strong> Cloud sync option — review before enabling.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-yellow text-xs px-2 py-0.5 rounded-full">CLONED</span>
+          <span class="font-medium text-white text-sm">DeusData/codebase-memory-mcp</span>
+        </div>
+        <div class="text-xs text-slate-400">MCP server for codebase indexing and memory. Local-only, no cloud dependency.</div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-red text-xs px-2 py-0.5 rounded-full">RISKY</span>
+          <span class="font-medium text-white text-sm">OpenMontageInc/OpenMontage</span>
+        </div>
+        <div class="text-xs text-slate-400">Video montage tool. <strong class="text-red-400">Warning:</strong> Uses <code class="mono bg-black/30 px-1">curl | bash</code> install pattern. Do not run install script without review.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Skill Created -->
+  <div class="card p-5 border border-purple-500/30 bg-purple-900/10">
+    <h3 class="font-semibold text-purple-300 mb-3">✨ New Skill Created This Session</h3>
+    <div class="bg-black/30 rounded-lg p-4 mono text-sm text-green-400 mb-3">~/.claude/commands/agrisync-sdd-demo.md</div>
+    <p class="text-sm text-slate-300">Use <code class="mono bg-black/30 px-1 text-purple-300">/agrisync-sdd-demo</code> in any future Claude Code session to replicate this entire workflow: 9 phases from requirements intake → SDD → demo HTML → agents → Vercel deploy. Includes Mermaid v10.9.8 syntax rules, financial model template, and security checklist for installing external repos.</p>
   </div>
 </div>
 

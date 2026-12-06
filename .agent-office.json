@@ -1,0 +1,54 @@
+{
+  "team": [
+    { "id": "manager",    "name": "AgriSync PM" },
+    { "id": "frontend",   "name": "LINE Bot & Web" },
+    { "id": "backend",    "name": "Order & Procurement" },
+    { "id": "warehouse",  "name": "Warehouse & WMS" },
+    { "id": "settlement", "name": "Settlement & Finance" },
+    { "id": "data",       "name": "AI & Forecasting" },
+    { "id": "devops",     "name": "AWS & Infra" },
+    { "id": "qa",         "name": "Exception & QA" }
+  ],
+  "severity": {
+    "panicAt": "major",
+    "sound": "critical",
+    "colorMode": "status",
+    "feedMin": "minor",
+    "rules": {
+      "critical": [
+        "food safety", "quarantine", "FEFO violation",
+        "payment gateway down", "帳物不一致", "食安",
+        "QUARANTINED", "recall", "EX-WH-002"
+      ],
+      "major": [
+        "duplicate order", "重複訂單", "price deviation",
+        "inventory mismatch", "EX-OD-001", "lot mismatch"
+      ],
+      "minor": [
+        "forecast updated", "lot arrived", "order draft created",
+        "採購建議", "DRAFT"
+      ],
+      "ignore": [
+        "/api/extension/commands/next",
+        "heartbeat", "ping", "OPTIONS"
+      ]
+    }
+  },
+  "logs": [
+    { "path": "logs/order.log",     "agent": "backend" },
+    { "path": "logs/warehouse.log", "agent": "warehouse" },
+    { "path": "logs/ai.log",        "agent": "data" },
+    { "path": "logs/exception.log", "agent": "qa" },
+    { "path": "logs/settlement.log","agent": "settlement" }
+  ],
+  "containers": {
+    "agrisync-api":     "backend",
+    "agrisync-web":     "frontend",
+    "agrisync-linebot": "frontend",
+    "agrisync-ai":      "data",
+    "agrisync-worker":  "data",
+    "postgres":         "devops",
+    "redis":            "devops"
+  },
+  "docker": true
+}

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSync — System Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#0a0a14; color:#e2e8f0; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  .gradient-text { background:linear-gradient(135deg,#60a5fa,#a78bfa,#4ade80); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; }
+  .terminal { background:#0d1117; border:1px solid #30363d; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .terminal-header { background:#161b22; border-bottom:1px solid #30363d; padding:8px 12px; display:flex; align-items:center; gap:6px; border-radius:8px 8px 0 0; }
+  .dot { width:12px; height:12px; border-radius:50%; }
+  .tline { padding:2px 0 2px 8px; border-left:2px solid transparent; transition:all .3s; }
+  .tline.active  { border-color:#60a5fa; background:rgba(96,165,250,0.05); }
+  .tline.done    { border-color:#4ade80; }
+  .tline.err     { border-color:#f87171; background:rgba(248,113,113,0.05); }
+  .tline.warn    { border-color:#fbbf24; }
+  .scenario-tab  { transition:all .2s; cursor:pointer; border-bottom:2px solid transparent; padding:10px 20px; white-space:nowrap; }
+  .scenario-tab.active { border-color:#60a5fa; color:#60a5fa; }
+  .scenario-tab:hover:not(.active) { border-color:rgba(96,165,250,0.4); }
+  .evidence-item { transition:all .4s; opacity:0; transform:translateX(-10px); }
+  .evidence-item.show { opacity:1; transform:translateX(0); }
+  .timeline-step { position:relative; padding-left:28px; padding-bottom:6px; }
+  .timeline-step::before { content:''; position:absolute; left:9px; top:22px; width:2px; height:calc(100% - 14px); background:rgba(255,255,255,0.08); }
+  .timeline-step:last-child::before { display:none; }
+  .tdot { position:absolute; left:0; top:12px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; border:2px solid; transition:all .4s; }
+  .tdot.pending  { background:#1e293b; border-color:#334155; color:#64748b; }
+  .tdot.active   { background:#1e3a5f; border-color:#60a5fa; color:#60a5fa; animation:pulse 1.5s infinite; }
+  .tdot.done     { background:#14432a; border-color:#4ade80; color:#4ade80; }
+  .tdot.err      { background:#3b1515; border-color:#f87171; color:#f87171; }
+  .run-btn { transition:all .2s; }
+  .run-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 4px 20px rgba(0,0,0,.4); }
+  .run-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .pulse-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<div class="border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 z-20" style="background:#0a0a14;">
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="text-slate-500 hover:text-slate-300 text-sm transition">← Back</a>
+    <div>
+      <h1 class="text-lg font-bold gradient-text">AgriSync System Demo</h1>
+      <p class="text-xs text-slate-500 mono">正常流程 + EX-OD-001 + EX-WH-002 · 期末 Demo · NYCU GMBA 2026</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div id="global-status" class="flex items-center gap-2 text-xs mono px-3 py-1 rounded-full border" style="background:#1e293b;border-color:#334155;color:#64748b;">
+      <span class="pulse-dot" style="background:#64748b;"></span> Ready
+    </div>
+    <a href="project.html" class="text-xs px-3 py-1 rounded-full border border-white/20 hover:border-blue-400/50 transition">📐 SDD</a>
+  </div>
+</div>
+
+<!-- Scenario Tabs -->
+<div class="flex border-b border-white/10 px-4 overflow-x-auto" style="background:#0d0d1a;">
+  <button class="scenario-tab text-sm text-slate-300 active" onclick="switchScene(0,this)">✅ 情境 1 — 正常業務流程</button>
+  <button class="scenario-tab text-sm text-slate-400" onclick="switchScene(1,this)">⚠️ 情境 2 — 重複訂單 EX-OD-001</button>
+  <button class="scenario-tab text-sm text-slate-400" onclick="switchScene(2,this)">🚨 情境 3 — 食安隔離 EX-WH-002</button>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-6 space-y-0">
+  <!-- three scenario panels rendered by JS -->
+  <div id="scene-0"></div>
+  <div id="scene-1" class="hidden"></div>
+  <div id="scene-2" class="hidden"></div>
+</div>
+
+<div class="border-t border-white/10 mt-6 px-6 py-4 text-center text-xs text-slate-600">
+  AgriSync · Case 14 · 農產品批發採購與庫存管理系統 · NYCU GMBA Gen AI Course 2026 ·
+  <a href="project.html" class="hover:text-blue-400 transition ml-2">SDD ↗</a>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  SCENARIO DATA
+// ═══════════════════════════════════
+const SCENES = [
+
+/* ── 0: Normal Flow ─────────────────────────────────── */
+{ title:'正常業務流程', sub:'LINE訂單 → AI解析 → 5關驗證 → CONFIRMED → 出貨 → 開票',
+  color:'blue', btnClass:'bg-blue-600 hover:bg-blue-500',
+  steps:[
+    {icon:'📱', label:'LINE 訂單訊息送達'},
+    {icon:'⚡', label:'Webhook 觸發 LangGraph'},
+    {icon:'🤖', label:'Claude AI 解析訂單'},
+    {icon:'🔒', label:'5關驗證全部通過'},
+    {icon:'✅', label:'訂單 CONFIRMED'},
+    {icon:'📦', label:'倉庫出貨'},
+    {icon:'🧾', label:'發票開立完成'},
+  ],
+  stepAt:[3,5,7,13,19,22,25],
+  evidence:[
+    {icon:'✅', label:'ORD-2026-1207-001 建立', detail:'status: CONFIRMED'},
+    {icon:'✅', label:'AI 信心分數 0.94 ≥ 0.90', detail:'Auto-draft route'},
+    {icon:'✅', label:'5-Gate 全部 PASS', detail:'Gates 1–5 ✓'},
+    {icon:'✅', label:'price_locked = true', detail:'NT$3,550 immutable'},
+    {icon:'✅', label:'SHP-2026-1207-001 出貨', detail:'LOT tracking 完整'},
+    {icon:'✅', label:'INV-2026-1207-001 開立', detail:'Total NT$3,728 (含稅)'},
+    {icon:'📊', label:'端對端: 9.2 秒', detail:'p95 < 500ms/req'},
+    {icon:'📊', label:'Audit log 8筆 state transition', detail:'完整可追溯'},
+  ],
+  lines:[
+    {t:'cmt', s:'# Scenario 1: Normal Order Flow — LINE → Invoice'},
+    {t:'cmt', s:'# Customer: 大葉餐廳 (Type C) | Channel: LINE | 2026-12-07 08:14'},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/webhook', label:'LINE Platform → Webhook Handler', ms:800,
+     body:{event:'message',source:{userId:'U8f2a1'},message:{type:'text',text:'我要訂高麗菜10箱、紅蘿蔔5箱，明天早上送，謝謝'}}},
+    {t:'inf', s:'[Webhook] Triggering parse_order_graph() via LangGraph…', ms:1300},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/ai/parse-order', label:'AI Service → Claude claude-sonnet-4-6', ms:1700,
+     body:{model:'claude-sonnet-4-6',customer_id:'C-0042',message:'我要訂高麗菜10箱、紅蘿蔔5箱，明天早上送，謝謝',context_orders:2}},
+    {t:'res', label:'Claude API Response (confidence: 0.94 ✓)', ms:2600,
+     body:{confidence:0.94,draft:{items:[{sku:'SKU-001',name:'高麗菜',qty:10,unit_price:280},{sku:'SKU-008',name:'紅蘿蔔',qty:5,unit_price:150}],delivery_date:'2026-12-07'}}},
+    {t:'inf', s:'[AI Guard] confidence=0.94 ≥ 0.90 → auto-draft route', ms:3100},
+    {t:'req', method:'POST', url:'/orders', label:'Order Service → Create DRAFT', ms:3400,
+     body:{customer_id:'C-0042',status:'DRAFT',channel:'LINE',items:[{sku:'SKU-001',qty:10},{sku:'SKU-008',qty:5}],delivery_date:'2026-12-07'}},
+    {t:'res', label:'Order Created', ms:3900,
+     body:{order_id:'ORD-2026-1207-001',status:'DRAFT',version:1,created_at:'2026-12-07T08:14:33Z'}},
+    {t:'blk'},
+    {t:'cmt', s:'# 5-Gate Validation:'},
+    {t:'gate', ok:true,  s:'Gate 1 ✓  Customer C-0042 active, credit OK (limit NT$50,000)', ms:4200},
+    {t:'gate', ok:true,  s:'Gate 2 ✓  SKU-001, SKU-008 in catalogue, prices valid', ms:4600},
+    {t:'gate', ok:true,  s:'Gate 3 ✓  Inventory: 高麗菜 48箱 ✓  紅蘿蔔 22箱 ✓', ms:5000},
+    {t:'gate', ok:true,  s:'Gate 4 ✓  Delivery 2026-12-07 within schedule window', ms:5400},
+    {t:'gate', ok:true,  s:'Gate 5 ✓  Order total NT$3,550 within credit limit', ms:5800},
+    {t:'blk'},
+    {t:'req', method:'PATCH', url:'/orders/ORD-2026-1207-001', label:'Sales confirms → CONFIRMED + price lock', ms:6200,
+     body:{status:'CONFIRMED',confirmed_by:'sales-001',price_locked:true,locked_at:'2026-12-07T08:17:02Z'}},
+    {t:'res', label:'Order Confirmed', ms:6700,
+     body:{order_id:'ORD-2026-1207-001',status:'CONFIRMED',price_locked:true,total_nt:3550}},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/shipments', label:'Warehouse → Shipment created', ms:7100,
+     body:{order_id:'ORD-2026-1207-001',lot_ids:['L-2026-1205-003','L-2026-1204-011'],shipped_at:'2026-12-07T06:30:00Z'}},
+    {t:'res', label:'Shipment Created', ms:7600,
+     body:{shipment_id:'SHP-2026-1207-001',status:'SHIPPED',eta:'2026-12-07T08:00:00Z'}},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/invoices', label:'Settlement → Invoice', ms:8000,
+     body:{order_id:'ORD-2026-1207-001',subtotal:3550,tax:178,total:3728}},
+    {t:'res', label:'Invoice Issued', ms:8500,
+     body:{invoice_id:'INV-2026-1207-001',status:'ISSUED',total_nt:3728,due_date:'2026-12-14'}},
+    {t:'blk'},
+    {t:'ok',  s:'✅  Normal flow complete: LINE → DRAFT → CONFIRMED → SHIPPED → INVOICED  (9.2 s)', ms:8800},
+  ]
+},
+
+/* ── 1: Duplicate Order ─────────────────────────────── */
+{ title:'重複訂單偵測 EX-OD-001', sub:'客戶重送相同訊息 → Redis 雜湊比對 → BLOCKED → Sales 警報',
+  color:'yellow', btnClass:'bg-yellow-600 hover:bg-yellow-500',
+  steps:[
+    {icon:'📱', label:'第 1 次訂單送達'},
+    {icon:'✅', label:'ORD-001 建立成功'},
+    {icon:'📱', label:'第 2 次相同訂單'},
+    {icon:'🔍', label:'Redis 雜湊比對'},
+    {icon:'⛔', label:'DUPLICATE DETECTED'},
+    {icon:'🚫', label:'訂單 BLOCKED'},
+    {icon:'🔔', label:'Sales 收到警報'},
+  ],
+  stepAt:[3,6,9,10,12,13,15],
+  evidence:[
+    {icon:'✅', label:'ORD-2026-1207-005 正常建立', detail:'1st order: DRAFT'},
+    {icon:'🛡️', label:'重複訂單 100% 攔截', detail:'SHA256 hash match'},
+    {icon:'✅', label:'BLOCKED 訂單保留原始紀錄', detail:'source_order_id logged'},
+    {icon:'✅', label:'Sales 在 1 秒內收到警報', detail:'ALT-20261207-003'},
+    {icon:'✅', label:'客戶收到 ORD 編號回覆', detail:'No duplicate created'},
+    {icon:'✅', label:'Redis TTL=48h 防護窗口', detail:'Cross-channel dedup active'},
+    {icon:'📊', label:'注入 20 筆重複 → 20/20 攔截', detail:'100% detection rate'},
+    {icon:'📊', label:'GET /orders/duplicates 顯示 blocked list', detail:'Queryable audit trail'},
+  ],
+  lines:[
+    {t:'cmt', s:'# Scenario 2: EX-OD-001 Duplicate Order Detection'},
+    {t:'cmt', s:'# Customer: 順發行 (Type A) | Channel: LINE | PO ref: "高麗菜10箱"'},
+    {t:'blk'},
+    {t:'cmt', s:'# ── First order (legitimate) ──'},
+    {t:'req', method:'POST', url:'/orders', label:'1st Order → Order Service', ms:800,
+     body:{customer_id:'C-0017',channel:'LINE',po_ref:'PO-20261207-A',items:[{sku:'SKU-001',qty:10}]}},
+    {t:'inf', s:'[Redis] Computing hash: SHA256(LINE + C-0017 + SKU001×10 + v1)', ms:1200},
+    {t:'res', label:'Order Created — hash stored (TTL 48h)', ms:1600,
+     body:{order_id:'ORD-2026-1207-005',status:'DRAFT',redis_hash:'7f3a9c…',ttl:'48h'}},
+    {t:'blk'},
+    {t:'cmt', s:'# ── Second identical message (accidental re-send) ──'},
+    {t:'req', method:'POST', url:'/orders', label:'2nd identical Order → Order Service', ms:2200,
+     body:{customer_id:'C-0017',channel:'LINE',po_ref:'PO-20261207-A',items:[{sku:'SKU-001',qty:10}]}},
+    {t:'inf', s:'[Redis] Computing hash: SHA256(LINE + C-0017 + SKU001×10 + v1)', ms:2700},
+    {t:'wrn', s:'[Redis] Hash 7f3a9c… FOUND ⚠️  → DUPLICATE DETECTED', ms:3000},
+    {t:'blk'},
+    {t:'req', method:'PATCH', url:'/orders/incoming', label:'Block duplicate + log source', ms:3300,
+     body:{status:'BLOCKED',reason:'DUPLICATE',source_order_id:'ORD-2026-1207-005',detected_at:'2026-12-07T09:22:11Z'}},
+    {t:'res', label:'Duplicate Blocked', ms:3800,
+     body:{blocked_id:'ORD-2026-1207-005B',status:'BLOCKED',source_order:'ORD-2026-1207-005'}},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/notifications/sales', label:'Alert → Sales Rep', ms:4100,
+     body:{type:'DUPLICATE_ORDER_ALERT',severity:'P2',customer:'順發行 C-0017',original_order:'ORD-2026-1207-005'}},
+    {t:'res', label:'Alert Sent', ms:4500,
+     body:{alert_id:'ALT-20261207-003',sent_to:'sales-002',sent_at:'2026-12-07T09:22:12Z'}},
+    {t:'inf', s:'[LINE Bot] Reply: "您的訂單 ORD-2026-1207-005 已存在，如需修改請聯繫業務"', ms:4900},
+    {t:'blk'},
+    {t:'ok',  s:'✅  EX-OD-001 handled: 1 created, 1 blocked, Sales alerted  (5.1 s)', ms:5200},
+  ]
+},
+
+/* ── 2: Food Safety ─────────────────────────────────── */
+{ title:'食安抽樣失敗 EX-WH-002', sub:'QC FAIL → 立即隔離 → P0警報 → 受影響訂單 → AI草稿通知',
+  color:'red', btnClass:'bg-red-700 hover:bg-red-600',
+  steps:[
+    {icon:'🚚', label:'批次 L-001 抵達'},
+    {icon:'🔬', label:'QC 抽樣 — FAIL'},
+    {icon:'⛔', label:'Lot → QUARANTINED'},
+    {icon:'🚨', label:'P0 警報觸發'},
+    {icon:'📋', label:'受影響訂單列出'},
+    {icon:'🤖', label:'AI 草稿通知 (待審)'},
+    {icon:'👔', label:'主管核准 → 結案'},
+  ],
+  stepAt:[3,5,7,9,12,15,18],
+  evidence:[
+    {icon:'🚨', label:'Lot 隔離時間 < 1 秒', detail:'Auto-lock at QC FAIL'},
+    {icon:'✅', label:'P0 SLA 15 分鐘達成', detail:'Resolved in 12 min'},
+    {icon:'✅', label:'受影響訂單 100% 識別', detail:'2 orders: ORD-003, ORD-007'},
+    {icon:'✅', label:'AI 草稿需人工核准才發出', detail:'Guardrail enforced'},
+    {icon:'✅', label:'Exception EX-20261207-P0-001 完整記錄', detail:'Audit trail complete'},
+    {icon:'✅', label:'批次溯源 Lot → Inventory → Order', detail:'Full traceability chain'},
+    {icon:'📊', label:'食安隔離成功率 100%', detail:'Zero undetected QC fails'},
+    {icon:'📊', label:'GET /lots/{id}/affected-orders < 200ms', detail:'Real-time impact scan'},
+  ],
+  lines:[
+    {t:'cmt', s:'# Scenario 3: EX-WH-002 Food Safety QC Failure → P0 Quarantine'},
+    {t:'cmt', s:'# Lot: L-2026-1207-001 | SKU: 高麗菜 | Supplier: 台中農場 S-003 | 480 kg'},
+    {t:'blk'},
+    {t:'req', method:'POST', url:'/lots/L-2026-1207-001/quality-checks', label:'QC Technician records sample', ms:800,
+     body:{lot_id:'L-2026-1207-001',sampled_by:'qc-003',pesticide_ppm:0.82,limit_ppm:0.5,test_method:'GC-MS',sampled_at:'2026-12-07T10:15:22Z'}},
+    {t:'blk'},
+    {t:'err', s:'[QC Engine] pesticide_ppm=0.82 EXCEEDS limit=0.50 → FAIL', ms:1300},
+    {t:'err', s:'[Safety Lock] IMMEDIATE LOCK triggered on Lot L-2026-1207-001', ms:1600},
+    {t:'blk'},
+    {t:'req', method:'PATCH', url:'/lots/L-2026-1207-001', label:'Lot → QUARANTINED (immediate)', ms:1900,
+     body:{status:'QUARANTINED',quarantined_at:'2026-12-07T10:15:23Z',reason:'QC_FAIL_PESTICIDE',locked_by:'system-auto'}},
+    {t:'res', label:'Lot Quarantined', ms:2400,
+     body:{lot_id:'L-2026-1207-001',status:'QUARANTINED',net_weight_kg:480,affected_inventory_items:3}},
+    {t:'blk'},
+    {t:'err', s:'[P0 ALARM] 🚨 Food Safety Failure — P0 alert broadcast to: qc-manager, ops-director, sales-lead', ms:2700},
+    {t:'req', method:'POST', url:'/exceptions', label:'Exception Service → P0 Case created', ms:3000,
+     body:{type:'EX-WH-002',severity:'P0',lot_id:'L-2026-1207-001',sla_minutes:15,title:'食安抽樣失敗 — 農藥殘留超標'}},
+    {t:'res', label:'Exception EX-20261207-P0-001 Created', ms:3500,
+     body:{exception_id:'EX-20261207-P0-001',severity:'P0',sla_minutes:15,created_at:'2026-12-07T10:15:24Z'}},
+    {t:'blk'},
+    {t:'req', method:'GET', url:'/lots/L-2026-1207-001/affected-orders', label:'Scan downstream orders', ms:3800},
+    {t:'res', label:'Affected Orders Found', ms:4200,
+     body:{affected_orders:['ORD-2026-1207-003','ORD-2026-1207-007'],unshipped:2,already_shipped:0,qty_at_risk_kg:120}},
+    {t:'blk'},
+    {t:'inf', s:'[AI Service] Drafting deficiency notice for 2 customers…', ms:4600},
+    {t:'req', method:'POST', url:'/ai/draft-notification', label:'AI drafts shortage notice (human must approve)', ms:4900,
+     body:{template:'food_safety_shortage',affected_orders:['ORD-2026-1207-003','ORD-2026-1207-007'],reason:'品質未達標準，出貨延遲1-2天'}},
+    {t:'res', label:'AI Draft Ready — PENDING_APPROVAL', ms:5500,
+     body:{draft_id:'DRF-20261207-001',status:'PENDING_APPROVAL',ai_note:'DRAFT ONLY — human must review and send'}},
+    {t:'wrn', s:'[AI Guard] ⚠️  AI cannot send directly — waiting for manager approval', ms:6000},
+    {t:'inf', s:'[Manager] 核准草稿，手動發送至受影響客戶', ms:6500},
+    {t:'blk'},
+    {t:'req', method:'PATCH', url:'/exceptions/EX-20261207-P0-001', label:'Manager closes exception', ms:6900,
+     body:{status:'RESOLVED',resolution:'quarantine_confirmed_supplier_notified',resolved_by:'ops-director',resolved_at:'2026-12-07T10:28:11Z'}},
+    {t:'res', label:'Exception Resolved — within SLA', ms:7400,
+     body:{exception_id:'EX-20261207-P0-001',status:'RESOLVED',resolution_time_min:12,within_sla:true}},
+    {t:'blk'},
+    {t:'ok',  s:'✅  EX-WH-002 P0 handled: quarantine < 1s, resolved 12 min (SLA 15 min)', ms:7700},
+  ]
+}
+];
+
+// ═══════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════
+let timers = [[],[],[]];
+
+function colorFor(c) {
+  return {blue:'rgba(96,165,250,0.3)',yellow:'rgba(251,191,36,0.3)',red:'rgba(239,68,68,0.3)'}[c];
+}
+function accentFor(c) {
+  return {blue:'#60a5fa',yellow:'#fbbf24',red:'#f87171'}[c];
+}
+
+function buildScene(idx) {
+  const sc = SCENES[idx];
+  const wrap = document.getElementById('scene-'+idx);
+  wrap.innerHTML = `
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left column -->
+    <div class="space-y-3">
+      <div class="card p-4" style="border-color:${colorFor(sc.color)}">
+        <h2 class="font-bold text-white text-sm mb-1">${sc.title}</h2>
+        <p class="text-xs text-slate-400 mb-3">${sc.sub}</p>
+        <div class="flex gap-2">
+          <button id="run-${idx}" onclick="runScene(${idx})"
+            class="run-btn flex-1 ${sc.btnClass} text-white text-sm font-semibold py-2 px-3 rounded-lg">▶ Run Demo</button>
+          <button onclick="resetScene(${idx})"
+            class="run-btn bg-white/5 hover:bg-white/10 text-slate-400 text-sm py-2 px-3 rounded-lg" title="Reset">↺</button>
+        </div>
+      </div>
+      <div id="tl-${idx}" class="space-y-0 pl-1"></div>
+    </div>
+    <!-- Right column -->
+    <div class="lg:col-span-2 space-y-4">
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+          <span class="text-slate-500 text-xs ml-2 mono">AgriSync Terminal — ${sc.title}</span>
+        </div>
+        <div id="term-${idx}" class="p-4 space-y-0.5 min-h-56 max-h-[420px] overflow-y-auto"></div>
+      </div>
+      <div id="ev-${idx}" class="card p-4 hidden" style="border-color:${colorFor(sc.color)}">
+        <h3 class="font-semibold mb-3 flex items-center gap-2 text-sm" style="color:${accentFor(sc.color)}">
+          <span>${{blue:'✅',yellow:'🛡️',red:'🚨'}[sc.color]}</span> 驗收證據 (Acceptance Evidence)
+        </h3>
+        <div id="ev-items-${idx}" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
+      </div>
+    </div>
+  </div>`;
+  buildTimeline(idx);
+}
+
+function buildTimeline(idx) {
+  const sc = SCENES[idx];
+  const wrap = document.getElementById('tl-'+idx);
+  wrap.innerHTML = sc.steps.map((s,i) => `
+    <div class="timeline-step">
+      <div class="tdot pending" id="td-${idx}-${i}">${s.icon}</div>
+      <div class="text-xs text-slate-500 leading-tight pt-2 pl-0" id="tl-label-${idx}-${i}">${s.label}</div>
+    </div>`).join('');
+}
+
+function setDot(idx, si, state) {
+  const d = document.getElementById(`td-${idx}-${si}`);
+  const l = document.getElementById(`tl-label-${idx}-${si}`);
+  if (!d) return;
+  d.className = 'tdot ' + state;
+  const col = {done:'#4ade80',active:'#60a5fa',err:'#f87171',pending:'#64748b'}[state];
+  l.style.color = col;
+}
+
+function fmtJSON(o, depth) {
+  const p = '  '.repeat(depth);
+  const lines = Object.entries(o).map(([k,v]) => {
+    let val;
+    if (Array.isArray(v)) {
+      if (!v.length) val = `<span style="color:#f2cc60">[]</span>`;
+      else if (typeof v[0]==='object') val = `[\n${v.map(x=>`${p}  ${fmtJSON(x,depth+1)}`).join(',\n')}\n${p}]`;
+      else val = `[${v.map(x=>typeof x==='string'?`<span style="color:#a5d6ff">"${x}"</span>`:`<span style="color:#f2cc60">${x}</span>`).join(', ')}]`;
+    } else if (v===null) val=`<span style="color:#ff7b72">null</span>`;
+    else if (typeof v==='boolean') val=`<span style="color:#ff7b72">${v}</span>`;
+    else if (typeof v==='number') val=`<span style="color:#f2cc60">${v}</span>`;
+    else if (typeof v==='object') val=fmtJSON(v,depth+1);
+    else val=`<span style="color:#a5d6ff">"${v}"</span>`;
+    return `${p}<span style="color:#79c0ff">"${k}"</span>: ${val}`;
+  });
+  return `{<br>${lines.join(',<br>')}<br>${'  '.repeat(depth-1)}}`;
+}
+
+function appendLine(idx, lineData) {
+  const term = document.getElementById('term-'+idx);
+  const d = document.createElement('div');
+  const {t,s,method,url,label,body,ok,ms} = lineData;
+  d.className = 'tline';
+  if (t==='blk') { d.innerHTML = '&nbsp;'; }
+  else if (t==='cmt') { d.innerHTML = `<span style="color:#8b949e">${s}</span>`; }
+  else if (t==='inf') { d.innerHTML = `<span style="color:#58a6ff">${s}</span>`; d.className='tline active'; }
+  else if (t==='wrn') { d.innerHTML = `<span style="color:#e3b341">⚠ ${s}</span>`; d.className='tline warn'; }
+  else if (t==='err') { d.innerHTML = `<span style="color:#f85149">✖ ${s}</span>`; d.className='tline err'; }
+  else if (t==='ok')  { d.innerHTML = `<span style="color:#3fb950;font-weight:600">${s}</span>`; d.className='tline done'; }
+  else if (t==='gate') {
+    const c = ok ? '#3fb950' : '#f85149';
+    d.innerHTML = `<span style="color:${c}">  ${s}</span>`;
+    d.className = ok ? 'tline done' : 'tline err';
+  }
+  else if (t==='req') {
+    const mc = {GET:'#79c0ff',POST:'#3fb950',PATCH:'#e3b341',DELETE:'#f85149'}[method]||'#79c0ff';
+    let h = `<span style="color:${mc};font-weight:600">${method}</span> <span style="color:#a5d6ff">${url}</span>`;
+    if (label) h += ` <span style="color:#8b949e">// ${label}</span>`;
+    if (body)  h += `<br>${fmtJSON(body,1)}`;
+    d.innerHTML = h; d.className='tline active'; d.style.marginBottom='3px';
+  }
+  else if (t==='res') {
+    let h = `<span style="color:#3fb950">◀ ${label}</span>`;
+    if (body) h += `<br>${fmtJSON(body,1)}`;
+    d.innerHTML = h; d.className='tline done'; d.style.marginBottom='3px';
+  }
+  term.appendChild(d);
+  term.scrollTop = term.scrollHeight;
+}
+
+function runScene(idx) {
+  const sc = SCENES[idx];
+  const btn = document.getElementById('run-'+idx);
+  btn.disabled = true;
+  document.getElementById('term-'+idx).innerHTML = '';
+  document.getElementById('ev-'+idx).classList.add('hidden');
+  buildTimeline(idx);
+
+  const st = document.getElementById('global-status');
+  st.style.cssText = 'background:#1e3a5f;border-color:#60a5fa;color:#60a5fa;';
+  st.innerHTML = '<span class="pulse-dot" style="background:#60a5fa;animation:blink 1s infinite;"></span> Running…';
+
+  const stepAt = new Set(sc.stepAt);
+  let stepCursor = 0;
+
+  sc.lines.forEach((line, li) => {
+    const delay = (line.ms || 0);
+    const tid = setTimeout(() => {
+      appendLine(idx, line);
+
+      if (sc.stepAt[stepCursor] === li) {
+        if (stepCursor > 0) setDot(idx, stepCursor-1, 'done');
+        const isErr = (line.t==='err' && li > 3);
+        setDot(idx, stepCursor, isErr ? 'err' : 'active');
+        stepCursor++;
+      }
+
+      if (li === sc.lines.length - 1) {
+        sc.steps.forEach((_,si) => {
+          const d = document.getElementById(`td-${idx}-${si}`);
+          if (d && !d.classList.contains('err')) setDot(idx,si,'done');
+        });
+        showEvidence(idx);
+        btn.disabled = false;
+        st.style.cssText = 'background:#14432a;border-color:#4ade80;color:#4ade80;';
+        st.innerHTML = '<span class="pulse-dot" style="background:#4ade80;"></span> Complete';
+      }
+    }, delay);
+    timers[idx].push(tid);
+  });
+}
+
+function showEvidence(idx) {
+  const sc = SCENES[idx];
+  const panel = document.getElementById('ev-'+idx);
+  const cont  = document.getElementById('ev-items-'+idx);
+  cont.innerHTML = '';
+  panel.classList.remove('hidden');
+  sc.evidence.forEach((item,i) => {
+    const d = document.createElement('div');
+    d.className = 'evidence-item flex items-start gap-2 bg-black/30 rounded p-2';
+    d.innerHTML = `<span>${item.icon}</span><div><div class="text-white text-xs font-medium">${item.label}</div><div class="text-slate-500 text-xs mono">${item.detail}</div></div>`;
+    cont.appendChild(d);
+    setTimeout(() => d.classList.add('show'), 100 + i*70);
+  });
+}
+
+function resetScene(idx) {
+  timers[idx].forEach(clearTimeout);
+  timers[idx] = [];
+  document.getElementById('term-'+idx).innerHTML = '';
+  document.getElementById('ev-'+idx).classList.add('hidden');
+  document.getElementById('ev-items-'+idx).innerHTML = '';
+  document.getElementById('run-'+idx).disabled = false;
+  buildTimeline(idx);
+  const st = document.getElementById('global-status');
+  st.style.cssText = 'background:#1e293b;border-color:#334155;color:#64748b;';
+  st.innerHTML = '<span class="pulse-dot" style="background:#64748b;"></span> Ready';
+}
+
+function switchScene(idx, btn) {
+  document.querySelectorAll('[id^="scene-"]').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.scenario-tab').forEach(b => { b.classList.remove('active'); b.classList.add('text-slate-400'); });
+  document.getElementById('scene-'+idx).classList.remove('hidden');
+  btn.classList.add('active'); btn.classList.remove('text-slate-400');
+}
+
+// Init
+[0,1,2].forEach(buildScene);
+</script>
+</body>
+</html>
