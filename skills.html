@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI PM Skills Toolkit — AgriSync Case 14</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#0a0a16; color:#e2e8f0; }
+  .card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; transition:all .2s; }
+  .card:hover { background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.15); transform:translateY(-2px); }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  .gradient-text { background:linear-gradient(135deg,#60a5fa,#a78bfa,#4ade80); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stars { color:#fbbf24; font-size:11px; }
+  .badge { font-size:10px; padding:2px 8px; border-radius:20px; font-weight:600; }
+  .badge-blue { background:#1e3a5f; color:#60a5fa; }
+  .badge-green { background:#14432a; color:#4ade80; }
+  .badge-purple { background:#2d1b69; color:#a78bfa; }
+  .badge-yellow { background:#3b2a00; color:#fbbf24; }
+  .badge-red { background:#3b1515; color:#f87171; }
+  .badge-orange { background:#3b1f00; color:#fb923c; }
+  .filter-btn { padding:6px 14px; border-radius:20px; border:1px solid rgba(255,255,255,0.15); font-size:12px; cursor:pointer; transition:all .2s; }
+  .filter-btn:hover, .filter-btn.active { background:rgba(96,165,250,0.2); border-color:#60a5fa; color:#60a5fa; }
+  .skill-card { display:block; }
+  .hero-bg { background:radial-gradient(ellipse at top left, rgba(96,165,250,0.1) 0%, transparent 60%), radial-gradient(ellipse at bottom right, rgba(167,139,250,0.1) 0%, transparent 60%); }
+</style>
+</head>
+<body class="min-h-screen hero-bg">
+
+<!-- Top Nav -->
+<div class="sticky top-0 z-20 border-b border-white/10 px-6 py-3 flex justify-between items-center" style="background:rgba(10,10,22,0.95);backdrop-filter:blur(10px);">
+  <div class="flex items-center gap-4">
+    <span class="font-bold gradient-text text-lg">🛠 Skills Toolkit</span>
+    <span class="text-xs text-slate-500 mono hidden md:block">AI PM · Gen AI System Design · Case 14</span>
+  </div>
+  <div class="flex gap-2">
+    <a href="notes.html" class="text-xs px-3 py-1 rounded-full border border-white/20 hover:border-blue-400/50 transition">📝 Notes</a>
+    <a href="project.html" class="text-xs px-3 py-1 rounded-full bg-blue-600/30 border border-blue-500/30 hover:bg-blue-600/50 transition">📐 Project SD</a>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="max-w-6xl mx-auto px-6 pt-10 pb-6">
+  <h1 class="text-4xl font-black gradient-text mb-2">AI PM Skills Toolkit</h1>
+  <p class="text-slate-400 text-lg">Complete reference for building production-grade Gen AI systems · From idea to deployment to investor pitch</p>
+  <div class="flex flex-wrap gap-2 mt-4">
+    <span class="badge badge-blue">60+ Tools</span>
+    <span class="badge badge-green">GitHub Links</span>
+    <span class="badge badge-purple">Multi-Agent</span>
+    <span class="badge badge-yellow">Marketing AI</span>
+    <span class="badge badge-orange">AgriTech</span>
+    <span class="badge badge-red">ROI Templates</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-2 mt-6">
+    <button class="filter-btn active" onclick="filterCards('all',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('ai-agent',this)">🤖 AI Agents</button>
+    <button class="filter-btn" onclick="filterCards('diagram',this)">📊 Diagrams</button>
+    <button class="filter-btn" onclick="filterCards('marketing',this)">📣 Marketing</button>
+    <button class="filter-btn" onclick="filterCards('backend',this)">⚙️ Backend</button>
+    <button class="filter-btn" onclick="filterCards('agritech',this)">🌾 AgriTech</button>
+    <button class="filter-btn" onclick="filterCards('finance',this)">💰 Finance</button>
+    <button class="filter-btn" onclick="filterCards('prompt',this)">✍️ Prompting</button>
+  </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-6 pb-16 space-y-10">
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 1: AI AGENT FRAMEWORKS
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">🤖 AI Agent Frameworks <span class="badge badge-blue">Core</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">LangGraph</h3>
+        <span class="stars">⭐ 134k</span>
+      </div>
+      <span class="badge badge-blue mb-2 inline-block">Production-Ready</span>
+      <p class="text-xs text-slate-400">Stateful multi-step agent graphs with persistence, human-in-the-loop, and streaming. Best for Case 14's exception routing and order parsing pipelines.</p>
+      <a href="https://github.com/langchain-ai/langgraph" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/langchain-ai/langgraph →</a>
+      <div class="mt-2 text-xs text-green-400">Use for: Order parsing, exception routing, AI workflow</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">CrewAI</h3>
+        <span class="stars">⭐ 54k</span>
+      </div>
+      <span class="badge badge-purple mb-2 inline-block">Multi-Role Agents</span>
+      <p class="text-xs text-slate-400">Role-based multi-agent system. CEO/CTO/COO/Sales agents collaborate on tasks. Low learning curve, fast prototyping. Perfect for AI Agent Office design.</p>
+      <a href="https://github.com/crewAIInc/crewAI" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/crewAIInc/crewAI →</a>
+      <div class="mt-2 text-xs text-green-400">Use for: AI Agent Office, multi-perspective analysis</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">AutoGen (Microsoft)</h3>
+        <span class="stars">⭐ 59k</span>
+      </div>
+      <span class="badge badge-blue mb-2 inline-block">Conversational</span>
+      <p class="text-xs text-slate-400">Multi-agent conversation patterns. Agents can code, test, and iterate. Good for data analysis automation and report generation.</p>
+      <a href="https://github.com/microsoft/autogen" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/microsoft/autogen →</a>
+      <div class="mt-2 text-xs text-green-400">Use for: Automated reporting, data analysis agents</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">LangChain</h3>
+        <span class="stars">⭐ 141k</span>
+      </div>
+      <span class="badge badge-green mb-2 inline-block">Ecosystem King</span>
+      <p class="text-xs text-slate-400">Widest integration ecosystem. Chains, tools, memory, RAG. Best for rapid prototyping and connecting to external APIs (LINE, 北農, ERP).</p>
+      <a href="https://github.com/langchain-ai/langchain" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/langchain-ai/langchain →</a>
+      <div class="mt-2 text-xs text-green-400">Use for: RAG customer service, API integrations</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">Pydantic AI</h3>
+        <span class="stars">⭐ 12k</span>
+      </div>
+      <span class="badge badge-orange mb-2 inline-block">Type-Safe</span>
+      <p class="text-xs text-slate-400">Type-safe agent framework with structured outputs. Great for financial calculations requiring schema enforcement (order amounts, pricing).</p>
+      <a href="https://github.com/pydantic/pydantic-ai" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/pydantic/pydantic-ai →</a>
+      <div class="mt-2 text-xs text-green-400">Use for: Structured order parsing, pricing validation</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="ai-agent">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-white">OpenAI Agents SDK</h3>
+        <span class="stars">⭐ 24k</span>
+      </div>
+      <span class="badge badge-blue mb-2 inline-block">Official SDK</span>
+      <p class="text-xs text-slate-400">Lightweight agent SDK with handoffs, guardrails, and tracing. Production-ready. Good alternative to LangGraph for simpler workflows.</p>
+      <a href="https://github.com/openai/openai-agents-python" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/openai/openai-agents-python →</a>
+      <div class="mt-2 text-xs text-yellow-400">Note: Use Claude API as backend instead of OpenAI for cost</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 2: CLAUDE API & LLM
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">🧠 LLM APIs & SDKs <span class="badge badge-purple">Core AI</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="card p-4 skill-card" data-tags="ai-agent backend">
+      <h3 class="font-semibold text-white mb-1">Anthropic Claude API</h3>
+      <span class="badge badge-purple mb-2 inline-block">Recommended LLM</span>
+      <p class="text-xs text-slate-400">Claude Sonnet 4.6 for cost-effective production. Claude Opus 4.7 for complex reasoning. Best for Chinese language tasks (LINE messages, customer service).</p>
+      <a href="https://docs.anthropic.com" class="text-blue-400 text-xs hover:underline mt-3 block mono">docs.anthropic.com →</a>
+      <div class="mono text-xs text-green-400 mt-2 bg-black/30 rounded p-2">pip install anthropic<br>Model: claude-sonnet-4-6</div>
+    </div>
+    <div class="card p-4 skill-card" data-tags="ai-agent backend">
+      <h3 class="font-semibold text-white mb-1">LlamaIndex</h3>
+      <span class="badge badge-blue mb-2 inline-block">RAG Framework</span>
+      <p class="text-xs text-slate-400">Best-in-class RAG framework. Build knowledge base from product specs, pricing docs, and customer contracts. Powers the AI customer service module.</p>
+      <a href="https://github.com/run-llama/llama_index" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/run-llama/llama_index →</a>
+    </div>
+    <div class="card p-4 skill-card" data-tags="ai-agent backend">
+      <h3 class="font-semibold text-white mb-1">Ollama (Local LLM)</h3>
+      <span class="badge badge-green mb-2 inline-block">Free / Private</span>
+      <p class="text-xs text-slate-400">Run LLMs locally. Use for sensitive operations (supplier contract analysis) where data must not leave the company network.</p>
+      <a href="https://github.com/ollama/ollama" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/ollama/ollama →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 3: DIAGRAM & VISUALIZATION
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">📊 Diagram & Visualization <span class="badge badge-green">Design</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">Mermaid.js ✅ Used</h3>
+      <span class="badge badge-green mb-2 inline-block">In project.html</span>
+      <p class="text-xs text-slate-400">Text-to-diagram. Flowcharts, sequence, ERD, Gantt, C4. Renders in GitHub README, Notion, embedded in HTML. The standard for version-controlled diagrams.</p>
+      <a href="https://mermaid.js.org" class="text-blue-400 text-xs hover:underline mt-3 block">mermaid.js.org →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">Eraser.io</h3>
+      <span class="badge badge-purple mb-2 inline-block">AI-Generated</span>
+      <p class="text-xs text-slate-400">AI generates architecture diagrams from plain text description. Upload a description of the AgriSync system and get a diagram in seconds.</p>
+      <a href="https://www.eraser.io" class="text-blue-400 text-xs hover:underline mt-3 block">eraser.io →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">Structurizr (C4 Model)</h3>
+      <span class="badge badge-blue mb-2 inline-block">Architecture Standard</span>
+      <p class="text-xs text-slate-400">Code-first C4 model. Define architecture once, generate L1 Context / L2 Container / L3 Component views. Best for SDD presentation to CTO.</p>
+      <a href="https://structurizr.com" class="text-blue-400 text-xs hover:underline mt-3 block">structurizr.com →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">Excalidraw</h3>
+      <span class="badge badge-yellow mb-2 inline-block">Free / Open Source</span>
+      <p class="text-xs text-slate-400">Sketch-style whiteboard. AI can generate diagrams. Perfect for quick brainstorming and presenting "rough" architecture to business stakeholders.</p>
+      <a href="https://excalidraw.com" class="text-blue-400 text-xs hover:underline mt-3 block">excalidraw.com →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">tldraw</h3>
+      <span class="badge badge-purple mb-2 inline-block">AI Whiteboard</span>
+      <p class="text-xs text-slate-400">"Make it real" feature converts sketches to working UIs. AI whiteboard with natural language commands. Good for UI prototyping.</p>
+      <a href="https://tldraw.com" class="text-blue-400 text-xs hover:underline mt-3 block">tldraw.com →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="diagram">
+      <h3 class="font-semibold text-white mb-1">D2lang</h3>
+      <span class="badge badge-blue mb-2 inline-block">Modern DSL</span>
+      <p class="text-xs text-slate-400">Declarative diagram language. Cleaner syntax than Mermaid. Auto-layout. GitHub: terrastruct/d2. Great for complex system architecture.</p>
+      <a href="https://d2lang.com" class="text-blue-400 text-xs hover:underline mt-3 block">d2lang.com →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 4: MARKETING AI TOOLS
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">📣 Marketing AI & Video Tools <span class="badge badge-yellow">Go-to-Market</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">HeyGen</h3>
+      <span class="badge badge-orange mb-2 inline-block">AI Avatar Video</span>
+      <p class="text-xs text-slate-400">Create product demo videos with AI spokesperson. Supports Chinese. Use to create investor pitch video, product walkthrough, and customer success stories without filming.</p>
+      <a href="https://www.heygen.com" class="text-blue-400 text-xs hover:underline mt-3 block">heygen.com → (Free: 1 min/month)</a>
+      <div class="text-xs text-green-400 mt-1">🎬 Best for: Product demo, investor video</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Runway ML Gen-3</h3>
+      <span class="badge badge-purple mb-2 inline-block">Video Generation</span>
+      <p class="text-xs text-slate-400">Text/image to video. Create brand story showing farm → wholesale → restaurant journey. Cinematic quality for VC pitch and marketing campaigns.</p>
+      <a href="https://runwayml.com" class="text-blue-400 text-xs hover:underline mt-3 block">runwayml.com →</a>
+      <div class="text-xs text-green-400 mt-1">🎬 Best for: Brand story, concept visualization</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Kling AI</h3>
+      <span class="badge badge-blue mb-2 inline-block">Realistic Video</span>
+      <p class="text-xs text-slate-400">Kuaishou's video generation. Best for realistic agricultural/food supply visuals. Create "day in the life of a vegetable wholesaler" for marketing.</p>
+      <a href="https://klingai.com" class="text-blue-400 text-xs hover:underline mt-3 block">klingai.com →</a>
+      <div class="text-xs text-green-400 mt-1">🎬 Best for: Realistic product footage</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Manus AI</h3>
+      <span class="badge badge-green mb-2 inline-block">General AI Agent</span>
+      <p class="text-xs text-slate-400">Autonomous AI agent for complex tasks. Use for: market research automation, competitor analysis, content calendar generation, SEO optimization reports.</p>
+      <a href="https://manus.im" class="text-blue-400 text-xs hover:underline mt-3 block">manus.im →</a>
+      <div class="text-xs text-yellow-400 mt-1">⚡ Best for: Market research, content automation</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Canva AI (Magic Media)</h3>
+      <span class="badge badge-orange mb-2 inline-block">Design + Video</span>
+      <p class="text-xs text-slate-400">All-in-one design platform with AI image/video generation. Perfect for pitch deck, one-pager, social posts, and marketing materials. Free tier available.</p>
+      <a href="https://canva.com" class="text-blue-400 text-xs hover:underline mt-3 block">canva.com →</a>
+      <div class="text-xs text-green-400 mt-1">🎨 Best for: Pitch deck, social media</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Midjourney v7</h3>
+      <span class="badge badge-purple mb-2 inline-block">Image Generation</span>
+      <p class="text-xs text-slate-400">Top image quality for concept art. Create: dashboard UI mockups, brand identity visuals, app store screenshots, investor deck imagery.</p>
+      <a href="https://midjourney.com" class="text-blue-400 text-xs hover:underline mt-3 block">midjourney.com →</a>
+      <div class="text-xs text-green-400 mt-1">🖼️ Best for: UI concepts, brand identity</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Gamma.app</h3>
+      <span class="badge badge-blue mb-2 inline-block">AI Presentations</span>
+      <p class="text-xs text-slate-400">AI-powered presentation builder. Generate beautiful slide decks from prompts. Use for investor pitch, board presentation, and customer demos.</p>
+      <a href="https://gamma.app" class="text-blue-400 text-xs hover:underline mt-3 block">gamma.app →</a>
+      <div class="text-xs text-green-400 mt-1">📊 Best for: Quick professional presentations</div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Pika Labs</h3>
+      <span class="badge badge-orange mb-2 inline-block">Video AI</span>
+      <p class="text-xs text-slate-400">Turn images into short videos with AI motion. Add animation to product screenshots and dashboard mockups for more engaging demos.</p>
+      <a href="https://pika.art" class="text-blue-400 text-xs hover:underline mt-3 block">pika.art →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="marketing">
+      <h3 class="font-semibold text-white mb-1">Sora (OpenAI)</h3>
+      <span class="badge badge-blue mb-2 inline-block">Video Generation</span>
+      <p class="text-xs text-slate-400">OpenAI's video generation. Best-in-class for complex scenes. Use for creating concept videos of the full supply chain flow.</p>
+      <a href="https://sora.com" class="text-blue-400 text-xs hover:underline mt-3 block">sora.com →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 5: BACKEND & INFRASTRUCTURE
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">⚙️ Backend & Infrastructure <span class="badge badge-blue">Tech Stack</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">FastAPI</h3>
+      <span class="badge badge-green mb-2 inline-block">API Framework</span>
+      <p class="text-xs text-slate-400">Python async API framework. Auto-generates OpenAPI docs. Perfect for Case 14's microservices. Performance: 60k+ req/min on single instance.</p>
+      <a href="https://github.com/tiangolo/fastapi" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/tiangolo/fastapi →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">LINE Bot SDK (Python)</h3>
+      <span class="badge badge-orange mb-2 inline-block">LINE Integration</span>
+      <p class="text-xs text-slate-400">Official LINE Messaging API SDK. Handle webhooks, flex messages, quick replies. Essential for Taiwan B2B order intake via LINE.</p>
+      <a href="https://github.com/line/line-bot-sdk-python" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/line/line-bot-sdk-python →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">PostgreSQL + pgvector</h3>
+      <span class="badge badge-blue mb-2 inline-block">Primary DB</span>
+      <p class="text-xs text-slate-400">ACID-compliant for financial transactions. pgvector extension for embedding storage (RAG). Used for all core business data: orders, lots, inventory, settlements.</p>
+      <a href="https://github.com/pgvector/pgvector" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/pgvector/pgvector →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">Redis (Cache + Streams)</h3>
+      <span class="badge badge-red mb-2 inline-block">Cache & Queue</span>
+      <p class="text-xs text-slate-400">Session storage, real-time inventory cache, message queue (Redis Streams as lightweight Kafka alternative). Sub-ms latency for inventory checks.</p>
+      <a href="https://redis.io" class="text-blue-400 text-xs hover:underline mt-3 block">redis.io →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">Celery + Redis</h3>
+      <span class="badge badge-purple mb-2 inline-block">Task Queue</span>
+      <p class="text-xs text-slate-400">Async task processing. Use for: 北農 price scraping schedule, batch settlement runs, nightly inventory reconciliation, demand forecast jobs.</p>
+      <a href="https://github.com/celery/celery" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/celery/celery →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="backend">
+      <h3 class="font-semibold text-white mb-1">Docker + AWS ECS Fargate</h3>
+      <span class="badge badge-blue mb-2 inline-block">Deployment</span>
+      <p class="text-xs text-slate-400">Containerized deployment. ECS Fargate = serverless containers, no EC2 management. Auto-scaling for peak delivery windows (5-7am daily order rush).</p>
+      <a href="https://docs.aws.amazon.com/ecs" class="text-blue-400 text-xs hover:underline mt-3 block">AWS ECS Docs →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 6: AGRITECH & B2B REFERENCES
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">🌾 AgriTech & B2B Wholesale <span class="badge badge-orange">Domain</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">InvenTree (Open WMS)</h3>
+      <span class="badge badge-green mb-2 inline-block">Reference Architecture</span>
+      <p class="text-xs text-slate-400">Open-source inventory management. Study its lot tracking, BOM management, and stock location model as reference for Case 14's warehouse module.</p>
+      <a href="https://github.com/inventree/inventree" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/inventree/inventree →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">Farm-to-Market Network</h3>
+      <span class="badge badge-blue mb-2 inline-block">Architecture Ref</span>
+      <p class="text-xs text-slate-400">MIT-licensed AgriTech marketplace with B2B wholesale module. Regional wholesale feature for restaurants and grocery stores purchasing directly from producers.</p>
+      <a href="https://github.com/sofiahernandes/farm-to-market-network" class="text-blue-400 text-xs hover:underline mt-3 block mono">sofiahernandes/farm-to-market-network →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">B2B Wholesale System</h3>
+      <span class="badge badge-orange mb-2 inline-block">Code Reference</span>
+      <p class="text-xs text-slate-400">Order management, pricing, and fulfillment for wholesale. Study the data model for multi-tier customer types and bulk order handling.</p>
+      <a href="https://github.com/Kuma984/B2B_Wholesale_System" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/Kuma984/B2B_Wholesale_System →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">LINE Bot + FastAPI (Restaurant)</h3>
+      <span class="badge badge-yellow mb-2 inline-block">Integration Pattern</span>
+      <p class="text-xs text-slate-400">Restaurant ordering via LINE Chatbot with FastAPI + Supabase. Directly applicable to Case 14's B2B order intake via LINE channel.</p>
+      <a href="https://github.com/shlotanaglsa/restaurantbot_Line_Web" class="text-blue-400 text-xs hover:underline mt-3 block mono">shlotanaglsa/restaurantbot_Line_Web →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">Agritech Spring Boot (Bhunesh)</h3>
+      <span class="badge badge-blue mb-2 inline-block">Reference</span>
+      <p class="text-xs text-slate-400">Agricultural retailer inventory, billing, stock reports with Spring Boot + MySQL. Good reference for inventory data model even if stack differs.</p>
+      <a href="https://github.com/Bhunesh-naik/Agritech" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/Bhunesh-naik/Agritech →</a>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="agritech">
+      <h3 class="font-semibold text-white mb-1">Prophet (Forecasting)</h3>
+      <span class="badge badge-purple mb-2 inline-block">Demand Forecast</span>
+      <p class="text-xs text-slate-400">Facebook's time-series forecasting. Handle daily seasonality (restaurant order patterns), weekly patterns, holiday effects. Use for procurement planning module.</p>
+      <a href="https://github.com/facebook/prophet" class="text-blue-400 text-xs hover:underline mt-3 block mono">github.com/facebook/prophet →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 7: FINANCE & ROI
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">💰 Finance, ROI & Business Case <span class="badge badge-red">Investor Ready</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+    <div class="card p-5 skill-card" data-tags="finance">
+      <h3 class="font-semibold text-white mb-3">ROI Formula for AgriSync</h3>
+      <div class="mono text-xs bg-black/40 rounded-lg p-4 text-green-400 leading-relaxed">
+        Annual Cost of Pain (per wholesaler):<br>
+        • Order errors (3% × NT$5K × 60/day × 250d) = NT$972,000<br>
+        • Inventory shrinkage (2% × NT$500K/mo × 12) = NT$120,000<br>
+        • Missed orders (2% rate) = NT$583,200<br>
+        • Admin labor (2 FTE × NT$35K × 12) = NT$840,000<br>
+        <span class="text-yellow-400">TOTAL PAIN: NT$2,515,200/yr</span><br><br>
+        Implementation Cost (one-time): NT$1,200,000<br>
+        Annual OpEx: NT$360,000<br><br>
+        <span class="text-blue-400">Net Year 1 Savings: NT$2,155,200</span><br>
+        <span class="text-blue-400">Payback Period: ~6.7 months</span>
+      </div>
+    </div>
+
+    <div class="card p-5 skill-card" data-tags="finance">
+      <h3 class="font-semibold text-white mb-3">SaaS NPV (5-Year, 10% Discount)</h3>
+      <div class="mono text-xs bg-black/40 rounded-lg p-4 text-green-400 leading-relaxed">
+        Y0: -NT$3,000,000 (platform dev)<br>
+        Y1: NT$500K (10 clients × NT$50K) → PV: NT$454K<br>
+        Y2: NT$1,250K (25 clients) → PV: NT$1,033K<br>
+        Y3: NT$2,500K (50 clients) → PV: NT$1,878K<br>
+        Y4: NT$5,000K (100 clients) → PV: NT$3,415K<br>
+        Y5: NT$10,000K (200 clients) → PV: NT$6,209K<br>
+        <span class="text-yellow-400">────────────────────────────</span><br>
+        <span class="text-blue-400">5-Year NPV: ~NT$9,989,000</span><br>
+        <span class="text-blue-400">IRR: ~148% | TAM: NT$150M/yr</span>
+      </div>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="finance">
+      <h3 class="font-semibold text-white mb-2">ROI Calculator Tools</h3>
+      <ul class="space-y-2 text-xs text-slate-300">
+        <li><a href="https://kwestra.com/insights/ai-automation-roi" class="text-blue-400 hover:underline">kwestra.com — AI Automation ROI Benchmarks 2026</a></li>
+        <li><a href="https://smallbaydigital.com/tools/roi-calculator/" class="text-blue-400 hover:underline">smallbaydigital.com — NPV/IRR/Payback Calculator</a></li>
+        <li><a href="https://scottarmbruster.com/articles/ai-roi-measurement-framework-template-2026/" class="text-blue-400 hover:underline">AI ROI Measurement Framework (Finance Accepted)</a></li>
+        <li><a href="https://www.digitalapplied.com/blog/ai-agent-roi-calculator-enterprise-business-case" class="text-blue-400 hover:underline">AI Agent Enterprise ROI Business Case</a></li>
+      </ul>
+    </div>
+
+    <div class="card p-4 skill-card" data-tags="finance">
+      <h3 class="font-semibold text-white mb-2">Startup / Patent Positioning</h3>
+      <div class="text-xs text-slate-300 space-y-2">
+        <p><span class="text-yellow-400 font-medium">Patent opportunity:</span> Novel algorithm for mixed-lot FEFO + shortage allocation with food safety quarantine integration (FR-WH-04 + FR-WH-02).</p>
+        <p><span class="text-green-400 font-medium">Competitive moat:</span> 北農 price API integration + LINE-native order intake = Taiwan-specific, high switching cost.</p>
+        <p><span class="text-blue-400 font-medium">Expansion path:</span> Taiwan → Hong Kong → Singapore → Vietnam. All have LINE + wet market wholesale ecosystems.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 8: PROMPTING AS SKILL
+════════════════════════════════════════════════ -->
+<section>
+  <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">✍️ AI PM Prompting Skills <span class="badge badge-purple">Meta-Skill</span></h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card p-5 skill-card" data-tags="prompt">
+      <h3 class="font-semibold text-white mb-3">Multi-Role Agent Prompting</h3>
+      <p class="text-xs text-slate-400 mb-3">Use CrewAI or LangGraph to get 9 perspectives on the same problem:</p>
+      <div class="mono text-xs bg-black/30 rounded p-3 text-green-400">
+        Roles: CEO (ROI/strategy), CTO (tech feasibility),<br>
+        COO (ops KPIs), PM (roadmap), DS (AI/ML),<br>
+        Sales (GTM), Marketing (positioning),<br>
+        IT (security/infra), Customer (UX pain points)<br><br>
+        Each agent reads the same SRS → generates<br>
+        role-specific critique &amp; recommendations
+      </div>
+    </div>
+    <div class="card p-5 skill-card" data-tags="prompt">
+      <h3 class="font-semibold text-white mb-3">System Design Prompt Template</h3>
+      <p class="text-xs text-slate-400 mb-3">Master prompt pattern for PM + SDD generation:</p>
+      <div class="mono text-xs bg-black/30 rounded p-3 text-blue-400 leading-relaxed">
+        "You are [ROLE]. The system is [CONTEXT].<br>
+        Pain points: [P-01, P-02...]<br>
+        Constraints: [budget, tech, timeline]<br>
+        Design [COMPONENT] that:<br>
+        1. Solves [specific pain point]<br>
+        2. Scales to [X users/transactions]<br>
+        3. Integrates with [systems]<br>
+        Output: [diagram code / API spec / test cases]"
+      </div>
+    </div>
+    <div class="card p-4 skill-card" data-tags="prompt">
+      <h3 class="font-semibold text-white mb-2">This Session's Master Prompt</h3>
+      <p class="text-xs text-slate-400">The prompt that generated this entire toolkit — stored in notes.html for reproduction. Key pattern: role assignment + deliverable format + business context + quality bar.</p>
+      <a href="notes.html#prompt1" class="text-blue-400 text-xs hover:underline mt-2 block">→ See full prompt in notes.html</a>
+    </div>
+    <div class="card p-4 skill-card" data-tags="prompt">
+      <h3 class="font-semibold text-white mb-2">Recommended Prompt Resources</h3>
+      <ul class="space-y-1 text-xs text-slate-300">
+        <li><a href="https://github.com/dair-ai/Prompt-Engineering-Guide" class="text-blue-400 hover:underline">dair-ai/Prompt-Engineering-Guide ⭐45k</a></li>
+        <li><a href="https://github.com/f/awesome-chatgpt-prompts" class="text-blue-400 hover:underline">f/awesome-chatgpt-prompts ⭐117k</a></li>
+        <li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" class="text-blue-400 hover:underline">Anthropic Prompt Engineering Guide</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Reference Table -->
+<section class="card p-6">
+  <h2 class="text-xl font-bold text-white mb-4">⚡ Quick Reference — Use Case → Tool</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/10">
+          <th class="text-left text-slate-400 pb-3 pr-6">Use Case</th>
+          <th class="text-left text-slate-400 pb-3 pr-6">Recommended Tool</th>
+          <th class="text-left text-slate-400 pb-3">GitHub / Link</th>
+        </tr>
+      </thead>
+      <tbody class="space-y-2">
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">LINE order parsing</td><td class="pr-6 text-green-300">line-bot-sdk + LangGraph</td><td class="text-blue-400 text-xs">github.com/line/line-bot-sdk-python</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">Multi-role AI agents</td><td class="pr-6 text-green-300">CrewAI</td><td class="text-blue-400 text-xs">github.com/crewAIInc/crewAI</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">RAG customer service</td><td class="pr-6 text-green-300">LlamaIndex + Claude API</td><td class="text-blue-400 text-xs">github.com/run-llama/llama_index</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">System architecture diagram</td><td class="pr-6 text-green-300">Mermaid.js (embedded)</td><td class="text-blue-400 text-xs">mermaid.js.org</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">AI-generated arch diagram</td><td class="pr-6 text-green-300">Eraser.io</td><td class="text-blue-400 text-xs">eraser.io</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">Demand forecasting</td><td class="pr-6 text-green-300">Prophet / LSTM</td><td class="text-blue-400 text-xs">github.com/facebook/prophet</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">Investor pitch video</td><td class="pr-6 text-green-300">HeyGen</td><td class="text-blue-400 text-xs">heygen.com</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">Slide deck</td><td class="pr-6 text-green-300">Gamma.app</td><td class="text-blue-400 text-xs">gamma.app</td></tr>
+        <tr class="border-b border-white/5"><td class="py-2 pr-6 text-white">Stateful workflow engine</td><td class="pr-6 text-green-300">LangGraph</td><td class="text-blue-400 text-xs">github.com/langchain-ai/langgraph</td></tr>
+        <tr><td class="py-2 pr-6 text-white">NPV/ROI calculation</td><td class="pr-6 text-green-300">smallbaydigital calculator</td><td class="text-blue-400 text-xs">smallbaydigital.com/tools/roi-calculator</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div><!-- end main content -->
+
+<div class="border-t border-white/10 mt-4 px-6 py-4 text-center text-xs text-slate-600">
+  Case 14 · AgriSync Platform · AI PM Skills Toolkit · NYCU GMBA Gen AI Course 2026 · <a href="project.html" class="text-blue-500 hover:underline">View Full Project →</a>
+</div>
+
+<script>
+function filterCards(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.skill-card').forEach(c => {
+    if (tag === 'all' || (c.dataset.tags && c.dataset.tags.includes(tag))) {
+      c.style.display = 'block';
+    } else {
+      c.style.display = 'none';
+    }
+  });
+  // Show/hide section headers based on visible cards
+  document.querySelectorAll('section').forEach(s => {
+    const visible = s.querySelectorAll('.skill-card:not([style*="display: none"])').length;
+    s.style.display = visible > 0 ? 'block' : 'none';
+  });
+}
+</script>
+</body>
+</html>

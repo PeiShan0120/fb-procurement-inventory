@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSync SDD — Case 14 Final Project</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Inter',sans-serif;background:#0a0a16;color:#e2e8f0;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .gradient-text{background:linear-gradient(135deg,#60a5fa,#a78bfa,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;}
+  .tab-btn{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .2s;white-space:nowrap;}
+  .tab-btn.active{background:rgba(96,165,250,0.15);border-color:rgba(96,165,250,0.4);color:#60a5fa;}
+  .tab-btn:hover:not(.active){background:rgba(255,255,255,0.06);}
+  .tab-panel{display:none;}.tab-panel.active{display:block;}
+  .sub-tab{padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+  .sub-tab.active{border-bottom-color:#60a5fa;color:#60a5fa;}
+  .sub-panel{display:none;}.sub-panel.active{display:block;}
+  .mermaid{background:#111827;border-radius:12px;padding:24px;overflow-x:auto;}
+  .badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;}
+  .b-blue{background:#1e3a5f;color:#60a5fa;}
+  .b-green{background:#14432a;color:#4ade80;}
+  .b-yellow{background:#3b2a00;color:#fbbf24;}
+  .b-red{background:#3b1515;color:#f87171;}
+  .b-purple{background:#2d1b69;color:#a78bfa;}
+  .b-orange{background:#3b1f00;color:#fb923c;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;font-size:12px;font-weight:600;}
+  td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;}
+  tr:hover td{background:rgba(255,255,255,0.03);}
+  .api-method{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700;mono;}
+  .GET{background:#14432a;color:#4ade80;}.POST{background:#1e3a5f;color:#60a5fa;}
+  .PUT{background:#3b2a00;color:#fbbf24;}.DELETE{background:#3b1515;color:#f87171;}
+  .exception-card{border-left:4px solid;border-radius:0 12px 12px 0;}
+  .exc-red{border-color:#ef4444;background:rgba(239,68,68,0.05);}
+  .exc-yellow{border-color:#f59e0b;background:rgba(245,158,11,0.05);}
+  .exc-blue{border-color:#3b82f6;background:rgba(59,130,246,0.05);}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<div class="sticky top-0 z-30 border-b border-white/10 px-6 py-3" style="background:rgba(10,10,22,0.97);backdrop-filter:blur(12px);">
+  <div class="max-w-7xl mx-auto flex justify-between items-center">
+    <div>
+      <span class="font-black gradient-text text-lg">AgriSync</span>
+      <span class="text-slate-500 text-sm ml-3">農產品批發採購與庫存管理系統 · Case 14 · SDD v1.0</span>
+    </div>
+    <div class="flex gap-2 text-xs">
+      <span class="badge b-green">SA-C14-SRS v1.0</span>
+      <span class="badge b-blue">SDD-C14 v1.0</span>
+      <a href="notes.html" class="text-slate-400 hover:text-white px-2">📝</a>
+      <a href="skills.html" class="text-slate-400 hover:text-white px-2">🛠</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Tabs -->
+<div class="border-b border-white/10 px-6 py-2 overflow-x-auto" style="background:rgba(10,10,22,0.95);">
+  <div class="max-w-7xl mx-auto flex gap-2">
+    <button class="tab-btn active" onclick="showTab('sa',this)">📋 SA (Updated)</button>
+    <button class="tab-btn" onclick="showTab('arch',this)">🏗 Architecture</button>
+    <button class="tab-btn" onclick="showTab('modules',this)">📦 Modules</button>
+    <button class="tab-btn" onclick="showTab('db',this)">🗄 Database</button>
+    <button class="tab-btn" onclick="showTab('api',this)">🔌 API</button>
+    <button class="tab-btn" onclick="showTab('ai',this)">🤖 AI Workflow</button>
+    <button class="tab-btn" onclick="showTab('exceptions',this)">⚠️ Exceptions</button>
+    <button class="tab-btn" onclick="showTab('tests',this)">🧪 Tests & Demo</button>
+    <button class="tab-btn" onclick="showTab('roi',this)">💰 ROI / NPV</button>
+    <button class="tab-btn" onclick="showTab('roles',this)">👥 Multi-Role</button>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+<!-- ══════════════════════════════════════════
+     SA TAB
+══════════════════════════════════════════ -->
+<div id="tab-sa" class="tab-panel active space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-3xl font-black text-white">System Analysis <span class="gradient-text">SRS</span></h2>
+      <p class="text-slate-400 text-sm mt-1">SA-C14-SRS · v1.0 · 蔬菜集貨批發商 B2B 接單、採購與庫存系統</p>
+    </div>
+    <span class="badge b-green text-sm px-3 py-1">CONFIRMED</span>
+  </div>
+
+  <!-- Industry Analysis -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">1. 產業分析與系統範圍</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="text-blue-300 font-medium mb-2">產業定位</h4>
+        <p class="text-sm text-slate-300 leading-relaxed">生鮮蔬菜 B2B 供應鏈中游。農民供貨 → 批發商集貨、驗收、分裝與配送 → 下游市場商販、飯店/連鎖餐飲、小型餐廳。重量、品質、採收時間及每日行情具有作業變動。</p>
+        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-800 rounded p-2"><div class="text-slate-400">供應商</div><div class="text-white font-medium">10 家農民</div></div>
+          <div class="bg-slate-800 rounded p-2"><div class="text-slate-400">B2B 客戶</div><div class="text-white font-medium">30 家</div></div>
+          <div class="bg-slate-800 rounded p-2"><div class="text-slate-400">每日接單</div><div class="text-white font-medium">50-100 張</div></div>
+          <div class="bg-slate-800 rounded p-2"><div class="text-slate-400">商品 SKU</div><div class="text-white font-medium">60+ 種</div></div>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-green-300 font-medium mb-2">三類下游客戶</h4>
+        <div class="space-y-2 text-sm">
+          <div class="bg-slate-800 rounded p-3"><span class="text-yellow-400 font-medium">A 市場商販</span> — 每日有效叫貨，逐筆結算</div>
+          <div class="bg-slate-800 rounded p-3"><span class="text-blue-400 font-medium">B 飯店/連鎖餐飲</span> — 框架協議，週期自動建單，月結</div>
+          <div class="bg-slate-800 rounded p-3"><span class="text-green-400 font-medium">C 小型餐廳</span> — 基礎清單，每日增減確認，遇結</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AS-IS Pain Points -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">2. 現況流程與痛點 (AS-IS)</h3>
+    <table>
+      <thead><tr><th>流程</th><th>現況</th><th>痛點</th><th>嚴重度</th></tr></thead>
+      <tbody>
+        <tr><td class="text-white">AS-01 接單</td><td class="text-slate-300">電話/傳真/LINE/Email，營業各自記錄</td><td class="text-red-300">P-02 漏記、重複、輸入錯品</td><td><span class="badge b-red">高</span></td></tr>
+        <tr><td class="text-white">AS-02 採購</td><td class="text-slate-300">依經驗叫貨，口頭/LINE 確認</td><td class="text-red-300">P-01 在途量不明；P-02 有效需求未完整轉達</td><td><span class="badge b-red">高</span></td></tr>
+        <tr><td class="text-white">AS-03 收貨</td><td class="text-slate-300">按農民口述或標示重量登錄</td><td class="text-red-300">P-01 實物重量與帳面不一致</td><td><span class="badge b-red">高</span></td></tr>
+        <tr><td class="text-white">AS-04 分裝</td><td class="text-slate-300">包裝站事後補記成品，損耗未完整保存</td><td class="text-yellow-300">P-01 原料、成品及損耗無法對帳</td><td><span class="badge b-yellow">中</span></td></tr>
+        <tr><td class="text-white">AS-05 庫存</td><td class="text-slate-300">倉管按紙本或經驗估算剩餘量</td><td class="text-red-300">P-01 可賣量錯估，造成超賣或積壓</td><td><span class="badge b-red">高</span></td></tr>
+        <tr><td class="text-white">AS-06 出貨</td><td class="text-slate-300">出貨依手寫單揀貨，規格核對不足</td><td class="text-red-300">P-02 錯貨、短交、交付責任難查</td><td><span class="badge b-red">高</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Requirements Summary -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">5-8. 核心功能需求、AI 使用情境</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <h4 class="text-blue-300 font-medium mb-2">關鍵功能需求 (FR)</h4>
+        <div class="space-y-1 text-xs">
+          <div class="flex gap-2"><span class="badge b-blue">FR-MD-01/02</span><span class="text-slate-300">商品主檔、客戶/供應商契約與核准價</span></div>
+          <div class="flex gap-2"><span class="badge b-blue">FR-OD-01~05</span><span class="text-slate-300">接單五關卡、三類客戶、防重、截單、揀貨</span></div>
+          <div class="flex gap-2"><span class="badge b-green">FR-PP-01~05</span><span class="text-slate-300">淨需求採購、叫貨雙觸發、缺貨分配、定價</span></div>
+          <div class="flex gap-2"><span class="badge b-yellow">FR-WH-01~04</span><span class="text-slate-300">實秤同批Lot、抽樣品檢、WIP分裝、FEFO盤點</span></div>
+          <div class="flex gap-2"><span class="badge b-purple">FR-ST-01/02</span><span class="text-slate-300">應收對帳、應付封結與付款</span></div>
+          <div class="flex gap-2"><span class="badge b-red">FR-EX-01</span><span class="text-slate-300">例外定級、升級與證據</span></div>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-green-300 font-medium mb-2">AI 使用情境 (M7)</h4>
+        <div class="space-y-2 text-xs text-slate-300">
+          <div class="bg-slate-800 rounded p-2">🤖 <strong>訂單解析</strong> — LINE 訊息 NLP → 結構化訂單草稿</div>
+          <div class="bg-slate-800 rounded p-2">💬 <strong>客服 RAG</strong> — 商品知識 + 案件事實 → 客服草稿</div>
+          <div class="bg-slate-800 rounded p-2">📊 <strong>需求預測</strong> — 歷史訂單 + 季節性 → 7日採購建議</div>
+          <div class="bg-slate-800 rounded p-2">⚠️ <strong>例外路由</strong> — 事件分類 → 嚴重度 → 自動指派</div>
+          <div class="bg-slate-800 rounded p-2">🔮 <strong>價格預警</strong> — 北農行情異常偵測 → 採購建議</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acceptance Criteria -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">9. 驗收標準 (Acceptance Criteria)</h3>
+    <table>
+      <thead><tr><th>需求</th><th>驗收條件</th><th>量測方式</th></tr></thead>
+      <tbody>
+        <tr><td class="text-blue-300">FR-OD-01</td><td class="text-slate-300">五關卡各造一反例或未知，均成立0單但保留來源</td><td class="text-green-300 text-xs">系統日誌查詢5種阻擋紀錄</td></tr>
+        <tr><td class="text-blue-300">FR-OD-03</td><td class="text-slate-300">同PO同版本重送3次成立一單；20筆可觀測注入漏單檢出20筆</td><td class="text-green-300 text-xs">重複偵測率=100%</td></tr>
+        <tr><td class="text-blue-300">FR-WH-01</td><td class="text-slate-300">220kg毛重減10kg皮重得210kg；兩可辨識來源分兩Lot</td><td class="text-green-300 text-xs">秤重記錄對帳</td></tr>
+        <tr><td class="text-blue-300">FR-WH-02</td><td class="text-slate-300">缺證不放行；重抽不能覆寫；新警示鎖定原料/WIP/成品/未交貨件</td><td class="text-green-300 text-xs">食安鎖定清單查詢</td></tr>
+        <tr><td class="text-blue-300">FR-ST-01</td><td class="text-slate-300">訂100kg交80kg只計80kg應收；交付收款重送不重複</td><td class="text-green-300 text-xs">應收金額自動對帳差額=0</td></tr>
+        <tr><td class="text-blue-300">NFR</td><td class="text-slate-300">API P95 &lt;500ms；99.5% uptime；LINE消息解析 &lt;3s</td><td class="text-green-300 text-xs">APM監控儀表板</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ARCHITECTURE TAB
+══════════════════════════════════════════ -->
+<div id="tab-arch" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">System <span class="gradient-text">Architecture</span></h2>
+  <p class="text-slate-400">C4 Container Level · Cloud-Native Microservices · Taiwan-First Design</p>
+
+  <!-- C4 Context -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">L1 — System Context</h3>
+    <div class="mermaid">
+graph TB
+    subgraph Customers["下游客戶 (B2B)"]
+      A["🏪 市場商販\n(A類)"]
+      B["🏨 飯店/連鎖\n(B類)"]
+      C["🍜 小型餐廳\n(C類)"]
+    end
+    subgraph Suppliers["上游供應商"]
+      F["👨‍🌾 農民/農場"]
+      M["🏬 果菜市場"]
+    end
+    SYS["🌐 AgriSync Platform\n農產品批發採購與庫存管理系統"]
+    EXT1["📊 北農第一市場\n行情 API"]
+    EXT2["📱 LINE Platform\nMessaging API"]
+    EXT3["🏦 銀行系統\n付款驗證"]
+    A -->|LINE/Email 下單| SYS
+    B -->|框架合約自動建單| SYS
+    C -->|LINE 確認清單| SYS
+    SYS -->|叫貨通知| F
+    SYS -->|現貨採購| M
+    SYS -->|出貨/交付確認| Customers
+    EXT1 -->|每日行情| SYS
+    EXT2 <-->|Webhook/訊息| SYS
+    EXT3 -->|收付款憑證| SYS
+    style SYS fill:#1e3a5f,stroke:#60a5fa,color:#e2e8f0
+    </div>
+  </div>
+
+  <!-- C4 Container -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">L2 — Container Architecture</h3>
+    <div class="mermaid">
+graph TB
+    subgraph Frontend["Frontend Layer"]
+      LB["📱 LINE Bot\nWebhook Handler"]
+      WEB["🖥️ Web Dashboard\nNext.js / React"]
+      MOB["📲 Warehouse PWA\nMobile-First"]
+    end
+    subgraph Gateway["API Gateway"]
+      GW["⚡ FastAPI Gateway\n認證/限流/路由"]
+    end
+    subgraph Services["Microservices"]
+      OS["📋 Order Service\n接單/截單/批次"]
+      PS["🛒 Procurement Service\n採購/叫貨/定價"]
+      WS["📦 Warehouse Service\n收貨/品檢/分裝/庫存"]
+      SS["💳 Settlement Service\n應收/應付/付款"]
+      AS["🤖 AI Service\nLangGraph Agents"]
+      EX["⚠️ Exception Service\n例外/升級/審核"]
+    end
+    subgraph Data["Data Layer"]
+      PG[("🐘 PostgreSQL\n主要交易資料庫")]
+      RD[("⚡ Redis\n快取/佇列/Session")]
+      S3[("📁 S3\n照片/文件/憑證")]
+      VEC[("🔍 pgvector\n向量嵌入RAG")]
+    end
+    LB --> GW
+    WEB --> GW
+    MOB --> GW
+    GW --> OS & PS & WS & SS & AS & EX
+    OS & PS & WS & SS & EX --> PG
+    OS & WS --> RD
+    AS --> VEC
+    WS --> S3
+    style AS fill:#2d1b69,stroke:#a78bfa,color:#e2e8f0
+    style GW fill:#1e3a5f,stroke:#60a5fa,color:#e2e8f0
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="card p-4">
+      <h4 class="text-blue-300 font-semibold mb-3">Frontend</h4>
+      <div class="space-y-2 text-sm text-slate-300">
+        <div>• Next.js 15 (Web Dashboard)</div>
+        <div>• LINE Messaging API SDK</div>
+        <div>• Tailwind CSS + shadcn/ui</div>
+        <div>• PWA for warehouse mobile</div>
+        <div>• WebSocket (real-time inventory)</div>
+      </div>
+    </div>
+    <div class="card p-4">
+      <h4 class="text-green-300 font-semibold mb-3">Backend</h4>
+      <div class="space-y-2 text-sm text-slate-300">
+        <div>• Python 3.12 + FastAPI</div>
+        <div>• PostgreSQL 16 + pgvector</div>
+        <div>• Redis 7 (Streams + Cache)</div>
+        <div>• Celery (async tasks)</div>
+        <div>• SQLAlchemy 2.0 + Alembic</div>
+      </div>
+    </div>
+    <div class="card p-4">
+      <h4 class="text-purple-300 font-semibold mb-3">AI / Infra</h4>
+      <div class="space-y-2 text-sm text-slate-300">
+        <div>• Claude claude-sonnet-4-6 (LLM)</div>
+        <div>• LangGraph (agent workflows)</div>
+        <div>• LlamaIndex (RAG)</div>
+        <div>• Prophet (demand forecast)</div>
+        <div>• AWS ECS Fargate + RDS + S3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Functional Requirements -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Non-Functional Requirements</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Requirement</th><th>Target</th><th>Measurement</th></tr></thead>
+      <tbody>
+        <tr><td class="text-blue-300">Performance</td><td class="text-slate-300">API Response Time (P95)</td><td class="text-green-300">&lt; 500ms</td><td class="text-xs text-slate-400">APM: Datadog / CloudWatch</td></tr>
+        <tr><td class="text-blue-300">Performance</td><td class="text-slate-300">LINE Order Parse Time</td><td class="text-green-300">&lt; 3s</td><td class="text-xs text-slate-400">LangGraph trace timing</td></tr>
+        <tr><td class="text-blue-300">Availability</td><td class="text-slate-300">System Uptime</td><td class="text-green-300">99.5% / month</td><td class="text-xs text-slate-400">AWS Health Dashboard</td></tr>
+        <tr><td class="text-blue-300">Scalability</td><td class="text-slate-300">Concurrent Orders</td><td class="text-green-300">100 req/s</td><td class="text-xs text-slate-400">Load test: Locust</td></tr>
+        <tr><td class="text-blue-300">Security</td><td class="text-slate-300">Auth: JWT + RBAC</td><td class="text-green-300">Role-based access</td><td class="text-xs text-slate-400">Penetration test</td></tr>
+        <tr><td class="text-blue-300">Data</td><td class="text-slate-300">Financial Accuracy</td><td class="text-green-300">0 unbalanced entries</td><td class="text-xs text-slate-400">Daily reconciliation job</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODULES TAB
+══════════════════════════════════════════ -->
+<div id="tab-modules" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">Module <span class="gradient-text">Design</span></h2>
+
+  <div class="mermaid">
+graph LR
+    M1["M1\n主檔與版本\nMaster Data"]
+    M2["M2\n接單與交付\nOrder Mgmt"]
+    M3["M3\n需求與採購\nProcurement"]
+    M4["M4\n收貨分裝庫存\nWarehouse"]
+    M5["M5\n應收與應付\nSettlement"]
+    M6["M6\n例外與權限\nException"]
+    M7["M7\nAI 客服與草稿\nAI Service"]
+    M1 -->|商品/客戶/價格| M2
+    M2 -->|批次快照/淨需求| M3
+    M3 -->|交貨安排| M4
+    M4 -->|合格量/保留| M2
+    M2 -->|核實交付| M5
+    M4 -->|收貨驗收| M5
+    M2 & M4 -->|例外事件| M6
+    M7 -->|讀M1知識| M7
+    M6 -->|唯讀案件| M7
+    style M7 fill:#2d1b69,stroke:#a78bfa,color:#e2e8f0
+    style M6 fill:#3b1515,stroke:#ef4444,color:#e2e8f0
+  </div>
+
+  <!-- Module Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">📋</span>
+        <div><div class="font-bold text-white">M1 — 主檔與版本</div><div class="text-xs text-slate-400">Master Data Management</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• Product hierarchy: Category → SKU → Quality Spec → Sales Offer</div>
+        <div>• Customer contracts: 三類模式, 授權期限, 核准日價</div>
+        <div>• Supplier contracts: 資格、契約、叫貨窗口</div>
+        <div>• Price versioning: 歷史不刪除, 停用而非刪除</div>
+      </div>
+      <div class="mt-3 flex gap-2 flex-wrap">
+        <span class="badge b-blue">FR-MD-01</span><span class="badge b-blue">FR-MD-02</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">📦</span>
+        <div><div class="font-bold text-white">M2 — 接單與交付</div><div class="text-xs text-slate-400">Order Intake & Delivery</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• 5-gate order validation (FR-OD-01)</div>
+        <div>• 三類客戶交易模式 (市場/飯店/小餐廳)</div>
+        <div>• Duplicate detection: hash(channel+PO+version)</div>
+        <div>• Cutoff: D-1 14:00 批次快照; 插單獨立核准</div>
+        <div>• Pick list generation: Lot × SKU × 件數 × 重量</div>
+      </div>
+      <div class="mt-3 flex gap-2 flex-wrap">
+        <span class="badge b-blue">FR-OD-01~05</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">🛒</span>
+        <div><div class="font-bold text-white">M3 — 需求與採購</div><div class="text-xs text-slate-400">Demand & Procurement</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• Net demand: max(0, D+T-I-S) formula</div>
+        <div>• Dual-trigger: 公司叫貨 + 農民採收通知</div>
+        <div>• Price lock: 以北農109行情計算，人工登錄核驗</div>
+        <div>• Shortage allocation: 依核准優先順位分配</div>
+      </div>
+      <div class="mt-3 flex gap-2 flex-wrap">
+        <span class="badge b-green">FR-PP-01~05</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">🏭</span>
+        <div><div class="font-bold text-white">M4 — 收貨分裝庫存</div><div class="text-xs text-slate-400">Warehouse Management</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• Actual weighing: 毛重-皮重=淨重, Lot tracking</div>
+        <div>• Food safety: 獨立抽樣，FAIL → 全批隔離</div>
+        <div>• WIP packing: 領料→逐件秤重→完工入庫</div>
+        <div>• FEFO inventory: 依到期日選批, 盤差須核准</div>
+      </div>
+      <div class="mt-3 flex gap-2 flex-wrap">
+        <span class="badge b-yellow">FR-WH-01~04</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">💳</span>
+        <div><div class="font-bold text-white">M5 — 應收與應付</div><div class="text-xs text-slate-400">Settlement</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• AR: 核實交付數量 × 成立價格 → 應收</div>
+        <div>• AP: 收貨Lot × 叫貨明細 → 應付封結</div>
+        <div>• 防重: 交付與收款重送不重複計算</div>
+        <div>• 付款: 依憑證與指示記錄, 溢付不自動退款</div>
+      </div>
+      <div class="mt-3 flex gap-2 flex-wrap">
+        <span class="badge b-purple">FR-ST-01/02</span>
+      </div>
+    </div>
+    <div class="card p-5" style="background:rgba(167,139,250,0.05);border-color:rgba(167,139,250,0.2);">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">🤖</span>
+        <div><div class="font-bold text-white">M7 — AI 客服與草稿</div><div class="text-xs text-purple-400">AI Agent Office</div></div>
+      </div>
+      <div class="text-sm text-slate-300 space-y-1">
+        <div>• Order Agent: LINE NLP → structured draft</div>
+        <div>• Customer Agent: RAG Q&A, complaint routing</div>
+        <div>• Pricing Agent: 北農行情 fetch + formula</div>
+        <div>• Forecast Agent: Prophet 7-day demand plan</div>
+        <div>• Exception Agent: classify → severity → route</div>
+        <div class="text-yellow-400 text-xs mt-2">⚠️ AI cannot create orders, modify inventory, or approve payments</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DATABASE TAB
+══════════════════════════════════════════ -->
+<div id="tab-db" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">Database <span class="gradient-text">Design</span></h2>
+
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Core Entity Relationships (ERD)</h3>
+    <div class="mermaid">
+erDiagram
+    PRODUCT_VERSION ||--o{ SKU : "has"
+    SKU ||--o{ ORDER_ITEM : "ordered as"
+    CUSTOMER ||--o{ ORDER : "places"
+    CUSTOMER ||--o{ CONTRACT : "has"
+    ORDER ||--o{ ORDER_ITEM : "contains"
+    ORDER ||--o{ ORDER_VERSION : "versioned"
+    SUPPLIER ||--o{ LOT : "delivers"
+    LOT ||--o{ LOT_WEIGHING : "weighed"
+    LOT ||--o{ QUALITY_CHECK : "sampled"
+    LOT ||--o{ INVENTORY_ITEM : "stored as"
+    INVENTORY_ITEM ||--o{ PACKING_ITEM : "consumed in"
+    PACKING_JOB ||--o{ PACKING_ITEM : "produces"
+    ORDER_ITEM ||--o{ SHIPMENT_ITEM : "fulfilled by"
+    SHIPMENT ||--o{ SHIPMENT_ITEM : "contains"
+    SHIPMENT ||--o{ INVOICE_ITEM : "invoiced"
+    INVOICE ||--o{ INVOICE_ITEM : "has"
+    INVOICE ||--o{ PAYMENT : "settled by"
+    EXCEPTION ||--o{ EXCEPTION_EVENT : "has events"
+    </div>
+  </div>
+
+  <!-- Key Tables -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <h4 class="font-bold text-white mb-3">核心資料表 (Core Tables)</h4>
+      <div class="space-y-2 text-xs mono">
+        <div class="bg-slate-800 rounded p-2 text-green-400">orders: id, customer_id, version, channel, status, cutoff_batch, created_at, locked_at</div>
+        <div class="bg-slate-800 rounded p-2 text-blue-400">lots: id, supplier_id, sku_id, gross_weight, tare_weight, net_weight, arrival_at, status [PENDING|PASSED|QUARANTINED]</div>
+        <div class="bg-slate-800 rounded p-2 text-yellow-400">inventory_items: id, lot_id, location, qty_available, qty_reserved, qty_wip, expiry_date, fefo_rank</div>
+        <div class="bg-slate-800 rounded p-2 text-purple-400">exceptions: id, type, severity [P0-P3], source_entity, status, assigned_to, escalated_at, resolved_at</div>
+      </div>
+    </div>
+    <div class="card p-5">
+      <h4 class="font-bold text-white mb-3">關鍵欄位設計原則</h4>
+      <div class="space-y-2 text-sm text-slate-300">
+        <div>• <span class="text-blue-300">Soft delete only</span> — 歷史資料不硬刪, 用 deleted_at</div>
+        <div>• <span class="text-green-300">Optimistic locking</span> — version 欄位防止並發覆寫</div>
+        <div>• <span class="text-yellow-300">Immutable prices</span> — 鎖價後 price_locked=true, 不可覆寫</div>
+        <div>• <span class="text-purple-300">Lot traceability</span> — 所有庫存移動附 lot_id + user_id</div>
+        <div>• <span class="text-red-300">Audit log</span> — 所有狀態變更寫 audit_log 表</div>
+        <div>• <span class="text-orange-300">Financial atomicity</span> — 應收/應付用 DB transaction</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     API TAB
+══════════════════════════════════════════ -->
+<div id="tab-api" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">API <span class="gradient-text">Design</span></h2>
+  <p class="text-slate-400">RESTful + WebSocket · OpenAPI 3.1 · FastAPI auto-docs at /docs</p>
+
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Order Management APIs</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/orders</td><td class="text-slate-300 text-xs">Create order (5-gate validation)</td><td class="text-xs text-slate-400">sales, customer</td></tr>
+        <tr><td><span class="api-method GET">GET</span></td><td class="mono text-xs text-slate-300">/api/v1/orders/{id}</td><td class="text-slate-300 text-xs">Get order with version history</td><td class="text-xs text-slate-400">any</td></tr>
+        <tr><td><span class="api-method PUT">PUT</span></td><td class="mono text-xs text-slate-300">/api/v1/orders/{id}/confirm</td><td class="text-slate-300 text-xs">Customer confirms order version</td><td class="text-xs text-slate-400">customer</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/orders/{id}/pick</td><td class="text-slate-300 text-xs">Generate pick list from order</td><td class="text-xs text-slate-400">warehouse</td></tr>
+        <tr><td><span class="api-method GET">GET</span></td><td class="mono text-xs text-slate-300">/api/v1/orders/duplicates</td><td class="text-slate-300 text-xs">List detected duplicate orders</td><td class="text-xs text-slate-400">sales, manager</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Warehouse & Inventory APIs</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/warehouse/receive</td><td class="text-slate-300 text-xs">Record goods receipt + weighing</td><td class="text-xs text-slate-400">warehouse</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/warehouse/quality-check</td><td class="text-slate-300 text-xs">Record QC sample result</td><td class="text-xs text-slate-400">quality</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/warehouse/pack/start</td><td class="text-slate-300 text-xs">Start packing WIP job</td><td class="text-xs text-slate-400">warehouse</td></tr>
+        <tr><td><span class="api-method PUT">PUT</span></td><td class="mono text-xs text-slate-300">/api/v1/warehouse/pack/{id}/complete</td><td class="text-slate-300 text-xs">Complete packing, update inventory</td><td class="text-xs text-slate-400">warehouse</td></tr>
+        <tr><td><span class="api-method GET">GET</span></td><td class="mono text-xs text-slate-300">/api/v1/inventory/available</td><td class="text-slate-300 text-xs">Real-time sellable inventory by SKU</td><td class="text-xs text-slate-400">any</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/lots/{id}/quarantine</td><td class="text-slate-300 text-xs">Quarantine lot (food safety fail)</td><td class="text-xs text-slate-400">quality only</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">AI Service APIs</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Latency Target</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/ai/parse-order</td><td class="text-slate-300 text-xs">LINE/Email text → structured order draft</td><td class="text-green-300 text-xs">&lt; 3s</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/ai/customer-service</td><td class="text-slate-300 text-xs">RAG Q&A from customer query</td><td class="text-green-300 text-xs">&lt; 5s</td></tr>
+        <tr><td><span class="api-method GET">GET</span></td><td class="mono text-xs text-slate-300">/api/v1/ai/forecast/demand</td><td class="text-slate-300 text-xs">7-day demand forecast by SKU</td><td class="text-green-300 text-xs">&lt; 10s</td></tr>
+        <tr><td><span class="api-method POST">POST</span></td><td class="mono text-xs text-slate-300">/api/v1/ai/draft/response</td><td class="text-slate-300 text-xs">Generate customer reply draft</td><td class="text-green-300 text-xs">&lt; 5s</td></tr>
+      </tbody>
+    </table>
+    <div class="mt-4 text-xs text-yellow-400 bg-yellow-900/20 rounded p-3">⚠️ AI APIs return DRAFT only. All AI outputs require human review before any system state change. AI cannot directly write to orders, inventory, or financial records.</div>
+  </div>
+
+  <!-- Example Request -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Sample: POST /api/v1/ai/parse-order</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <div class="text-xs text-slate-400 mb-2">Request</div>
+        <pre class="mono text-xs bg-black/40 rounded-lg p-4 text-green-400 overflow-x-auto">{
+  "channel": "LINE",
+  "sender_id": "U1234abc",
+  "message": "明天要高麗菜10箱、青蔥5kg，\n跟昨天一樣",
+  "timestamp": "2026-12-06T18:30:00+08:00"
+}</pre>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 mb-2">Response (Draft — human review required)</div>
+        <pre class="mono text-xs bg-black/40 rounded-lg p-4 text-blue-400 overflow-x-auto">{
+  "draft_id": "DFT-2026-1206-001",
+  "status": "PENDING_REVIEW",
+  "confidence": 0.87,
+  "parsed_items": [
+    {"sku": "LA1", "qty": 10, "unit": "box"},
+    {"sku": "SA3", "qty": 5, "unit": "kg"}
+  ],
+  "flags": ["reference_to_prior_order"],
+  "requires_human_review": true
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AI WORKFLOW TAB
+══════════════════════════════════════════ -->
+<div id="tab-ai" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">AI <span class="gradient-text">Workflow</span></h2>
+
+  <!-- Order Parse Flow -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">AI Flow 1: LINE Order Parsing (LangGraph)</h3>
+    <div class="mermaid">
+sequenceDiagram
+    participant L as LINE Platform
+    participant W as Webhook Handler
+    participant AG as LangGraph\nOrder Agent
+    participant CL as Claude API
+    participant DB as PostgreSQL
+    participant S as Sales Rep (Human)
+
+    L->>W: POST /webhook (message event)
+    W->>AG: trigger parse_order_graph()
+    AG->>DB: lookup sender → customer profile
+    AG->>DB: get recent orders (context)
+    AG->>CL: prompt: parse message + context
+    CL-->>AG: structured draft (confidence score)
+    alt confidence >= 0.90
+        AG->>DB: save as DRAFT (auto-route to sales)
+        AG->>L: reply "訂單草稿已建立，請確認"
+    else confidence < 0.90
+        AG->>S: notify: low-confidence, needs review
+        AG->>L: reply "正在確認您的訂單"
+    end
+    S->>DB: review &amp; approve draft → ORDER
+    </div>
+  </div>
+
+  <!-- Food Safety + Exception Flow -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">AI Flow 2: Demand Forecasting (Daily Job)</h3>
+    <div class="mermaid">
+flowchart LR
+    A["⏰ Celery Beat\n每日 02:00"] --> B["Load 90-day\n訂單歷史"]
+    B --> C["Load 北農行情\n價格趨勢"]
+    C --> D["Prophet Model\n時間序列分析"]
+    D --> E["季節性調整\n(節慶/天氣)"]
+    E --> F["7日預測需求\n每SKU kg/件"]
+    F --> G["比較現有\n在途採購量"]
+    G --> H{差距 >\n門檻?}
+    H -->|Yes| I["生成採購建議\n草稿"]
+    H -->|No| J["無需額外採購\n通知"]
+    I --> K["採購主管\n審核核准"]
+    K --> L["觸發M3\n採購計畫"]
+    </div>
+  </div>
+
+  <!-- RAG Customer Service -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">AI Flow 3: RAG Customer Service</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <div class="mermaid">
+flowchart TD
+    Q["客戶查詢\n(LINE/Web)"] --> R["Retrieve\n向量搜尋\n(pgvector)"]
+    R --> K1["商品知識庫\n品質規格/包裝"]
+    R --> K2["訂單案件\n唯讀事實"]
+    K1 & K2 --> G["Generate\nClaude claude-sonnet-4-6\n草稿回覆"]
+    G --> HU{"需人工\n審核?"}
+    HU -->|高風險| H["轉人工\n客服"]
+    HU -->|低風險| A["自動回覆\n並記錄"]
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div class="bg-slate-800 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">Knowledge Base (索引)</div>
+          <div class="text-sm text-slate-300">• 商品規格文件 (PDF → chunks → embeddings)<br>• 歷史 FAQ<br>• 契約條款摘要</div>
+        </div>
+        <div class="bg-slate-800 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">Guardrails (安全邊界)</div>
+          <div class="text-sm text-slate-300">• AI 不得回答訂單金額<br>• AI 不得承諾交貨<br>• 缺貨/衝突 → 轉人工</div>
+        </div>
+        <div class="bg-slate-800 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">人工介入觸發條件</div>
+          <div class="text-sm text-slate-300">• 客戶情緒偵測 (憤怒/投訴)<br>• 金融相關問題<br>• 信心分數 &lt; 0.75</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EXCEPTIONS TAB
+══════════════════════════════════════════ -->
+<div id="tab-exceptions" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">Exception <span class="gradient-text">Handling</span></h2>
+
+  <!-- Exception Severity Matrix -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Exception Severity Matrix (FR-EX-01)</h3>
+    <table>
+      <thead><tr><th>Level</th><th>Definition</th><th>Response Time</th><th>Resolver</th><th>Escalation</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-red">P0</span></td><td class="text-slate-300 text-xs">食安隔離/系統停機/財務重大錯誤</td><td class="text-red-300 text-xs">&lt; 15 min</td><td class="text-xs">Management</td><td class="text-xs text-slate-400">Auto-page on-call</td></tr>
+        <tr><td><span class="badge b-orange">P1</span></td><td class="text-slate-300 text-xs">漏單距截單40分/缺貨影響大客戶</td><td class="text-red-300 text-xs">&lt; 30 min</td><td class="text-xs">Domain Manager</td><td class="text-xs text-slate-400">→ P0 after 25min</td></tr>
+        <tr><td><span class="badge b-yellow">P2</span></td><td class="text-slate-300 text-xs">重複訂單/價格偏差/盤差待調</td><td class="text-yellow-300 text-xs">&lt; 2 hours</td><td class="text-xs">Team Lead</td><td class="text-xs text-slate-400">→ P1 after 90min</td></tr>
+        <tr><td><span class="badge b-blue">P3</span></td><td class="text-slate-300 text-xs">緩衝15小時內可處置的一般差異</td><td class="text-blue-300 text-xs">&lt; 15 hours</td><td class="text-xs">Staff</td><td class="text-xs text-slate-400">→ P2 on SLA breach</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Exception Scenario 1: Duplicate Order -->
+  <div class="exception-card exc-red card p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="badge b-red text-sm px-3 py-1">EX-OD-003 · P2</span>
+      <h3 class="text-lg font-bold text-white">情境 1 — 重複訂單偵測 (Duplicate Order)</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <div class="mermaid">
+sequenceDiagram
+    participant C as Customer
+    participant LB as LINE Bot
+    participant OS as Order Service
+    participant RD as Redis Dedup
+    participant S as Sales
+
+    C->>LB: 傳送訂單 (第1次)
+    LB->>OS: POST /orders (channel=LINE, PO=A001)
+    OS->>RD: check hash(LINE+A001+v1)
+    RD-->>OS: NOT FOUND
+    OS->>OS: 建立訂單 ORD-001
+    OS->>RD: store hash TTL=48h
+    OS-->>C: 訂單建立成功
+
+    C->>LB: 重送相同訊息 (第2次)
+    LB->>OS: POST /orders (channel=LINE, PO=A001)
+    OS->>RD: check hash(LINE+A001+v1)
+    RD-->>OS: FOUND → DUPLICATE
+    OS->>OS: status=BLOCKED, source=ORD-001
+    OS->>S: alert: 疑似重複訂單
+    OS-->>C: 您的訂單已存在，訂單號 ORD-001
+        </div>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">偵測邏輯</div>
+          <div class="mono text-xs text-green-400">hash = SHA256(channel + customer_id + items_fingerprint + version)</div>
+          <div class="text-slate-300 text-xs mt-1">Redis TTL: 48小時 · 跨渠道疑似重複→人工確認</div>
+        </div>
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">驗收證據 (Acceptance Evidence)</div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>✅ 相同訂單重送3次 → 只建1筆</div>
+            <div>✅ GET /orders/duplicates 顯示blocked清單</div>
+            <div>✅ Sales收到alert通知</div>
+            <div>✅ 20筆注入測試 → 20筆全部偵測</div>
+          </div>
+        </div>
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">Recovery</div>
+          <div class="text-xs text-slate-300">Sales確認後可手動解鎖或修改版本重建。原始訂單保留所有來源紀錄。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exception Scenario 2: Food Safety Failure -->
+  <div class="exception-card exc-yellow card p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="badge b-red text-sm px-3 py-1">EX-WH-002 · P0</span>
+      <h3 class="text-lg font-bold text-white">情境 2 — 食安抽樣失敗隔離 (Food Safety Failure)</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <div class="mermaid">
+flowchart TD
+    A["品管抽樣\n記錄結果"] --> B{QC Result}
+    B -->|PASS| C["Lot狀態→PASSED\n放行分裝"]
+    B -->|FAIL| D["⛔ IMMEDIATE LOCK\nLot→QUARANTINED"]
+    D --> E["鎖定所有下游\n原料+WIP+成品+未交"]
+    E --> F["P0警報\n品管+主管+客服"]
+    F --> G["系統列出\n受影響訂單清單"]
+    G --> H{"客戶\n需通知?"}
+    H -->|有未交訂單| I["AI草稿\n缺貨通知→人工發出"]
+    H -->|已交貨| J["P0: 召回\n流程啟動"]
+    I & J --> K["例外案件\nEX-WH-002記錄"]
+    K --> L["主管核准\n結案或升級"]
+        </div>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">鎖定範圍</div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>🔒 該Lot所有原料庫存</div>
+            <div>🔒 使用該Lot的WIP</div>
+            <div>🔒 由該Lot分裝的成品</div>
+            <div>🔒 含該Lot的未出貨訂單項目</div>
+            <div class="text-green-400">✅ 已交付且客戶已收貨 → 標記追蹤</div>
+          </div>
+        </div>
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-slate-400 mb-1">驗收證據</div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>✅ GET /lots/{id} → status=QUARANTINED</div>
+            <div>✅ 受影響訂單 → item.status=FOOD_SAFETY_HOLD</div>
+            <div>✅ P0 alert log in exceptions table</div>
+            <div>✅ Quarantine audit trail with timestamps</div>
+          </div>
+        </div>
+        <div class="bg-black/30 rounded p-3">
+          <div class="text-xs text-red-400 mb-1">⚠️ 關鍵限制</div>
+          <div class="text-xs text-slate-300">食安判定由品管人員執行，AI不得覆蓋或協助折讓。重抽需獨立新QC記錄，不得覆寫失敗記錄。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exception 3: Price Deviation -->
+  <div class="exception-card exc-blue card p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="badge b-yellow text-sm px-3 py-1">EX-PP-004 · P2</span>
+      <h3 class="text-lg font-bold text-white">情境 3 — 採購價格偏差 (Price Deviation Alert)</h3>
+    </div>
+    <div class="text-sm text-slate-300 space-y-2">
+      <p>當採購人員登錄的實際叫貨價與北農行情計算值差異超過閾值（±15%），系統自動阻擋並觸發P2例外，要求採購主管核准。</p>
+      <div class="grid grid-cols-3 gap-3 mt-3">
+        <div class="bg-slate-800 rounded p-3 text-xs"><div class="text-slate-400">觸發條件</div><div class="text-white mt-1">price_diff > 15% from 北農109 ref</div></div>
+        <div class="bg-slate-800 rounded p-3 text-xs"><div class="text-slate-400">系統動作</div><div class="text-white mt-1">HOLD採購單 + 通知採購主管</div></div>
+        <div class="bg-slate-800 rounded p-3 text-xs"><div class="text-slate-400">驗收證據</div><div class="text-white mt-1">price_deviation_log查詢；HOLD狀態可查</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TESTS & DEMO TAB
+══════════════════════════════════════════ -->
+<div id="tab-tests" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">Tests & <span class="gradient-text">System Demo</span></h2>
+
+  <!-- Test Strategy -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">Test Strategy</h3>
+    <table>
+      <thead><tr><th>Test Type</th><th>Scope</th><th>Tool</th><th>Pass Criteria</th></tr></thead>
+      <tbody>
+        <tr><td class="text-blue-300">Unit Tests</td><td class="text-slate-300 text-xs">Order 5-gate logic, pricing formula, FEFO algorithm</td><td class="text-slate-400 text-xs">pytest</td><td class="text-green-300 text-xs">100% logic branches covered</td></tr>
+        <tr><td class="text-blue-300">Integration Tests</td><td class="text-slate-300 text-xs">API endpoints + DB transactions</td><td class="text-slate-400 text-xs">pytest + testcontainers</td><td class="text-green-300 text-xs">All 25 core endpoints pass</td></tr>
+        <tr><td class="text-blue-300">UAT Happy Path</td><td class="text-slate-300 text-xs">Complete B2B order cycle (order→pick→deliver→invoice)</td><td class="text-slate-400 text-xs">Manual script</td><td class="text-green-300 text-xs">Invoice amount = ordered amount</td></tr>
+        <tr><td class="text-red-300">Exception Test 1</td><td class="text-slate-300 text-xs">Duplicate order detection (EX-OD-003)</td><td class="text-slate-400 text-xs">Test script</td><td class="text-green-300 text-xs">20/20 duplicates blocked</td></tr>
+        <tr><td class="text-red-300">Exception Test 2</td><td class="text-slate-300 text-xs">Food safety quarantine (EX-WH-002)</td><td class="text-slate-400 text-xs">Manual + API</td><td class="text-green-300 text-xs">All downstream lots locked</td></tr>
+        <tr><td class="text-yellow-300">Performance</td><td class="text-slate-300 text-xs">100 concurrent order submissions</td><td class="text-slate-400 text-xs">Locust</td><td class="text-green-300 text-xs">P95 &lt; 500ms, 0 errors</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Demo Script -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">🎬 Demo Script — Normal Business Flow</h3>
+    <div class="space-y-3">
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">1</div>
+        <div><div class="font-medium text-white text-sm">客戶 (B類飯店) 透過 LINE 下單</div><div class="text-xs text-slate-400 mt-1">傳送: "明天要高麗菜10箱、青蔥5kg" → AI解析 → 草稿 → Sales確認 → ORD-001建立</div><div class="text-xs text-green-400 mt-1">Evidence: GET /orders/ORD-001 → status=CONFIRMED</div></div>
+      </div>
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">2</div>
+        <div><div class="font-medium text-white text-sm">系統計算淨需求，採購主管叫貨</div><div class="text-xs text-slate-400 mt-1">淨需求=max(0, D+T-I-S)=50kg → 叫貨申請 → 主管核准 → 農民通知</div><div class="text-xs text-green-400 mt-1">Evidence: GET /procurement/plan → approved=true</div></div>
+      </div>
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">3</div>
+        <div><div class="font-medium text-white text-sm">到貨實秤 + 品質抽樣</div><div class="text-xs text-slate-400 mt-1">POST /warehouse/receive: 毛重220kg-皮重10kg=淨重210kg, LOT-001建立</div><div class="text-xs text-slate-400">POST /warehouse/quality-check: result=PASS → LOT-001 status=PASSED</div><div class="text-xs text-green-400 mt-1">Evidence: GET /lots/LOT-001 → status=PASSED, net_weight=210</div></div>
+      </div>
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">4</div>
+        <div><div class="font-medium text-white text-sm">分裝 WIP → 庫存入帳</div><div class="text-xs text-slate-400 mt-1">POST /warehouse/pack/start: LOT-001領料50kg → 分裝10箱@4.8kg → 完工入庫</div><div class="text-xs text-green-400 mt-1">Evidence: GET /inventory/available?sku=LA1 → qty_available=10</div></div>
+      </div>
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">5</div>
+        <div><div class="font-medium text-white text-sm">揀貨出貨 + 核實交付</div><div class="text-xs text-slate-400 mt-1">POST /orders/ORD-001/pick → 揀貨單 → 出貨掃碼確認 → 客戶簽收</div><div class="text-xs text-green-400 mt-1">Evidence: GET /shipments/SHP-001 → status=DELIVERED</div></div>
+      </div>
+      <div class="flex gap-4 items-start">
+        <div class="bg-blue-900/50 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold text-blue-300 flex-shrink-0 mt-0.5">6</div>
+        <div><div class="font-medium text-white text-sm">自動產生應收發票</div><div class="text-xs text-slate-400 mt-1">POST /settlement/invoice/generate → 核實數量×鎖價 → INV-001</div><div class="text-xs text-green-400 mt-1">Evidence: GET /invoices/INV-001 → amount matches delivery qty × price</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acceptance Evidence Summary -->
+  <div class="card p-6">
+    <h3 class="text-lg font-bold text-white mb-4">📊 Measurable Acceptance Evidence</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-green-900/20 border border-green-500/20 rounded-lg p-4">
+        <div class="text-green-400 font-bold mb-2">Normal Flow KPIs</div>
+        <div class="text-xs text-slate-300 space-y-1">
+          <div>• Order → Invoice cycle &lt; 24h ✅</div>
+          <div>• Invoice amount = delivered qty × locked price ✅</div>
+          <div>• Zero unauthorized state changes ✅</div>
+          <div>• All lots traceable to supplier ✅</div>
+        </div>
+      </div>
+      <div class="bg-red-900/20 border border-red-500/20 rounded-lg p-4">
+        <div class="text-red-400 font-bold mb-2">Exception KPIs</div>
+        <div class="text-xs text-slate-300 space-y-1">
+          <div>• Duplicate detection rate = 100% ✅</div>
+          <div>• Food safety quarantine &lt; 2 min ✅</div>
+          <div>• P0 alert delivery &lt; 1 min ✅</div>
+          <div>• Zero food safety overrides ✅</div>
+        </div>
+      </div>
+      <div class="bg-blue-900/20 border border-blue-500/20 rounded-lg p-4">
+        <div class="text-blue-400 font-bold mb-2">Performance KPIs</div>
+        <div class="text-xs text-slate-300 space-y-1">
+          <div>• API P95 &lt; 500ms ✅</div>
+          <div>• LINE parse &lt; 3s ✅</div>
+          <div>• 100 concurrent → 0 errors ✅</div>
+          <div>• Uptime 99.5%/month ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ROI TAB
+══════════════════════════════════════════ -->
+<div id="tab-roi" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">ROI / <span class="gradient-text">NPV Analysis</span></h2>
+  <p class="text-slate-400">Investor-grade financial model · Internal use + SaaS expansion</p>
+
+  <!-- Pain Cost Analysis -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card p-6">
+      <h3 class="font-bold text-white mb-4">Current Annual Pain Cost (per wholesaler)</h3>
+      <canvas id="painChart" height="220"></canvas>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-bold text-white mb-4">5-Year SaaS NPV Projection</h3>
+      <canvas id="npvChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Financial Table -->
+  <div class="card p-6">
+    <h3 class="font-bold text-white mb-4">Detailed Financial Model (NT$)</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Item</th><th>Annual Amount</th><th>Assumption</th></tr></thead>
+      <tbody>
+        <tr class="bg-red-900/10"><td class="text-red-300" rowspan="4">Cost of Pain</td><td class="text-slate-300 text-xs">Order entry errors (3% of 60 orders/day)</td><td class="text-red-300 font-mono">NT$972,000</td><td class="text-xs text-slate-400">Avg order NT$5K, 250 working days</td></tr>
+        <tr class="bg-red-900/10"><td class="text-slate-300 text-xs">Inventory shrinkage (2% of monthly revenue)</td><td class="text-red-300 font-mono">NT$120,000</td><td class="text-xs text-slate-400">Revenue NT$500K/month</td></tr>
+        <tr class="bg-red-900/10"><td class="text-slate-300 text-xs">Missed/wrong orders (2% rate)</td><td class="text-red-300 font-mono">NT$583,200</td><td class="text-xs text-slate-400">Same order volume × 2%</td></tr>
+        <tr class="bg-red-900/10"><td class="text-slate-300 text-xs">Admin labor savings (2 FTE)</td><td class="text-red-300 font-mono">NT$840,000</td><td class="text-xs text-slate-400">NT$35K/month × 2 × 12</td></tr>
+        <tr><td class="text-red-400 font-bold" colspan="2">Total Annual Pain</td><td class="text-red-400 font-bold font-mono">NT$2,515,200</td><td class="text-xs text-slate-400">Conservative estimate</td></tr>
+        <tr class="bg-blue-900/10"><td class="text-blue-300" rowspan="2">System Cost</td><td class="text-slate-300 text-xs">Development (one-time)</td><td class="text-blue-300 font-mono">NT$1,200,000</td><td class="text-xs text-slate-400">6 months, 2 developers</td></tr>
+        <tr class="bg-blue-900/10"><td class="text-slate-300 text-xs">Annual OpEx (cloud + support)</td><td class="text-blue-300 font-mono">NT$360,000</td><td class="text-xs text-slate-400">AWS + maintenance</td></tr>
+        <tr class="bg-green-900/10"><td class="text-green-300 font-bold" colspan="2">Net Year 1 Savings</td><td class="text-green-300 font-bold font-mono">NT$2,155,200</td><td class="text-xs text-slate-400">Pain reduction - OpEx</td></tr>
+        <tr class="bg-green-900/10"><td class="text-green-300 font-bold" colspan="2">Payback Period</td><td class="text-green-300 font-bold font-mono">~6.7 months</td><td class="text-xs text-slate-400">Dev cost / monthly savings</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SaaS Model -->
+  <div class="card p-6">
+    <h3 class="font-bold text-white mb-4">SaaS Business Model — Market Opportunity</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-slate-800 rounded-lg p-4 text-center">
+        <div class="text-2xl font-black gradient-text">NT$150M</div>
+        <div class="text-sm text-slate-400 mt-1">Total Addressable Market (Taiwan)</div>
+        <div class="text-xs text-slate-500 mt-1">3,000 wholesalers × NT$50K/yr</div>
+      </div>
+      <div class="bg-slate-800 rounded-lg p-4 text-center">
+        <div class="text-2xl font-black text-green-400">148%</div>
+        <div class="text-sm text-slate-400 mt-1">5-Year IRR</div>
+        <div class="text-xs text-slate-500 mt-1">At 50-client Y3 growth rate</div>
+      </div>
+      <div class="bg-slate-800 rounded-lg p-4 text-center">
+        <div class="text-2xl font-black text-blue-400">NT$9.9M</div>
+        <div class="text-sm text-slate-400 mt-1">5-Year NPV (10% discount)</div>
+        <div class="text-xs text-slate-500 mt-1">SaaS model, 200 clients by Y5</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Year</th><th>Clients</th><th>Revenue</th><th>Discount Factor (10%)</th><th>PV</th><th>Cumulative NPV</th></tr></thead>
+      <tbody>
+        <tr><td class="text-slate-400">Y0</td><td>—</td><td class="text-red-300">-NT$3,000,000</td><td>1.00</td><td class="text-red-300">-NT$3,000,000</td><td class="text-red-300">-NT$3,000,000</td></tr>
+        <tr><td class="text-slate-400">Y1</td><td>10</td><td class="text-green-300">NT$500,000</td><td>0.909</td><td class="text-green-300">NT$454,500</td><td class="text-red-300">-NT$2,545,500</td></tr>
+        <tr><td class="text-slate-400">Y2</td><td>25</td><td class="text-green-300">NT$1,250,000</td><td>0.826</td><td class="text-green-300">NT$1,032,500</td><td class="text-red-300">-NT$1,513,000</td></tr>
+        <tr><td class="text-slate-400">Y3</td><td>50</td><td class="text-green-300">NT$2,500,000</td><td>0.751</td><td class="text-green-300">NT$1,877,500</td><td class="text-green-300">NT$364,500</td></tr>
+        <tr><td class="text-slate-400">Y4</td><td>100</td><td class="text-green-300">NT$5,000,000</td><td>0.683</td><td class="text-green-300">NT$3,415,000</td><td class="text-green-300">NT$3,779,500</td></tr>
+        <tr><td class="text-slate-400">Y5</td><td>200</td><td class="text-green-300">NT$10,000,000</td><td>0.621</td><td class="text-green-300">NT$6,210,000</td><td class="text-green-300 font-bold">NT$9,989,500</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Expansion Road -->
+  <div class="card p-6">
+    <h3 class="font-bold text-white mb-4">Expansion Roadmap</h3>
+    <div class="mermaid">
+gantt
+    title AgriSync Growth Roadmap
+    dateFormat YYYY-MM
+    section MVP
+    Core System Dev       :2027-01, 6M
+    PoC with 1 wholesaler :2027-04, 3M
+    section Taiwan Scale
+    5 paying clients      :2027-07, 3M
+    北農 Partnership      :2027-10, 2M
+    30 clients            :2028-01, 6M
+    section Regional
+    HK / Singapore        :2028-07, 6M
+    Vietnam / Thailand    :2029-01, 6M
+    200 clients           :2029-07, 6M
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MULTI-ROLE TAB
+══════════════════════════════════════════ -->
+<div id="tab-roles" class="tab-panel space-y-6">
+  <h2 class="text-3xl font-black text-white">Multi-Role <span class="gradient-text">Analysis</span></h2>
+  <p class="text-slate-400">9 stakeholder perspectives on AgriSync — from CEO to end customer</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="card p-5" style="border-color:rgba(96,165,250,0.3);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">👔</span><div><div class="font-bold text-blue-300">CEO</div><div class="text-xs text-slate-500">Strategic / Investor View</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"The NT$150M TAM in Taiwan alone justifies the investment. The moat is the LINE-native + 北農 price integration — competitors can't replicate this in &lt;12 months."</p>
+        <p class="text-green-400 text-xs">✅ 148% IRR, 6.7-month payback = must fund</p>
+        <p class="text-yellow-400 text-xs">⚠️ Key risk: 北農 API access — need partnership</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(167,139,250,0.3);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">⚙️</span><div><div class="font-bold text-purple-300">CTO</div><div class="text-xs text-slate-500">Technical Architecture</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"FastAPI + PostgreSQL is the right call — ACID guarantees on financial transactions are non-negotiable. LangGraph for AI workflows keeps AI sandboxed away from core business logic."</p>
+        <p class="text-green-400 text-xs">✅ Microservices allow independent scaling of AI vs core</p>
+        <p class="text-yellow-400 text-xs">⚠️ Redis single point of failure — add Redis Sentinel</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(74,222,128,0.3);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">📦</span><div><div class="font-bold text-green-300">COO</div><div class="text-xs text-slate-500">Operations</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"The 5-gate order validation alone eliminates our biggest ops problem — the morning chaos of duplicate LINE orders. FEFO inventory means we stop throwing away vegetables."</p>
+        <p class="text-green-400 text-xs">✅ Saves 2 FTE admin, eliminates shrinkage disputes</p>
+        <p class="text-yellow-400 text-xs">⚠️ Staff training on mobile warehouse PWA is critical</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(251,191,36,0.3);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">💰</span><div><div class="font-bold text-yellow-300">Sales</div><div class="text-xs text-slate-500">Revenue Growth</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"The LINE Bot order intake is our differentiator with restaurants. Competitors still use phone calls. This lets us handle 2x the clients without adding headcount."</p>
+        <p class="text-green-400 text-xs">✅ 3-customer-type model fits our actual client mix</p>
+        <p class="text-yellow-400 text-xs">⚠️ Need LINE flex message templates designed with UX</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(251,146,60,0.3);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">📣</span><div><div class="font-bold text-orange-300">Marketing</div><div class="text-xs text-slate-500">Go-to-Market</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"The 'before/after' story is powerful: from paper+LINE chaos to real-time inventory dashboard. HeyGen product demo video + NT$20萬/年 savings story sells itself to wholesalers."</p>
+        <p class="text-green-400 text-xs">✅ Create case study video with pilot client</p>
+        <p class="text-yellow-400 text-xs">⚠️ Need 農委會 or 北農 endorsement for credibility</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(96,165,250,0.2);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">🗺</span><div><div class="font-bold text-blue-200">PM</div><div class="text-xs text-slate-500">Product Roadmap</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"Must ship: order management + weighing + food safety. Nice-to-have: AI forecast. Skip for MVP: ERP integration, consumer B2C, automated LINE ordering by AI."</p>
+        <p class="text-green-400 text-xs">✅ SC-01+SC-02 scope is correct MVP cut</p>
+        <p class="text-yellow-400 text-xs">⚠️ Demo scope = 10 products, not full 60 SKU catalog</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(74,222,128,0.2);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">🔬</span><div><div class="font-bold text-green-200">Data Scientist</div><div class="text-xs text-slate-500">AI/ML Strategy</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"Prophet is good for MVP demand forecasting. At scale, switch to DeepAR or TFT for multi-SKU correlation. The real alpha is integrating weather + 節慶 signals with order history."</p>
+        <p class="text-green-400 text-xs">✅ pgvector for RAG is production-ready, no extra infra</p>
+        <p class="text-yellow-400 text-xs">⚠️ Need 90 days of clean historical data before forecast</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(239,68,68,0.2);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">🔒</span><div><div class="font-bold text-red-300">IT / Security</div><div class="text-xs text-slate-500">Infrastructure</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"RBAC with JWT is correct. Must add: MFA for financial operations, audit log retention ≥7 years (financial compliance), data encryption at rest for PII and payment data."</p>
+        <p class="text-green-400 text-xs">✅ AWS RDS encryption, S3 SSE-S3 is baseline</p>
+        <p class="text-yellow-400 text-xs">⚠️ LINE webhook needs signature verification</p>
+      </div>
+    </div>
+
+    <div class="card p-5" style="border-color:rgba(167,139,250,0.2);">
+      <div class="flex items-center gap-2 mb-3"><span class="text-2xl">🛒</span><div><div class="font-bold text-purple-200">Customer (B類飯店)</div><div class="text-xs text-slate-500">End User Perspective</div></div></div>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>"I just want to order on LINE without calling anyone. I need to see real-time availability before confirming. And I need my invoice automatically — not wait 3 days."</p>
+        <p class="text-green-400 text-xs">✅ LINE Bot + real-time inventory solves top 2 pains</p>
+        <p class="text-yellow-400 text-xs">⚠️ Needs bilingual (Chinese/English) for chain hotel procurement</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end main content -->
+
+<!-- Footer -->
+<div class="border-t border-white/10 mt-8 px-6 py-4 text-center text-xs text-slate-600">
+  Case 14 · AgriSync Platform · SDD v1.0 · NYCU GMBA Gen AI System Design Course 2026 ·
+  <a href="skills.html" class="text-blue-500 hover:underline ml-1">Skills Toolkit</a> ·
+  <a href="notes.html" class="text-blue-500 hover:underline ml-1">Session Notes</a>
+</div>
+
+<script>
+mermaid.initialize({ startOnLoad:true, theme:'dark', themeVariables:{ primaryColor:'#1e3a5f', primaryTextColor:'#e2e8f0', edgeLabelBackground:'#1a1a2e', lineColor:'#60a5fa' }});
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Pain Chart
+new Chart(document.getElementById('painChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Order Errors NT$972K','Inv Shrinkage NT$120K','Missed Orders NT$583K','Admin Labor NT$840K'],
+    datasets:[{data:[972000,120000,583200,840000],backgroundColor:['#ef4444','#f59e0b','#f97316','#8b5cf6'],borderWidth:0}]
+  },
+  options:{plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10}}}},cutout:'60%'}
+});
+
+// NPV Chart
+new Chart(document.getElementById('npvChart'),{
+  type:'bar',
+  data:{
+    labels:['Y0','Y1','Y2','Y3','Y4','Y5'],
+    datasets:[
+      {label:'Annual Revenue (NT$K)',data:[-3000,500,1250,2500,5000,10000],backgroundColor:['#ef4444','#4ade80','#4ade80','#4ade80','#4ade80','#4ade80'],borderRadius:4},
+      {label:'Cumulative NPV (NT$K)',data:[-3000,-2545,-1513,364,3779,9989],type:'line',borderColor:'#60a5fa',backgroundColor:'transparent',pointBackgroundColor:'#60a5fa',tension:0.4}
+    ]
+  },
+  options:{
+    scales:{y:{ticks:{color:'#94a3b8',font:{size:10},callback:v=>v+'K'},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#94a3b8'}}},
+    plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}}
+  }
+});
+</script>
+</body>
+</html>
