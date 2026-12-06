@@ -186,27 +186,30 @@
     <h3 class="text-lg font-bold text-white mb-4">L1 — System Context</h3>
     <div class="mermaid">
 graph TB
-    subgraph Customers["下游客戶 (B2B)"]
-      A["🏪 市場商販\n(A類)"]
-      B["🏨 飯店/連鎖\n(B類)"]
-      C["🍜 小型餐廳\n(C類)"]
+    subgraph CUS["下游客戶 B2B"]
+      A["市場商販 A類"]
+      B["飯店/連鎖 B類"]
+      C["小型餐廳 C類"]
     end
-    subgraph Suppliers["上游供應商"]
-      F["👨‍🌾 農民/農場"]
-      M["🏬 果菜市場"]
+    subgraph SUP["上游供應商"]
+      F["農民/農場"]
+      M["果菜市場"]
     end
-    SYS["🌐 AgriSync Platform\n農產品批發採購與庫存管理系統"]
-    EXT1["📊 北農第一市場\n行情 API"]
-    EXT2["📱 LINE Platform\nMessaging API"]
-    EXT3["🏦 銀行系統\n付款驗證"]
+    SYS["AgriSync Platform\n農產品批發採購與庫存管理系統"]
+    EXT1["北農第一市場\n行情資料"]
+    EXT2["LINE Platform\nMessaging API"]
+    EXT3["銀行系統\n付款驗證"]
     A -->|LINE/Email 下單| SYS
     B -->|框架合約自動建單| SYS
     C -->|LINE 確認清單| SYS
     SYS -->|叫貨通知| F
     SYS -->|現貨採購| M
-    SYS -->|出貨/交付確認| Customers
+    SYS -->|出貨確認| A
+    SYS -->|出貨確認| B
+    SYS -->|出貨確認| C
     EXT1 -->|每日行情| SYS
-    EXT2 <-->|Webhook/訊息| SYS
+    EXT2 -->|Webhook 訂單| SYS
+    SYS -->|訊息回覆| EXT2
     EXT3 -->|收付款憑證| SYS
     style SYS fill:#1e3a5f,stroke:#60a5fa,color:#e2e8f0
     </div>
@@ -242,9 +245,19 @@ graph TB
     LB --> GW
     WEB --> GW
     MOB --> GW
-    GW --> OS & PS & WS & SS & AS & EX
-    OS & PS & WS & SS & EX --> PG
-    OS & WS --> RD
+    GW --> OS
+    GW --> PS
+    GW --> WS
+    GW --> SS
+    GW --> AS
+    GW --> EX
+    OS --> PG
+    PS --> PG
+    WS --> PG
+    SS --> PG
+    EX --> PG
+    OS --> RD
+    WS --> RD
     AS --> VEC
     WS --> S3
     style AS fill:#2d1b69,stroke:#a78bfa,color:#e2e8f0
@@ -324,7 +337,8 @@ graph LR
     M4 -->|合格量/保留| M2
     M2 -->|核實交付| M5
     M4 -->|收貨驗收| M5
-    M2 & M4 -->|例外事件| M6
+    M2 -->|例外事件| M6
+    M4 -->|例外事件| M6
     M7 -->|讀M1知識| M7
     M6 -->|唯讀案件| M7
     style M7 fill:#2d1b69,stroke:#a78bfa,color:#e2e8f0
@@ -576,7 +590,7 @@ erDiagram
 sequenceDiagram
     participant L as LINE Platform
     participant W as Webhook Handler
-    participant AG as LangGraph\nOrder Agent
+    participant AG as OrderAgent
     participant CL as Claude API
     participant DB as PostgreSQL
     participant S as Sales Rep (Human)
@@ -627,7 +641,8 @@ flowchart TD
     Q["客戶查詢\n(LINE/Web)"] --> R["Retrieve\n向量搜尋\n(pgvector)"]
     R --> K1["商品知識庫\n品質規格/包裝"]
     R --> K2["訂單案件\n唯讀事實"]
-    K1 & K2 --> G["Generate\nClaude claude-sonnet-4-6\n草稿回覆"]
+    K1 --> G["Generate\nClaude claude-sonnet-4-6\n草稿回覆"]
+    K2 --> G
     G --> HU{"需人工\n審核?"}
     HU -->|高風險| H["轉人工\n客服"]
     HU -->|低風險| A["自動回覆\n並記錄"]
@@ -746,7 +761,8 @@ flowchart TD
     G --> H{"客戶\n需通知?"}
     H -->|有未交訂單| I["AI草稿\n缺貨通知→人工發出"]
     H -->|已交貨| J["P0: 召回\n流程啟動"]
-    I & J --> K["例外案件\nEX-WH-002記錄"]
+    I --> K["例外案件\nEX-WH-002記錄"]
+    J --> K
     K --> L["主管核准\n結案或升級"]
         </div>
       </div>
