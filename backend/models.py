@@ -18,10 +18,9 @@ class OrderStatusUpdate(BaseModel):
 
 
 class QualityCheckRequest(BaseModel):
-    lot_id: str
     pesticide_ppm: float
     weight_kg: float
-    inspector_id: str
+    inspector_id: Optional[str] = None
 
 
 class AIParseRequest(BaseModel):
