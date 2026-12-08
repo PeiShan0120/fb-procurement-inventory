@@ -235,6 +235,37 @@
       (4) <code class="mono bg-black/30 px-1">sdd.html</code> updated to v1.1 — §2.5 tech eval (MQTT/k8s/n8n recommended/Grok Bot); §4.3 Mermaid ER diagram (7 tables, PK/FK annotations); §5.5 expanded error codes (8 codes with client action column); §5.6 retry mechanism design (idempotency rules); §6.4 Precision/Recall/F1 metrics with measurement plan; §8.5 SIT (5 integration cases); §8.6 UAT (4 user scenarios with roles/pass criteria). Committed and pushed to GitHub → Vercel auto-deploy triggered.</div>
   </div>
 
+  <!-- Prompt 14 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #14</span>
+      <span class="text-xs text-slate-500 mono">2026-12-09 · Session 6 · Regulatory Compliance + SA v2.0</span>
+      <span class="tag-yellow text-xs px-2 py-1 rounded-full">Research</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      "deep research online about the international policies toward this topic and field, think about the business, export and import ingrediant, logistic, and ai goverance, esg, smart manufacturing, also food related law, add this into the project, and maybe think about make this as KPI to assess the agent and business flow performance, and traceability part, update the sdd, and make new version of sa (original one: Case14_SA_v1.0.pdf, use yellow background to highlight the change parts)"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-yellow-400">Action taken:</strong>
+      (1) Background research agent launched — comprehensive study of 7 regulatory domains: Taiwan TFDA, US FDA FSMA 204, EU AI Act, ISO/IEC 42001, GRI 13, SCOR v11.0, WHO TRS 961, HACCP Codex, BAPHIQ, CPTPP, FSC Taiwan.
+      (2) <code class="mono bg-black/30 px-1">sdd.html</code> updated to v1.2 — new Chapter 11: International Regulatory Compliance &amp; KPI Framework (7 sections, 11.1–11.7 covering food safety/import-export/AI governance/ESG/smart manufacturing/cold chain/SCOR KPIs, full compliance timeline table).
+      (3) <code class="mono bg-black/30 px-1">sa_v2.html</code> created — SA-C14-SRS v2.0 full A4 print-ready HTML document based on original SA PDF v1.0 structure, all 10 original chapters preserved + new Chapter 11 added, yellow background highlighting on all new/changed content (new NFR-09, NFR-10, D-10, D-11, SC-04, H4, trace requirements).
+      (4) <code class="mono bg-black/30 px-1">index.html</code> updated — sa_v2.html card added (amber styling).
+    </div>
+  </div>
+
+  <!-- Prompt 15 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #15</span>
+      <span class="text-xs text-slate-500 mono">2026-12-09 · Session 6 · Architecture Expansion Questions</span>
+      <span class="tag-purple text-xs px-2 py-1 rounded-full">Architecture</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      (Multi-part) "add SQM, BOM, LMS, ERP, AI Agent, Customer Complaint system into this project" + "also RabbitMQ, should i use it?" + "deep research on 8D/5C/CCM food quality reports" + "design MCP into this project (LINE, email, alert, calls)" + "plus, consider Vector DB, Graph DB"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-purple-400">Action taken:</strong> See session notes for architecture analysis. SQM→M4 extension, BOM→M1, LMS→Phase 2, Customer Complaint→M6, RabbitMQ recommended for Phase 2+, 8D/5C/CCM added to exception management design, MCP server design for LINE/email/alert, Vector DB (pgvector/Qdrant) for RAG FR-AI-01, Graph DB (Neo4j) for supply chain traceability. All findings pending SDD/SA integration.</div>
+  </div>
+
   <!-- Standing Instruction -->
   <div class="card p-5 border border-blue-500/30 bg-blue-900/10">
     <div class="flex items-center gap-2 mb-3">
@@ -647,6 +678,11 @@
       <div class="text-xs text-slate-500 mono">2026-12-09 · Session 5 — SDD v1.1</div>
       <div class="font-medium text-white mt-1">sdd.html updated to v1.1 — 6 new sections added</div>
       <div class="text-sm text-slate-400">§2.5 tech eval (MQTT/k8s/n8n/Grok Bot with Phase recommendations), §4.3 Mermaid ER diagram (7 tables), §5.5 expanded error codes (8 codes + client action), §5.6 retry mechanism design, §6.4 Precision/Recall/F1 metrics with test plan, §8.5 SIT (5 integration cases), §8.6 UAT (4 user scenarios). Version bumped to v1.1, date 2026-12-09.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 6 — International Regulatory Research</div>
+      <div class="font-medium text-white mt-1">Background agent researched 7 regulatory domains → sdd.html v1.2 + sa_v2.html created</div>
+      <div class="text-sm text-slate-400">Research domains: TFDA/FSMA 204/EU AI Act/ISO 42001/GRI 13/SCOR v11.0/WHO TRS 961/HACCP/BAPHIQ/CPTPP/FSC Taiwan. sdd.html Chapter 11 added (11.1–11.7). sa_v2.html: full SA document v2.0 with yellow highlighting on all new content (Chapter 11, NFR-09/10, D-10/11, SC-04, H4). index.html: sa_v2.html card added.</div>
     </div>
   </div>
 </div>

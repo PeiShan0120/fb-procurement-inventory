@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SD-C14-SDD v1.0 — AgriSync 系統設計規格書</title>
+<title>SD-C14-SDD v1.2 — AgriSync 系統設計規格書</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 <script>window.addEventListener('DOMContentLoaded',function(){mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#dbeafe',primaryTextColor:'#1a1a2e',primaryBorderColor:'#1a365d',lineColor:'#1a365d',secondaryColor:'#f0fdf4',tertiaryColor:'#f7fafc',edgeLabelBackground:'#ffffff',fontFamily:"'Noto Sans TC',sans-serif",fontSize:'11px'}});});</script>
@@ -1142,9 +1142,160 @@ erDiagram
   </tbody>
 </table>
 
+<!-- ========= CHAPTER 11 ========= -->
+<h2 id="ch11">11　國際法規遵循與 KPI 框架</h2>
+<p>本章整合國際食品安全、AI 治理、ESG、智慧製造及物流冷鏈等七大法規領域，建立 AgriSync 系統之合規基線與績效量測框架。研究來源涵蓋 Taiwan TFDA、US FDA FSMA 204、EU AI Act、ISO 42001、GRI 13、SCOR v11.0、WHO TRS 961 等。</p>
+
+<h3>11.1　食品安全與追溯法規</h3>
+<table>
+  <thead><tr><th>法規 / 標準</th><th>核心要求</th><th>系統對應</th><th>生效時間</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">台灣《食品安全衛生管理法》Art. 7-2</td><td>指定業者強制建立追溯系統；書面或電子記錄保存<b>5年</b>；每月10日前上傳 TFDA 追溯管理資訊系統</td><td>Lot TLC 建立；quality_checks 表；批次記錄自動匯出</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">台灣《食品安全衛生管理法》Art. 15</td><td>農藥殘留限量正面表列；未規定農藥預設 MRL <b>0.01 mg/kg</b></td><td>PESTICIDE_HARD_LIMIT_PPM 設定；EX-WH-002 硬規則（≥0.5 ppm 自動隔離，不交由 AI 判斷）</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">US FDA FSMA Section 204</td><td>食品追溯清單（FTL）生鮮蔬果須記錄 CTE（Critical Tracking Events）；24小時內提供電子記錄；保存<b>24個月</b></td><td>Lot 批號＋CTE 時間戳記；API GET /lots/{id} 支援快速查詢</td><td>2028-07-20 合規截止</td></tr>
+    <tr><td class="td-h">GS1 追溯標準</td><td>「一步向前、一步向後」：每批次需識別直接上游供應商及直接下游客戶</td><td>lots.supplier_id + orders.customer_id 關聯；TLC 貫通 quality_checks</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">EU Farm to Fork Strategy (2030)</td><td>2030年農藥使用量與風險降低 50%；供應鏈數位化透明度要求</td><td>農藥殘留數據與 Lot 連結；Phase 2 預留 ESG 報表模組介面</td><td>2030 目標</td></tr>
+  </tbody>
+</table>
+
+<h3>11.2　進出口法規</h3>
+<table>
+  <thead><tr><th>法規 / 機構</th><th>核心要求</th><th>系統對應</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">台灣 BAPHIQ（防檢局）</td><td>逐批核驗植物檢疫證書正本（APHIS PPQ Form 577）；隨機農藥殘留抽驗；產地標示強制</td><td>lots.supplier_id 供應商資格；quality_checks 記錄檢驗結果；來源地欄位</td></tr>
+    <tr><td class="td-h">CPTPP Chapter 7 / WTO SPS</td><td>科學依據原則；避免重複檢驗；風險評估透明化；Annex C 認證程序</td><td>QC 規格版本追溯；API 回傳檢驗依據欄位（spec_version）</td></tr>
+    <tr><td class="td-h">原產地標示</td><td>強制標示生產國；供應商須具備有效出口認證資格</td><td>products / lots 資料表新增 country_of_origin 欄位（Phase 2）</td></tr>
+  </tbody>
+</table>
+
+<h3>11.3　AI 治理法規</h3>
+<table>
+  <thead><tr><th>框架</th><th>核心要求</th><th>AgriSync 實作</th><th>生效時間</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">EU AI Act Art. 13（透明度）</td><td>高風險 AI 系統須提供可解釋輸出；使用者能正確理解並使用結果</td><td>AI 解析回傳 confidence + parse_notes；所有 AI 輸出標記「DRAFT only」guardrail</td><td>2027-12-02 高風險義務生效</td></tr>
+    <tr><td class="td-h">EU AI Act Art. 10（人工監督）</td><td>食品安全風險須人工審核後才能執行動作；不得完全自動化</td><td>N6 Human Review 節點；EX-WH-002 由人工確認後才能解除隔離；訂單須人工確認才建立</td><td>2027-12-02</td></tr>
+    <tr><td class="td-h">ISO/IEC 42001:2023 Annex A.6.2.8</td><td>AI 系統事件日誌：代理身份、人工授權者、操作內容、政策評估結果、防竄改時間戳記</td><td>ai_logs 表；GET /ai/logs 端點；log_id 格式 AI-YYYYMMDDHHmmss</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">NIST AI RMF（GOVERN / MAP / MEASURE / MANAGE）</td><td>AI 風險識別、評估、處置、治理結構化流程</td><td>EX-AI-001 超時降級 fallback；mock_parse 備援；§8 AI 流程圖標示 DRAFT guardrail</td><td>自願採用</td></tr>
+  </tbody>
+</table>
+<div style="background:#fef9c3;border-left:4px solid #ca8a04;padding:10px 14px;border-radius:6px;margin:10px 0;font-size:9pt;">
+  <b>食品 AI 分類注意事項：</b>農產品批發 AI 系統目前<b>不屬於</b> EU AI Act Annex III 高風險 AI 分類。惟建議依最佳實務實作透明度與稽核追蹤，以因應未來可能的監管擴大。
+</div>
+
+<h3>11.4　ESG 報告框架</h3>
+<table>
+  <thead><tr><th>框架 / 標準</th><th>重點揭露領域</th><th>系統對應</th><th>適用截止</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">GRI 13（農業、水產養殖與漁業 2022）</td><td>溫室氣體排放、生物多樣性、水資源、食品安全、反腐敗</td><td>Lot 批次連結農場原產地，供 ESG Scope 3 計算基礎（Phase 2）</td><td>持續</td></tr>
+    <tr><td class="td-h">台灣 FSC《公司治理3.0》</td><td>上市公司（實收資本額≥NT$2億）強制 ESG 報告及外部確信；食品飲料業營收≥50%適用</td><td>供應商稽核模組預留介面；ESG 指標匯出 API（Phase 2）</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">TCFD 氣候財務揭露</td><td>氣候相關風險與機會；供應鏈碳排放（Scope 3）</td><td>冷鏈能耗記錄（冰箱用電）；供應商碳足跡欄位（Phase 2）</td><td>現行（持續）</td></tr>
+    <tr><td class="td-h">SASB 食品零售商與經銷商標準</td><td>產品品質安全、供應鏈管理、勞工實踐、環境影響</td><td>QC 合格率、農藥殘留追溯、供應商資格管理（已實作）</td><td>持續</td></tr>
+  </tbody>
+</table>
+
+<h3>11.5　智慧製造與冷鏈法規</h3>
+<table>
+  <thead><tr><th>標準 / 政策</th><th>核心要求</th><th>系統對應</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">ISO 22000:2018 + HACCP</td><td>食品安全管理系統；CCP（關鍵控制點）即時監控；矯正措施文件化；7大原則</td><td>quality_checks.pesticide_ppm 為 CCP；>0.5 ppm 自動隔離（硬規則）；EX-WH-002 建立矯正記錄</td></tr>
+    <tr><td class="td-h">台灣《食品良好衛生規範》GHP 2021修訂</td><td>強化冷鏈管理；溫度記錄；設備年度校驗</td><td>lots.storage_temp_log 欄位（Phase 2）；quality_checks.inspector_id 記錄負責人</td></tr>
+    <tr><td class="td-h">WHO TRS 961 Annex 9（溫控運輸）</td><td>溫度容許差 ±0.5°C；連續監控；每次偏差須調查記錄</td><td>倉儲溫度監控 IoT 整合（Phase 2）；偏差自動建立 EX-WH 例外單</td></tr>
+    <tr><td class="td-h">台灣5+2產業創新 — 新農業</td><td>農業數位化、智慧倉儲、供應鏈可視性</td><td>AgriSync MVP 本身即為台灣智慧農業政策之落地場景</td></tr>
+  </tbody>
+</table>
+
+<h3>11.6　AI 代理與業務流程 KPI 框架</h3>
+<p>以下 KPI 體系整合 SCOR v11.0（供應鏈五大績效屬性）、ISO 42001、EU AI Act 及食品安全法規，提供四層次量測架構。</p>
+
+<h4>11.6.1　AI 訂單解析 KPI</h4>
+<table>
+  <thead><tr><th>KPI</th><th>目標值</th><th>量測方式</th><th>法規依據</th></tr></thead>
+  <tbody>
+    <tr><td>訂單解析準確率（Order Parse Accuracy）</td><td>≥ 99%</td><td>隨機抽樣 10% 已解析訂單人工驗核</td><td>ISO 42001 A.6.2.8</td></tr>
+    <tr><td>AI 信心分數（平均值）</td><td>≥ 0.90</td><td><code>GET /ai/logs</code> 統計 confidence 欄位</td><td>EU AI Act Art. 13</td></tr>
+    <tr><td>解析週期時間</td><td>≤ 5 分鐘</td><td>log_id 時間戳記 vs 訂單接收時間</td><td>SCOR RS.1.1</td></tr>
+    <tr><td>人工審核觸發率（confidence &lt; 0.90）</td><td>≤ 15%</td><td>needs_human_review=true 佔比</td><td>EU AI Act Art. 10</td></tr>
+    <tr><td>例外處置首次解決率</td><td>≥ 95%</td><td>exceptions 狀態 OPEN → RESOLVED 無重開次數</td><td>SCOR RL.1.1</td></tr>
+  </tbody>
+</table>
+
+<h4>11.6.2　食品安全 QC KPI</h4>
+<table>
+  <thead><tr><th>KPI</th><th>目標值</th><th>量測方式</th><th>法規依據</th></tr></thead>
+  <tbody>
+    <tr><td>農藥偵測精確率（Precision）</td><td>≥ 0.95</td><td>TP / (TP + FP)，對照參考實驗室結果</td><td>FAO/WHO Codex CXG 106-2025</td></tr>
+    <tr><td>農藥偵測召回率（Recall）</td><td>≥ 0.95</td><td>TP / (TP + FN)，模擬污染批次演練</td><td>FAO/WHO Codex；台灣 Art. 15</td></tr>
+    <tr><td>F1 分數</td><td>≥ 0.95</td><td>Precision × Recall 調和平均</td><td>ISO 42001 Clause 9.2</td></tr>
+    <tr><td>QC 週期時間（收貨→放行）</td><td>≤ 2 小時 / 批次</td><td>lots 建立時間戳記 vs quality_checks 通過時間</td><td>SCOR RS.1.1</td></tr>
+    <tr><td>批次農藥 MRL 合規率</td><td>100%（0 超標）</td><td>quality_checks.pesticide_ppm ≤ 0.5 ppm 通過率</td><td>台灣 Art. 15；Codex 0.01 mg/kg 預設</td></tr>
+    <tr><td>P0 警報人工審核 SLA</td><td>≤ 15 分鐘回應</td><td>EX-WH-002 建立時間 vs 首次操作時間</td><td>EU AI Act Art. 10</td></tr>
+  </tbody>
+</table>
+
+<h4>11.6.3　追溯與召回整備 KPI</h4>
+<table>
+  <thead><tr><th>KPI</th><th>目標值</th><th>量測方式</th><th>法規依據</th></tr></thead>
+  <tbody>
+    <tr><td>批次追溯完整度</td><td>100% CTE 記錄</td><td>Lot 追溯矩陣月度稽核</td><td>FSMA 204；台灣 Art. 7-2</td></tr>
+    <tr><td>模擬召回追溯時間</td><td>≤ 4 小時（內部）；≤ 24 小時（FDA外部）</td><td>季度模擬召回演練時間記錄</td><td>GS1「一步向前向後」；FSMA 204</td></tr>
+    <tr><td>記錄提取 SLA</td><td>100% 在 2 小時內提取</td><td>批次記錄檢索時間測試</td><td>FSMA 204 24hr 電子記錄要求</td></tr>
+    <tr><td>TFDA 月報上傳準時率</td><td>100%（每月10日前）</td><td>上傳時間戳記 vs 截止日</td><td>台灣食安法 Art. 7-2</td></tr>
+    <tr><td>五年記錄保存合規率</td><td>100%</td><td>季度資料庫完整性稽核</td><td>台灣食安法 Art. 7-2；NFR-02</td></tr>
+  </tbody>
+</table>
+
+<h4>11.6.4　AI 治理 KPI</h4>
+<table>
+  <thead><tr><th>KPI</th><th>目標值</th><th>量測方式</th><th>法規依據</th></tr></thead>
+  <tbody>
+    <tr><td>AI 決策可稽核率</td><td>100%（0 決策無稽核軌跡）</td><td><code>GET /ai/logs</code> 記錄完整性隨機抽查</td><td>ISO 42001 A.6.2.8</td></tr>
+    <tr><td>模型偏移偵測（按品項）</td><td>準確率跨品項差異 &lt; 2%</td><td>LA1（美生菜）vs LD1（大白菜）週度績效對比</td><td>NIST AI RMF MEASURE 3.3</td></tr>
+    <tr><td>AI 備援啟動時間</td><td>≤ 5 秒切換至 mock_parse</td><td>EX-AI-001 建立時間 vs fallback 完成時間</td><td>NFR-08 AI 停用韌性</td></tr>
+    <tr><td>Fallback 訂單完成率</td><td>100%（AI 關閉時核心流程仍可運行）</td><td>關閉 ANTHROPIC_API_KEY 後 TC-01 通過率</td><td>NFR-08；EU AI Act Art. 10</td></tr>
+  </tbody>
+</table>
+
+<h4>11.6.5　供應鏈績效 KPI（SCOR v11.0 對應）</h4>
+<table>
+  <thead><tr><th>SCOR 屬性</th><th>KPI</th><th>目標值</th><th>量測方式</th></tr></thead>
+  <tbody>
+    <tr><td>可靠性（RL）</td><td>完美訂單履行率（Perfect Order Fulfillment）</td><td>≥ 98%</td><td>準時、全量、文件正確之訂單佔比</td></tr>
+    <tr><td>反應性（RS）</td><td>訂單履行週期時間</td><td>≤ 24 小時（下單→確認）</td><td>orders 建立時間 vs 狀態 CONFIRMED 時間</td></tr>
+    <tr><td>靈活性（AG）</td><td>供應中斷回應時間</td><td>≤ 4 小時（識別＋啟動備案）</td><td>EX-INV-001 建立至替代供應商確認時間</td></tr>
+    <tr><td>成本（CO）</td><td>QC 不合格損失率</td><td>≤ 1% / 月（以 kg 計）</td><td>QUARANTINED 批次 kg 佔總收貨 kg 比例</td></tr>
+    <tr><td>資產效率（AS）</td><td>庫存週轉率</td><td>依品項季節目標設定</td><td>出貨 kg / 平均在庫 kg（FEFO 原則）</td></tr>
+  </tbody>
+</table>
+
+<h4>11.6.6　ESG KPI（Scope 3 與永續）</h4>
+<table>
+  <thead><tr><th>KPI</th><th>目標值</th><th>量測方式</th><th>法規依據</th></tr></thead>
+  <tbody>
+    <tr><td>Scope 3 排放（上游＋運輸）</td><td>年減 15%（YoY 基線年1）</td><td>供應鏈碳排放資料庫；年度 TCFD 計算</td><td>GRI 13；TCFD；台灣 FSC</td></tr>
+    <tr><td>食品廢棄物轉移率</td><td>≥ 90% 廢棄物離開掩埋場</td><td>廢棄物追蹤記錄；回收夥伴憑證</td><td>GRI 13</td></tr>
+    <tr><td>冷鏈能耗效率</td><td>年減 5% kWh/kg</td><td>能源監控 IoT 感測器；效能基準比較</td><td>GRI 13（能源）；SASB</td></tr>
+    <tr><td>Tier 1 供應商 ESG 資料提供率</td><td>100%</td><td>供應商問卷完成率追蹤</td><td>台灣 FSC 公司治理3.0；GRI 13</td></tr>
+    <tr><td>冷鏈溫度合規率</td><td>≥ 99.5%（±0.5°C 容許差）</td><td>連續監控儀表板；月度合規報告</td><td>WHO TRS 961；台灣 GDP 2021</td></tr>
+  </tbody>
+</table>
+
+<h3>11.7　合規摘要與執行時程</h3>
+<table>
+  <thead><tr><th>領域</th><th>關鍵特性</th><th>執行截止</th><th>不合規後果</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">食品安全與追溯</td><td>Lot TLC 追蹤；5年記錄；每月10日 TFDA 上傳</td><td>現行（持續）</td><td>台灣：罰款最高 NT$300萬；FDA：執法行動、召回</td></tr>
+    <tr><td class="td-h">進出口法規</td><td>植物檢疫證書；產地標示；MRL 檢驗證書</td><td>現行（持續）</td><td>BAPHIQ：進口拒絕；海關：罰款</td></tr>
+    <tr><td class="td-h">AI 治理</td><td>決策日誌；可解釋性；人工審核；稽核軌跡</td><td>2027-12-02（高風險義務）</td><td>EU：罰款最高營收 6% 或 €3千萬</td></tr>
+    <tr><td class="td-h">ESG 報告</td><td>Scope 3 排放；水資源；廢棄物；供應商稽核</td><td>現行（持續，上市公司強制）</td><td>台灣 FSC：下市；投資者制裁；聲譽損失</td></tr>
+    <tr><td class="td-h">智慧製造</td><td>IoT 感測整合；CCP 監控；HACCP 文件化</td><td>現行（ISO 22000 持續）</td><td>認證喪失；稽核缺失；召回連帶責任</td></tr>
+    <tr><td class="td-h">冷鏈物流</td><td>±0.5°C 容許差；連續記錄；感測年度校驗；偏差 SLA</td><td>現行（持續）</td><td>溫度超標調查；產品損失；賠償責任</td></tr>
+    <tr><td class="td-h">US FDA FSMA 204</td><td>FTL 生鮮蔬果 CTE 記錄；24小時電子記錄提取</td><td>2028-07-20</td><td>FDA 執法；進口拒絕；產品召回</td></tr>
+  </tbody>
+</table>
+
 <!-- ========= FOOTER ========= -->
 <div style="margin-top:3em;padding-top:1em;border-top:1px solid #e2e8f0;text-align:center;font-size:8pt;color:#718096;font-family:'Noto Sans TC',sans-serif;">
-  SD-C14-SDD　·　v1.1　·　2026-12-09　·　Case 14 農產品批發採購與庫存管理系統　·　蔡佩珊、楊淩瀚、洪翰文、彭甫詔
+  SD-C14-SDD　·　v1.2　·　2026-12-09　·　Case 14 農產品批發採購與庫存管理系統　·　蔡佩珊、楊淩瀚、洪翰文、彭甫詔
 </div>
 
 </body>
