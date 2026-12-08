@@ -94,7 +94,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <div class="cover-desc">B2B 接單、收貨、品質、分裝、庫存、出貨與輕量結算<br>AI 工作流程 · 異常處理 · 測試設計 · 需求追溯</div>
   <div class="cover-meta">
     文件編號：SD-C14-SDD<br>
-    版本：1.1　｜　日期：2026-12-09<br>
+    版本：1.3　｜　日期：2026-12-09<br>
     基於：期中作業 Case14_SA_v1.0<br>
     撰寫者：蔡佩珊、楊淩瀚、洪翰文、彭甫詔<br>
     課程：生成式 AI 系統設計與實務
@@ -1142,6 +1142,93 @@ erDiagram
   </tbody>
 </table>
 
+<!-- ========= CHAPTER 12 — MCP ========= -->
+<h2 id="ch12">12　MCP 整合架構（Model Context Protocol）</h2>
+<p>AgriSync 實作 Anthropic MCP 協定，讓 Claude 以標準化工具介面讀取系統資料並驅動 LINE/Email/Alert 通知——所有輸出仍為 DRAFT，須人工確認後才能執行，確保 AI guardrail 貫穿 MCP 層。</p>
+
+<h3>12.1　MCP 伺服器架構</h3>
+<pre><span class="c">┌─────────────────────────────────────────────────────────────┐
+│                    Claude AI Agent                          │
+│  Uses MCP tools to read data + draft actions                │
+└────────────────────┬────────────────────────────────────────┘
+                     │  MCP Protocol (HTTP JSON-RPC)
+                     ▼
+┌─────────────────────────────────────────────────────────────┐
+│          AgriSync MCP Server  GET /mcp/tools/list           │
+│                               POST /mcp/tools/call          │
+│                               GET /mcp/resources            │
+├─────────────────┬───────────────────┬───────────────────────┤
+│  agrisync.*     │  line.*           │  email.*  alert.*     │
+│  Read tools     │  LINE Bot DRAFT   │  Email/Alert DRAFT    │
+│  (no approval)  │  (human approval) │  (human approval)     │
+└────────┬────────┴─────────┬─────────┴───────────┬───────────┘
+         │                  │                      │
+         ▼                  ▼                      ▼
+   FastAPI State      LINE Bot API           SMTP/SendGrid
+   (orders/lots/      (Phase 2: real         (Phase 2: real
+    exceptions)        dispatch)              dispatch)
+</span></pre>
+
+<h3>12.2　MCP 工具清單（v1.3）</h3>
+<table>
+  <thead><tr><th>工具名稱</th><th>分類</th><th>說明</th><th>需人工確認</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h"><code>agrisync.get_order</code></td><td>Read</td><td>依 order_id 取得訂單詳情（狀態、品項、數量、交期）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.list_exceptions</code></td><td>Read</td><td>列出例外清單，可依嚴重度篩選（CRITICAL/HIGH/MEDIUM）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.get_lot</code></td><td>Read</td><td>取得批次詳情（農藥 PPM、重量、QC 狀態、供應商）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.get_supplier_score</code></td><td>Read</td><td>取得 SQM 供應商品質計分卡（QC 合格率、MRL 合規率、交貨準確率）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>line.send_message</code></td><td>Action</td><td>DRAFT：向客戶發送 LINE 訊息（確認/拒絕/召回/警報）</td><td><b>是</b></td></tr>
+    <tr><td class="td-h"><code>email.send</code></td><td>Action</td><td>DRAFT：發送 Email 通知（訂單確認/QC報告/召回通知/TFDA月報）</td><td><b>是</b></td></tr>
+    <tr><td class="td-h"><code>alert.dispatch</code></td><td>Action</td><td>DRAFT：觸發 P0/P1/P2 警報鏈（ERP橫幅 + LINE + Email）</td><td><b>是</b></td></tr>
+  </tbody>
+</table>
+
+<h3>12.3　MCP 資源端點</h3>
+<table>
+  <thead><tr><th>URI</th><th>名稱</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td><code>agrisync://orders</code></td><td>Orders</td><td>所有訂單（含狀態）</td></tr>
+    <tr><td><code>agrisync://lots</code></td><td>Lots</td><td>庫存批次（含 QC 狀態）</td></tr>
+    <tr><td><code>agrisync://exceptions</code></td><td>Exceptions</td><td>開放例外案件</td></tr>
+    <tr><td><code>agrisync://ai/logs</code></td><td>AI Logs</td><td>AI 決策稽核軌跡</td></tr>
+    <tr><td><code>agrisync://suppliers/scores</code></td><td>SQM Scores</td><td>供應商品質計分卡</td></tr>
+  </tbody>
+</table>
+
+<h3>12.4　MCP 通知流程（LINE / Email / Alert）</h3>
+<pre><span class="c">客戶 LINE 訊息
+      │
+      ▼ N1-N6 AI 解析流程
+  訂單建立 / 例外觸發
+      │
+      ▼ Claude 透過 MCP 工具
+  line.send_message (DRAFT)
+      │
+      ▼ ERP 人工確認
+  人工點擊「核准發送」
+      │
+      ▼ Phase 2: LINE Bot API
+  實際訊息發送至客戶 LINE
+</span>
+<span class="n">EX-WH-002 P0 食安警報</span>
+      │
+      ▼ alert.dispatch (DRAFT)
+  channels: ["erp", "line", "email"]
+      │
+      ├──▶ ERP 橫幅警報（即時）
+      ├──▶ LINE: 客戶召回通知（人工確認）
+      └──▶ Email: QC 報告 + TFDA 月報（人工確認）</pre>
+
+<h3>12.5　Phase 路線圖</h3>
+<table>
+  <thead><tr><th>Phase</th><th>MCP 實作範圍</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">MVP（現行）</td><td>MCP 工具定義完整；Read 工具實際運作；Action 工具回傳 DRAFT（無真實 API 呼叫）</td></tr>
+    <tr><td class="td-h">Phase 2</td><td>LINE Bot SDK 整合（<code>line.send_message</code> 實際呼叫）；SendGrid SMTP（<code>email.send</code>）；Alert 鏈接 Redis Pub/Sub</td></tr>
+    <tr><td class="td-h">Phase 3</td><td>電話警報（Twilio Voice API）；ESG 月報自動產生並發送（<code>email.template = monthly_tfda</code>）</td></tr>
+  </tbody>
+</table>
+
 <!-- ========= CHAPTER 11 ========= -->
 <h2 id="ch11">11　國際法規遵循與 KPI 框架</h2>
 <p>本章整合國際食品安全、AI 治理、ESG、智慧製造及物流冷鏈等七大法規領域，建立 AgriSync 系統之合規基線與績效量測框架。研究來源涵蓋 Taiwan TFDA、US FDA FSMA 204、EU AI Act、ISO 42001、GRI 13、SCOR v11.0、WHO TRS 961 等。</p>
@@ -1293,9 +1380,293 @@ erDiagram
   </tbody>
 </table>
 
+<!-- ========= CHAPTER 13 — ADRs ========= -->
+<h2 id="ch13">13　架構決策記錄（ADR-06 ~ ADR-08）</h2>
+
+<div class="fr-block">
+<h4>ADR-06：向量資料庫選型（Vector DB for RAG）</h4>
+<p><b>背景：</b>FR-AI-01（RAG 客服）需要語意搜尋能力，以支援商品知識、供應商資料、歷史例外模式的相似度查詢。當前 MVP 使用 in-memory mock；生產環境需向量索引。</p>
+<table>
+  <thead><tr><th>選項</th><th>優點</th><th>缺點</th><th>建議 Phase</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">pgvector（PostgreSQL 擴充）</td><td>零額外基礎設施；與現有 PG 資料共用；支援 HNSW 索引</td><td>大規模（>1M 向量）效能不如專用 DB</td><td><b>MVP / Phase 1</b></td></tr>
+    <tr><td class="td-h">Qdrant</td><td>高效能向量搜尋；支援 payload filter；REST API</td><td>需獨立 Docker 容器</td><td>Phase 2</td></tr>
+    <tr><td class="td-h">Chroma</td><td>本地開發極易設置；Python 原生</td><td>生產穩定性不足；無分散式支援</td><td>Dev/Testing 只用</td></tr>
+  </tbody>
+</table>
+<p><b>決策：</b>MVP 採用 <b>pgvector</b>（PostgreSQL extension），在 products / exceptions 表新增 <code>embedding vector(1536)</code> 欄位，以 Claude Embeddings API 產生向量，支援 AI-UC-01 商品語意搜尋。Phase 2 遷移至 Qdrant。</p>
+<p><b>Schema 設計：</b></p>
+<pre><span class="c">-- pgvector 擴充（PostgreSQL）</span>
+<span class="k">CREATE EXTENSION IF NOT EXISTS</span> vector;
+
+<span class="k">CREATE TABLE</span> product_embeddings (
+  product_code  TEXT PRIMARY KEY,
+  content       TEXT,                        <span class="c">-- 商品說明、規格、用途</span>
+  embedding     vector(<span class="n">1536</span>),               <span class="c">-- Claude Embeddings API</span>
+  updated_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+<span class="k">CREATE INDEX</span> ON product_embeddings
+  USING hnsw (embedding vector_cosine_ops); <span class="c">-- HNSW 近似最近鄰</span>
+
+<span class="c">-- RAG 查詢：語意最相似的 5 個商品</span>
+<span class="k">SELECT</span> product_code, content,
+       <span class="n">1 - (embedding &lt;=&gt; $1)</span> AS similarity
+<span class="k">FROM</span> product_embeddings
+<span class="k">ORDER BY</span> embedding &lt;=&gt; $1 <span class="k">LIMIT</span> <span class="n">5</span>;</pre>
+<p class="trace"><strong>追溯：</strong>FR-AI-01、AI-UC-01、NFR-02（記錄保存）</p>
+</div>
+
+<div class="fr-block">
+<h4>ADR-07：圖形資料庫選型（Graph DB for Traceability）</h4>
+<p><b>背景：</b>生鮮農產品召回追溯本質上是圖遍歷問題（Lot → Order → Customer），關聯式 DB JOIN 在深層召回場景（跨 3+ 層）效能劣化，NFR-09（≤4小時模擬召回）需要毫秒級圖查詢。</p>
+<table>
+  <thead><tr><th>選項</th><th>優點</th><th>缺點</th><th>建議 Phase</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Apache AGE（PostgreSQL 擴充）</td><td>在現有 PG 上加 Cypher 查詢；零新服務；openCypher 標準</td><td>成熟度低於 Neo4j；社群較小</td><td><b>Phase 1（橋接）</b></td></tr>
+    <tr><td class="td-h">Neo4j</td><td>業界標準圖 DB；Cypher 成熟；視覺化工具完整</td><td>需獨立服務；授權費用（Community 免費）</td><td>Phase 2</td></tr>
+    <tr><td class="td-h">ArangoDB</td><td>多模型（文件 + 圖 + KV）；AQL 查詢語言</td><td>技術棧增加複雜度</td><td>Phase 3（若需替換 PG）</td></tr>
+  </tbody>
+</table>
+<p><b>決策：</b>Phase 1 以 <b>Apache AGE</b> 在 PostgreSQL 建立供應鏈追溯圖，Phase 2 遷移至 Neo4j 生產叢集。</p>
+<p><b>圖模型設計（Cypher）：</b></p>
+<pre><span class="c">-- 節點類型</span>
+(:Farmer  {id, name, region})
+(:Lot     {id, tlc, product_code, weight_kg, pesticide_ppm, status})
+(:Order   {id, customer_id, quantity_kg, delivery_date})
+(:Customer{id, name, credit_limit})
+
+<span class="c">-- 關係類型</span>
+(:Farmer)-[:SUPPLIED]->(:Lot)
+(:Lot)-[:PACKED_INTO]->(:Order)
+(:Order)-[:DELIVERED_TO]->(:Customer)
+(:Lot)-[:SPLIT_INTO]->(:Lot)       <span class="c">-- 分裝追溯</span>
+(:Lot)-[:MERGED_FROM]->(:Lot)      <span class="c">-- 混裝追溯</span>
+
+<span class="c">-- 召回查詢：Lot L-001 影響哪些客戶？</span>
+<span class="k">MATCH</span> (l:Lot {id:<span class="s">'L-001'</span>})-[:PACKED_INTO]->(o:Order)-[:DELIVERED_TO]->(c:Customer)
+<span class="k">RETURN</span> c.name, o.id, l.id
+<span class="c">-- 毫秒級回傳，直接滿足 NFR-09 ≤4hr 召回要求</span></pre>
+<p class="trace"><strong>追溯：</strong>NFR-09（追溯 SLA）、FR-WH-02（QC）、GS1「一步向前向後」、FSMA 204</p>
+</div>
+
+<div class="fr-block">
+<h4>ADR-08：訊息佇列選型（Message Queue Architecture）</h4>
+<p><b>背景：</b>AgriSync 需要非同步訊息處理：LINE 訂單 AI 解析、P0 警報分發、冷鏈 IoT 感測資料。選型須平衡 MVP 開發速度與 Phase 2 生產擴展性。</p>
+<table>
+  <thead><tr><th>選項</th><th>優點</th><th>缺點</th><th>建議 Phase</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Redis Streams</td><td>已在技術棧（Redis dedup）；Consumer Group；持久化</td><td>吞吐量上限約 100K msg/s；不支援複雜路由</td><td><b>MVP（現行）</b></td></tr>
+    <tr><td class="td-h">RabbitMQ</td><td>成熟 AMQP；Exchange/Queue 彈性路由；死信佇列（DLQ）；管理 UI</td><td>需獨立服務；學習曲線高於 Redis</td><td><b>Phase 2</b></td></tr>
+    <tr><td class="td-h">Apache Kafka</td><td>高吞吐（百萬 msg/s）；事件溯源；長期保留</td><td>運維複雜；農批場景 50-100 單/天過度設計</td><td>Phase 3（大規模）</td></tr>
+  </tbody>
+</table>
+<p><b>決策：</b>MVP 使用 <b>Redis Streams</b>（已有 Redis）。Phase 2 遷移至 <b>RabbitMQ</b>，使用 Topic Exchange 分離不同業務流。</p>
+<p><b>RabbitMQ Phase 2 Exchange 設計：</b></p>
+<pre><span class="c">Exchange: agrisync.topic (type: topic)</span>
+
+<span class="n">agrisync.order.*</span>  → Queue: order-ai-parser   <span class="c">→ N1-N6 AI 解析 Worker</span>
+<span class="n">agrisync.qc.*</span>     → Queue: qc-monitor        <span class="c">→ HACCP CCP 監控 Worker</span>
+<span class="n">agrisync.alert.p0</span> → Queue: p0-alert-fanout   <span class="c">→ LINE + Email + ERP</span>
+<span class="n">agrisync.iot.temp</span> → Queue: cold-chain-logger  <span class="c">→ 冷鏈溫度記錄（NFR-09）</span>
+
+<span class="c">Dead Letter Exchange: agrisync.dlx</span>
+<span class="c">→ 失敗訊息轉入 DLQ，觸發 EX-AI-001 例外</span></pre>
+<p class="trace"><strong>追溯：</strong>NFR-03（交易可靠性）、NFR-08（AI 停用韌性）、EX-AI-001</p>
+</div>
+
+<!-- ========= CHAPTER 14 — 8D / BOM / SQM ========= -->
+<h2 id="ch14">14　品質改善工具、BOM 與 SQM 模組設計</h2>
+
+<h3>14.1　食品品質問題解決方法論（8D / 5 Whys / CCM）</h3>
+<p>當 EX-WH-002（農藥超標隔離）或客訴例外建立後，系統提供結構化的矯正行動框架，符合 ISO 22000 HACCP 矯正措施要求及 EU AI Act Art.10 人工監督義務。</p>
+
+<h4>14.1.1　8D 報告（8 Disciplines）— API: <code>POST /exceptions/{id}/8d-report</code></h4>
+<table>
+  <thead><tr><th>步驟</th><th>說明</th><th>AgriSync 欄位對應</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">D1 — 團隊</td><td>指定食安/品質/採購責任人</td><td><code>d1_team</code>：人員 ID 清單（例：QC-001, PP-002）</td></tr>
+    <tr><td class="td-h">D2 — 問題描述</td><td>Lot ID、農藥 PPM 值、客戶影響範圍</td><td><code>d2_problem</code>：連結 exception_id + lot_id + pesticide_ppm</td></tr>
+    <tr><td class="td-h">D3 — 緊急圍堵</td><td>立即隔離、EX-WH-002 建立、下游客戶通知（DRAFT）</td><td><code>d3_containment</code>：Lot status → QUARANTINED；MCP alert.dispatch</td></tr>
+    <tr><td class="td-h">D4 — 根本原因</td><td>5 Whys 追溯到農民/農藥批次</td><td><code>d4_root_cause</code>：農民 ID + 農藥種類 + 施藥日期</td></tr>
+    <tr><td class="td-h">D5 — 永久矯正措施</td><td>供應商更換/農藥規格調整/QC Spec 版本升版</td><td><code>d5_corrective_action</code>：QC Spec 版本 ID + supplier_scores 更新</td></tr>
+    <tr><td class="td-h">D6 — 驗證</td><td>再驗收批次 MRL 測試；確認矯正有效</td><td><code>d6_validation</code>：新 Lot quality_checks 結果 ID</td></tr>
+    <tr><td class="td-h">D7 — 預防擴大</td><td>更新 QC Spec 版本；供應商黑名單；TFDA 月報</td><td><code>d7_prevention</code>：QC spec_version 升版記錄</td></tr>
+    <tr><td class="td-h">D8 — 結案</td><td>記錄歸檔；Exception → RESOLVED；供應商評分更新</td><td>自動生成：Exception resolved_at + 8D report status = CLOSED</td></tr>
+  </tbody>
+</table>
+
+<h4>14.1.2　5 Whys 根本原因分析（配合 D4）</h4>
+<pre><span class="c">問題：批次 L-2026-1207-001 農藥殘留 1.2 ppm（超過 0.5 ppm 硬規則）
+
+Why 1: 為何農藥超標？         → 施藥至採收間距不足 14 天
+Why 2: 為何間距不足？         → 農民未收到本季新規格通知
+Why 3: 為何未收到通知？       → 供應商契約無農藥施用時程條款
+Why 4: 為何契約缺此條款？     → 採購合約樣板未涵蓋 2024 年 TFDA 新規
+Why 5: 為何樣板未更新？       → 無定期合約樣板審查機制
+
+根本原因：合約管理流程缺乏與 TFDA 法規同步機制
+矯正措施：D5 — 更新採購合約樣板（v3.0），增加農藥施用時程條款</span></pre>
+
+<h4>14.1.3　CCM（Customer Concern Management）生命週期</h4>
+<table>
+  <thead><tr><th>階段</th><th>動作</th><th>系統端點</th><th>SLA</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Concern（客訴建立）</td><td>客戶透過 LINE/Email 回報品質問題</td><td>MCP <code>line.send_message</code> 建立 EX-CC-001</td><td>收件後 1 小時建立</td></tr>
+    <tr><td class="td-h">Contain（緊急圍堵）</td><td>隔離相關批次；客戶補貨方案</td><td><code>PATCH /lots/{id}</code> status → QUARANTINED</td><td>4 小時內完成 D3</td></tr>
+    <tr><td class="td-h">Correct（矯正）</td><td>供應商通知；下次交貨 QC 加嚴</td><td><code>POST /exceptions/{id}/8d-report</code>（D5）</td><td>72 小時內提交</td></tr>
+    <tr><td class="td-h">Confirm（確認有效）</td><td>驗收新批次通過；客戶書面確認</td><td><code>POST /lots/{id}/quality-checks</code>（D6）</td><td>14 天內完成</td></tr>
+    <tr><td class="td-h">Close（結案）</td><td>8D 完成；Exception RESOLVED；SQM 評分更新</td><td><code>POST /exceptions/{id}/resolve</code></td><td>D6 通過後 48 小時</td></tr>
+  </tbody>
+</table>
+
+<h3>14.2　BOM 模組設計（Bill of Materials）</h3>
+<p>BOM 擴展 M1 商品主檔，支援複合型商品 SKU（如蔬菜禮盒 = LA1 × 500g + LD1 × 500g），實現精準成本計算與 Lot 追溯展開。</p>
+
+<h4>API：<code>GET /products/{code}/bom</code></h4>
+<pre><span class="c">// 複合型商品</span>
+GET /products/BOX-VEG-01/bom
+{
+  <span class="s">"product_code"</span>: <span class="s">"BOX-VEG-01"</span>,
+  <span class="s">"type"</span>: <span class="s">"composite"</span>,
+  <span class="s">"components"</span>: [
+    {<span class="s">"component_code"</span>: <span class="s">"LA1"</span>, <span class="s">"quantity_kg"</span>: <span class="n">0.5</span>, <span class="s">"unit"</span>: <span class="s">"kg"</span>},
+    {<span class="s">"component_code"</span>: <span class="s">"LD1"</span>, <span class="s">"quantity_kg"</span>: <span class="n">0.5</span>, <span class="s">"unit"</span>: <span class="s">"kg"</span>}
+  ]
+}
+
+<span class="c">// 單一原料商品</span>
+GET /products/LA1/bom
+{
+  <span class="s">"product_code"</span>: <span class="s">"LA1"</span>,
+  <span class="s">"type"</span>: <span class="s">"raw"</span>,
+  <span class="s">"components"</span>: [],
+  <span class="s">"note"</span>: <span class="s">"Single-ingredient product — no BOM decomposition"</span>
+}</pre>
+
+<h4>BOM 在訂單與追溯中的應用</h4>
+<table>
+  <thead><tr><th>場景</th><th>BOM 展開</th><th>影響</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">訂單接收</td><td>複合品 BOX-VEG-01 × 10 → LA1 5kg + LD1 5kg</td><td>庫存扣減以原料 Lot 為單位</td></tr>
+    <tr><td class="td-h">QC 品檢</td><td>複合品各原料分別出具 QC 合格證明</td><td>單一原料超標 → 整批複合品隔離</td></tr>
+    <tr><td class="td-h">食安召回</td><td>LA1 批次問題 → 展開找出所有含 LA1 的 BOX-VEG-01</td><td>圖 DB 展開（ADR-07）毫秒查詢</td></tr>
+    <tr><td class="td-h">成本計算</td><td>複合品成本 = Σ (原料單價 × 重量) + 加工費</td><td>精準應收計算，符合 FR-ST-01</td></tr>
+  </tbody>
+</table>
+
+<h3>14.3　SQM 模組設計（Supplier Quality Management）</h3>
+<p>SQM 擴展 M4 倉儲品質管理，建立供應商品質計分卡，依歷史批次 QC 結果自動計算，作為採購決策依據，符合台灣 FSC 供應商稽核要求。</p>
+
+<h4>API：<code>GET /products/suppliers/scores</code></h4>
+<pre><span class="c">// 供應商品質計分卡</span>
+GET /products/suppliers/scores
+[{
+  <span class="s">"supplier_id"</span>: <span class="s">"F-001"</span>,
+  <span class="s">"name"</span>: <span class="s">"台中有機農場"</span>,
+  <span class="s">"qc_pass_rate"</span>: <span class="n">0.98</span>,          <span class="c">// 98% QC 合格率</span>
+  <span class="s">"mrl_compliance_rate"</span>: <span class="n">1.0</span>,     <span class="c">// 100% MRL 合規率</span>
+  <span class="s">"delivery_accuracy"</span>: <span class="n">0.95</span>,      <span class="c">// 95% 準時交貨</span>
+  <span class="s">"total_lots"</span>: <span class="n">52</span>,
+  <span class="s">"quarantined_lots"</span>: <span class="n">1</span>
+}]</pre>
+
+<h4>SQM 評分計算公式</h4>
+<pre><span class="c">SQM_Score = (qc_pass_rate × 0.4) + (mrl_compliance_rate × 0.4) + (delivery_accuracy × 0.2)</span>
+
+<span class="c">等級分類：</span>
+  <span class="n">A 級（≥ 0.95）</span>: 優先供應商，自動核准採購
+  <span class="n">B 級（0.85–0.94）</span>: 一般供應商，主管核准採購
+  <span class="n">C 級（0.70–0.84）</span>: 觀察供應商，每批次加嚴 QC
+  <span class="n">D 級（&lt; 0.70）</span>: 暫停採購，觸發 8D 矯正流程</pre>
+
+<h4>SQM 與其他模組整合</h4>
+<table>
+  <thead><tr><th>事件</th><th>SQM 更新</th><th>觸發動作</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">QC 合格放行</td><td>qc_pass_rate 分子 +1，分母 +1</td><td>若升至 A 級 → 解除加嚴 QC</td></tr>
+    <tr><td class="td-h">EX-WH-002 農藥超標</td><td>mrl_compliance_rate 分子不變，分母 +1；quarantined_lots +1</td><td>若降至 C 級 → 自動加嚴；D 級 → 暫停採購</td></tr>
+    <tr><td class="td-h">8D D7 防止再發</td><td>記錄矯正措施版本；30天觀察期</td><td>觀察期通過後重新計算等級</td></tr>
+    <tr><td class="td-h">ESG 月報</td><td>Tier 1 供應商 100% 資料提供率檢查</td><td>MCP email.send → 月報寄送（人工確認）</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 15 — VERSION CONTROL ========= -->
+<h2 id="ch15">15　系統版本控制（GitHub + CI/CD）</h2>
+<p>AgriSync 採用 Git 為唯一版本控制系統，所有程式碼、設計文件與 HTML 報告均納入版控。GitHub repository 連動 Vercel CI/CD，每次 push 自動部署。</p>
+
+<h3>15.1　Repository 資訊</h3>
+<table>
+  <thead><tr><th>項目</th><th>值</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Repository</td><td><code>PeiShan0120/fb-procurement-inventory</code></td></tr>
+    <tr><td class="td-h">Branch 策略</td><td>main（單一主幹，課程期間直接 push；生產環境建議 feature branch + PR review）</td></tr>
+    <tr><td class="td-h">CI/CD</td><td>Vercel GitHub Integration — push to main → 自動部署 → production URL</td></tr>
+    <tr><td class="td-h">Production URL</td><td><code>https://fb-procurement-inventory.vercel.app</code></td></tr>
+    <tr><td class="td-h">Local Dev</td><td><code>cd backend &amp;&amp; uvicorn main:app --reload --port 8000</code></td></tr>
+  </tbody>
+</table>
+
+<h3>15.2　文件版本歷程</h3>
+<table>
+  <thead><tr><th>文件</th><th>版本</th><th>主要變更</th><th>Git Commit</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">SD-C14-SDD</td><td>v1.0</td><td>初版：架構、模組、DB、API、AI 流程、例外處理</td><td>初始 commit</td></tr>
+    <tr><td class="td-h">SD-C14-SDD</td><td>v1.1</td><td>Mermaid ER 圖、錯誤碼表、SIT/UAT、Precision/Recall、retry backoff</td><td><code>c8e4bff</code></td></tr>
+    <tr><td class="td-h">SD-C14-SDD</td><td>v1.2</td><td>Chapter 11：國際法規合規 + KPI 框架（TFDA/FSMA/EU AI Act/SCOR）</td><td><code>ac9ccc8</code></td></tr>
+    <tr><td class="td-h">SD-C14-SDD</td><td>v1.3</td><td>Chapter 12 MCP、Chapter 13 ADR-06/07/08、Chapter 14 8D/BOM/SQM、Chapter 15 Version Control</td><td>當前</td></tr>
+    <tr><td class="td-h">SA-C14-SRS</td><td>v1.0</td><td>原版（PDF）：10 章需求規格</td><td>原始檔案</td></tr>
+    <tr><td class="td-h">SA-C14-SRS</td><td>v2.0</td><td>HTML 版：保留原版 + 新增 Chapter 11（法規/KPI），黃色標示變更</td><td><code>ac9ccc8</code></td></tr>
+  </tbody>
+</table>
+
+<h3>15.3　Branching 與 CI/CD 流程</h3>
+<pre><span class="c">開發流程（現行 MVP）：</span>
+  Local Dev → git add → git commit -m "feat/fix/docs: ..." → git push origin main
+                                                                    │
+                                                      Vercel Webhook 觸發
+                                                                    │
+                                                         Build &amp; Deploy (~30s)
+                                                                    │
+                                                    https://fb-procurement-inventory.vercel.app
+
+<span class="c">建議 Phase 2 分支策略：</span>
+  main          ← 保護分支，只接受 PR merge
+  feature/*     ← 功能開發（feature/rabbitmq, feature/pgvector）
+  hotfix/*      ← 緊急修復
+  release/v2.0  ← 發版準備
+
+<span class="c">PR 規則（Phase 2+）：</span>
+  - 需通過 CI（pytest + py_compile）
+  - 至少 1 位 reviewer approve
+  - Squash merge，commit message 遵循 Conventional Commits</pre>
+
+<h3>15.4　Conventional Commits 規範</h3>
+<table>
+  <thead><tr><th>Type</th><th>說明</th><th>範例</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">feat</td><td>新功能</td><td><code>feat: add MCP server with LINE/email/alert tools</code></td></tr>
+    <tr><td class="td-h">fix</td><td>Bug 修復</td><td><code>fix: QualityCheckRequest lot_id removed from body (422 fix)</code></td></tr>
+    <tr><td class="td-h">docs</td><td>文件更新</td><td><code>docs: sdd v1.3 — MCP ADR BOM SQM chapters added</code></td></tr>
+    <tr><td class="td-h">refactor</td><td>重構（無行為改變）</td><td><code>refactor: config.py migrate to pydantic-settings BaseSettings</code></td></tr>
+    <tr><td class="td-h">perf</td><td>效能優化</td><td><code>perf: add SHA256 parse cache 5min TTL to reduce Claude API calls</code></td></tr>
+    <tr><td class="td-h">chore</td><td>工具/設定</td><td><code>chore: add pydantic-settings==2.4.0 to requirements.txt</code></td></tr>
+  </tbody>
+</table>
+
+<h3>15.5　後端 API 版本策略</h3>
+<table>
+  <thead><tr><th>現況（MVP）</th><th>Phase 2 建議</th></tr></thead>
+  <tbody>
+    <tr><td>URL 無版本前綴（<code>/orders</code>）</td><td>加入版本前綴：<code>/api/v1/orders</code>，支援多版本並行</td></tr>
+    <tr><td>in-memory state（無持久化）</td><td>PostgreSQL + Alembic migration 版本管理</td></tr>
+    <tr><td>無 API changelog</td><td>OpenAPI spec 納入 git，每次 schema 變更記錄 breaking change</td></tr>
+  </tbody>
+</table>
+
 <!-- ========= FOOTER ========= -->
 <div style="margin-top:3em;padding-top:1em;border-top:1px solid #e2e8f0;text-align:center;font-size:8pt;color:#718096;font-family:'Noto Sans TC',sans-serif;">
-  SD-C14-SDD　·　v1.2　·　2026-12-09　·　Case 14 農產品批發採購與庫存管理系統　·　蔡佩珊、楊淩瀚、洪翰文、彭甫詔
+  SD-C14-SDD　·　v1.3　·　2026-12-09　·　Case 14 農產品批發採購與庫存管理系統　·　蔡佩珊、楊淩瀚、洪翰文、彭甫詔
 </div>
 
 </body>

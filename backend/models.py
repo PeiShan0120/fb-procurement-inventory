@@ -36,3 +36,29 @@ class AIDraftRequest(BaseModel):
 class ExceptionResolveRequest(BaseModel):
     resolved_by: str
     resolution_note: str
+
+
+class EightDReportRequest(BaseModel):
+    d1_team: str
+    d2_problem: str
+    d3_containment: str
+    d4_root_cause: str
+    d5_corrective_action: str
+    d6_validation: str
+    d7_prevention: str
+    submitted_by: str
+
+
+class MCPToolCallRequest(BaseModel):
+    tool_name: str
+    arguments: dict
+
+
+class BOMComponentCreate(BaseModel):
+    component_code: str
+    quantity_kg: float
+    unit: str = "kg"
+
+
+class SupplierScoreQuery(BaseModel):
+    supplier_id: str

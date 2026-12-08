@@ -60,9 +60,42 @@ lots = {
 orders: dict = {}
 exceptions: dict = {}
 ai_logs: list = []
+eight_d_reports: dict = {}  # exception_id -> 8D report
 
 # Redis dedup cache: sha256_hash -> order_id, TTL 60s simulated via timestamp
 dedup_cache: dict = {}  # hash -> {"order_id": str, "created_at": datetime}
+
+# BOM: product_code -> list of {component_code, quantity_kg, unit}
+product_bom: dict = {
+    "BOX-VEG-01": [
+        {"component_code": "LA1", "quantity_kg": 0.5, "unit": "kg"},
+        {"component_code": "LD1", "quantity_kg": 0.5, "unit": "kg"},
+    ]
+}
+
+# SQM: supplier_id -> scorecard
+supplier_scores: dict = {
+    "F-001": {
+        "supplier_id": "F-001",
+        "name": "台中有機農場",
+        "qc_pass_rate": 0.98,
+        "mrl_compliance_rate": 1.0,
+        "delivery_accuracy": 0.95,
+        "total_lots": 52,
+        "quarantined_lots": 1,
+        "last_updated": "2026-12-07T00:00:00",
+    },
+    "F-002": {
+        "supplier_id": "F-002",
+        "name": "彰化生鮮農業",
+        "qc_pass_rate": 0.94,
+        "mrl_compliance_rate": 0.97,
+        "delivery_accuracy": 0.91,
+        "total_lots": 38,
+        "quarantined_lots": 2,
+        "last_updated": "2026-12-07T00:00:00",
+    },
+}
 
 _order_counter = 1
 _exception_counter = 1

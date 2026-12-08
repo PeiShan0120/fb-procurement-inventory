@@ -7,6 +7,8 @@ from routes.orders import router as orders_router
 from routes.lots import router as lots_router
 from routes.ai import router as ai_router
 from routes.exceptions import router as exceptions_router
+from routes.products import router as products_router
+from routes.mcp import router as mcp_router
 import state
 
 app = FastAPI(
@@ -40,6 +42,8 @@ app.include_router(orders_router)
 app.include_router(lots_router)
 app.include_router(ai_router)
 app.include_router(exceptions_router)
+app.include_router(products_router)
+app.include_router(mcp_router)
 
 
 @app.get("/health")
@@ -72,7 +76,9 @@ def root():
             "orders": "POST /orders  GET /orders  GET /orders/{id}  PATCH /orders/{id}/status",
             "lots": "POST /lots/{id}/quality-checks  GET /lots/{id}  GET /lots",
             "ai": "POST /ai/parse-line  POST /ai/draft-notification  GET /ai/logs",
-            "exceptions": "GET /exceptions  GET /exceptions/{id}  POST /exceptions/{id}/resolve",
+            "exceptions": "GET /exceptions  GET /exceptions/{id}  POST /exceptions/{id}/resolve  POST /exceptions/{id}/8d-report  GET /exceptions/{id}/8d-report",
+            "products": "GET /products  GET /products/{code}  GET /products/{code}/bom  GET /products/suppliers/scores  GET /products/suppliers/{id}/score",
+            "mcp": "GET /mcp/tools/list  POST /mcp/tools/call  GET /mcp/resources",
         },
     }
 

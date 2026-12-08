@@ -1,6 +1,6 @@
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
-from models import ExceptionResolveRequest
+from models import ExceptionResolveRequest, EightDReportRequest
 import state
 
 router = APIRouter(prefix="/exceptions", tags=["exceptions"])
@@ -44,3 +44,40 @@ def resolve_exception(exception_id: str, body: ExceptionResolveRequest):
         "resolved_by": body.resolved_by,
         "resolved_at": now,
     }
+
+
+@router.post("/{exception_id}/8d-report")
+def submit_8d_report(exception_id: str, body: EightDReportRequest):
+    exc = state.exceptions.get(exception_id)
+    if not exc:
+        raise HTTPException(status_code=404, detail="Exception not found")
+
+    report = {
+        "exception_id": exception_id,
+        "report_type": "8D",
+        "d1_team": body.d1_team,
+        "d2_problem": body.d2_problem,
+        "d3_containment": body.d3_containment,
+        "d4_root_cause": body.d4_root_cause,
+        "d5_corrective_action": body.d5_corrective_action,
+        "d6_validation": body.d6_validation,
+        "d7_prevention": body.d7_prevention,
+        "d8_closure": "Pending — awaiting D6 validation completion",
+        "submitted_by": body.submitted_by,
+        "submitted_at": datetime.utcnow().isoformat(),
+        "status": "IN_PROGRESS",
+    }
+    state.eight_d_reports[exception_id] = report
+
+    exc["eight_d_report"] = True
+    exc["eight_d_status"] = "IN_PROGRESS"
+
+    return report
+
+
+@router.get("/{exception_id}/8d-report")
+def get_8d_report(exception_id: str):
+    report = state.eight_d_reports.get(exception_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="8D report not found for this exception")
+    return report
