@@ -1,8 +1,25 @@
-DEDUP_TTL_SECONDS = 60
-PESTICIDE_HARD_LIMIT_PPM = 0.5
-AI_CONFIDENCE_THRESHOLD = 0.90
-CLAUDE_MODEL = "claude-sonnet-4-6"
-QC_P0_SLA_MINUTES = 15
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    DEDUP_TTL_SECONDS: int = 60
+    PESTICIDE_HARD_LIMIT_PPM: float = 0.5
+    AI_CONFIDENCE_THRESHOLD: float = 0.90
+    CLAUDE_MODEL: str = "claude-sonnet-4-6"
+    QC_P0_SLA_MINUTES: int = 15
+    ANTHROPIC_API_KEY: str = ""
+
+    model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
+
+
+settings = Settings()
+
+# Re-export as module-level constants so existing imports stay unchanged
+DEDUP_TTL_SECONDS = settings.DEDUP_TTL_SECONDS
+PESTICIDE_HARD_LIMIT_PPM = settings.PESTICIDE_HARD_LIMIT_PPM
+AI_CONFIDENCE_THRESHOLD = settings.AI_CONFIDENCE_THRESHOLD
+CLAUDE_MODEL = settings.CLAUDE_MODEL
+QC_P0_SLA_MINUTES = settings.QC_P0_SLA_MINUTES
 
 VALID_ORDER_STATUSES = frozenset([
     "PENDING", "CONFIRMED", "PICKED", "SHIPPED", "INVOICED", "CANCELLED",

@@ -1,19 +1,18 @@
-import os
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
 
+from config import settings
 from routes.orders import router as orders_router
 from routes.lots import router as lots_router
 from routes.ai import router as ai_router
 from routes.exceptions import router as exceptions_router
-
-load_dotenv()
+import state
 
 app = FastAPI(
     title="AgriSync API",
-    description="農產品批發採購與庫存管理系統 — Demo Backend (SD-C14-SDD v1.0)",
-    version="1.0.0",
+    description="農產品批發採購與庫存管理系統 — Demo Backend (SD-C14-SDD v1.1)",
+    version="1.1.0",
 )
 
 app.add_middleware(
@@ -23,6 +22,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.time()
+    response = await call_next(request)
+    duration_ms = int((time.time() - start) * 1000)
+    is_mutating = request.method in ("POST", "PUT", "PATCH", "DELETE")
+    is_slow = duration_ms > 500
+    is_error = response.status_code >= 400
+    if is_mutating or is_slow or is_error:
+        print(f"[{response.status_code}] {request.method} {request.url.path} {duration_ms}ms")
+    return response
+
+
 app.include_router(orders_router)
 app.include_router(lots_router)
 app.include_router(ai_router)
@@ -31,7 +44,22 @@ app.include_router(exceptions_router)
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "AgriSync Demo API", "version": "1.0.0"}
+    open_p0 = sum(
+        1 for e in state.exceptions.values()
+        if e.get("severity") == "CRITICAL" and e.get("status") == "OPEN"
+    )
+    return {
+        "status": "ok",
+        "service": "AgriSync Demo API",
+        "version": "1.1.0",
+        "ai_configured": bool(settings.ANTHROPIC_API_KEY),
+        "stats": {
+            "orders": len(state.orders),
+            "lots": len(state.lots),
+            "open_exceptions": sum(1 for e in state.exceptions.values() if e["status"] == "OPEN"),
+            "open_p0_alarms": open_p0,
+        },
+    }
 
 
 @app.get("/")

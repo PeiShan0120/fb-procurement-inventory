@@ -1,18 +1,23 @@
+import hashlib
 import json
-import os
+import re
 import time
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from models import AIParseRequest, AIDraftRequest
 import state
-from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL
+from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL, settings
+
+router = APIRouter(prefix="/ai", tags=["ai"])
 
 _MAX_RETRIES = 3
 _RETRY_BASE_SECONDS = 1.0
 
-router = APIRouter(prefix="/ai", tags=["ai"])
-
 _anthropic_client = None
+
+# Parse response cache: SHA256(customer_id:message) → {value, ts}
+_parse_cache: dict = {}
+_PARSE_CACHE_TTL = 300  # 5 minutes — avoids burning API credits on retries
 
 
 def _get_client():
@@ -20,10 +25,49 @@ def _get_client():
     if _anthropic_client is None:
         try:
             import anthropic
-            _anthropic_client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
+            _anthropic_client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
         except Exception:
             _anthropic_client = None
     return _anthropic_client
+
+
+def _cache_key(customer_id: str, message: str) -> str:
+    return hashlib.sha256(f"{customer_id}:{message}".encode()).hexdigest()
+
+
+def _cache_get(key: str) -> dict | None:
+    entry = _parse_cache.get(key)
+    if entry and time.time() - entry["ts"] < _PARSE_CACHE_TTL:
+        return entry["value"]
+    return None
+
+
+def _cache_set(key: str, value: dict) -> None:
+    _parse_cache[key] = {"value": value, "ts": time.time()}
+
+
+def _build_prompt(customer_id: str, customer_name: str, message: str) -> str:
+    products = list(state.products.keys())
+    return f"""【角色】農產品批發採購系統訂單解析助手。
+
+【絕對規則】
+1. 輸出純 JSON，禁止任何開場白、結語、說明文字、表情符號
+2. confidence 反映欄位完整度（0.0–1.0）；任一必填欄位缺失或模糊則 confidence < 0.90
+3. 你是 DRAFT 解析器——禁止建立訂單、修改庫存或任何資料操作
+
+【輸入】
+客戶：{customer_id}（{customer_name}）
+訊息："{message}"
+可用商品：{products}（LA1=美生菜, LD1=大白菜）
+
+【輸出格式】僅輸出以下 JSON，不得有其他文字：
+{{
+  "product_code": "<代碼或 null>",
+  "quantity_kg": <數字或 null>,
+  "delivery_date": "<YYYY-MM-DD 或 null>",
+  "confidence": <0.0-1.0>,
+  "parse_notes": "<單行說明>"
+}}"""
 
 
 @router.post("/parse-line")
@@ -32,34 +76,21 @@ def parse_line_message(body: AIParseRequest):
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
 
-    prompt = f"""You are an order intake assistant for an agricultural wholesale platform.
-Parse the following LINE message from customer {body.customer_id} ({customer['name']}) and extract order fields.
-
-Message: "{body.raw_message}"
-
-Available products: {list(state.products.keys())} (LA1=美生菜, LD1=大白菜)
-
-Return ONLY valid JSON (no explanation):
-{{
-  "product_code": "<code or null>",
-  "quantity_kg": <number or null>,
-  "delivery_date": "<YYYY-MM-DD or null>",
-  "confidence": <0.0-1.0>,
-  "parse_notes": "<brief note>"
-}}
-
-Rules:
-- confidence reflects how complete and unambiguous the extracted fields are
-- If any critical field is missing or ambiguous, set confidence < 0.90
-- You are a DRAFT parser only — do NOT create orders or modify any data"""
-
     log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
-    client = _get_client()
+    from_cache = False
 
-    if client and os.environ.get("ANTHROPIC_API_KEY"):
-        parsed = _call_claude_with_retry(client, prompt, body.raw_message)
+    key = _cache_key(body.customer_id, body.raw_message)
+    parsed = _cache_get(key)
+    if parsed:
+        from_cache = True
     else:
-        parsed = _mock_parse(body.raw_message)
+        client = _get_client()
+        if client and settings.ANTHROPIC_API_KEY:
+            prompt = _build_prompt(body.customer_id, customer["name"], body.raw_message)
+            parsed = _call_claude_with_retry(client, prompt, body.raw_message)
+        else:
+            parsed = _mock_parse(body.raw_message)
+        _cache_set(key, parsed)
 
     confidence = parsed.get("confidence", 0.0)
     needs_human = confidence < AI_CONFIDENCE_THRESHOLD
@@ -72,6 +103,7 @@ Rules:
         "parsed_result": parsed,
         "confidence": confidence,
         "needs_human_review": needs_human,
+        "from_cache": from_cache,
         "created_at": datetime.utcnow().isoformat(),
     }
     state.ai_logs.append(log_entry)
@@ -82,6 +114,7 @@ Rules:
         "confidence": confidence,
         "confidence_threshold": AI_CONFIDENCE_THRESHOLD,
         "needs_human_review": needs_human,
+        "from_cache": from_cache,
         "ai_guardrail": "DRAFT only — human must confirm before order creation",
     }
 
@@ -96,23 +129,38 @@ def draft_notification(body: AIDraftRequest):
     customer_name = customer["name"] if customer else order["customer_id"]
 
     templates = {
-        "confirmation": f"【AgriSync 訂單確認】\n{customer_name} 您好，\n訂單 {body.order_id} 已確認。\n產品：{order['product_code']} {order['quantity_kg']}kg\n金額：NT${order['total_amount']:,.0f}\n預計交期：{order['delivery_date']}\n如有疑問請回覆此訊息。",
-        "rejection": f"【AgriSync 訂單通知】\n{customer_name} 您好，\n訂單 {body.order_id} 因重複下單已被系統擋下 (EX-OD-001)。\n如需重新下單請等待 60 秒後再試。",
-        "recall": f"【AgriSync 緊急通知】\n{customer_name} 您好，\n因食品安全檢驗未通過，相關批次已進入隔離程序。\n我們將於 15 分鐘內確認影響範圍並主動聯繫。\n聯絡電話：02-XXXX-XXXX",
+        "confirmation": (
+            f"【AgriSync 訂單確認】\n{customer_name} 您好，\n"
+            f"訂單 {body.order_id} 已確認。\n"
+            f"產品：{order['product_code']} {order['quantity_kg']}kg\n"
+            f"金額：NT${order['total_amount']:,.0f}\n"
+            f"預計交期：{order['delivery_date']}\n"
+            f"如有疑問請回覆此訊息。"
+        ),
+        "rejection": (
+            f"【AgriSync 訂單通知】\n{customer_name} 您好，\n"
+            f"訂單 {body.order_id} 因重複下單已被系統擋下 (EX-OD-001)。\n"
+            f"如需重新下單請等待 60 秒後再試。"
+        ),
+        "recall": (
+            f"【AgriSync 緊急通知】\n{customer_name} 您好，\n"
+            f"因食品安全檢驗未通過，相關批次已進入隔離程序。\n"
+            f"我們將於 15 分鐘內確認影響範圍並主動聯繫。\n"
+            f"聯絡電話：02-XXXX-XXXX"
+        ),
     }
 
     draft_text = templates.get(body.draft_type, templates["confirmation"])
     log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
 
-    log_entry = {
+    state.ai_logs.append({
         "id": log_id,
         "type": "draft_notification",
         "order_id": body.order_id,
         "draft_type": body.draft_type,
         "draft_text": draft_text,
         "created_at": datetime.utcnow().isoformat(),
-    }
-    state.ai_logs.append(log_entry)
+    })
 
     return {
         "log_id": log_id,
@@ -142,20 +190,19 @@ def _call_claude_with_retry(client, prompt: str, raw_message: str) -> dict:
             last_error = e
             if attempt < _MAX_RETRIES - 1:
                 time.sleep(_RETRY_BASE_SECONDS * (2 ** attempt))
-    parsed = _mock_parse(raw_message)
-    parsed["_fallback_reason"] = str(last_error)
-    return parsed
+    result = _mock_parse(raw_message)
+    result["_fallback_reason"] = str(last_error)
+    return result
 
 
 def _mock_parse(message: str) -> dict:
     msg = message.lower()
     product_code = None
-    if "美生菜" in msg or "la1" in msg.lower():
+    if "美生菜" in msg or "la1" in msg:
         product_code = "LA1"
-    elif "大白菜" in msg or "ld1" in msg.lower():
+    elif "大白菜" in msg or "ld1" in msg:
         product_code = "LD1"
 
-    import re
     qty_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:公斤|kg|KG)", message)
     quantity_kg = float(qty_match.group(1)) if qty_match else None
 
