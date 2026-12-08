@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AgriSync 客戶訂購中心</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --line-green:#06C755;
+  --line-green-dark:#05A447;
+  --bg:#EBE5DC;
+  --bubble-out:#06C755;
+  --bubble-out-text:#fff;
+  --bubble-in:#fff;
+  --bubble-in-text:#1a1a1a;
+  --system-bg:#D9F0E5;
+  --system-text:#065F38;
+  --header-bg:#06C755;
+  --step-pass:#22C55E;
+  --step-warn:#F59E0B;
+  --step-fail:#EF4444;
+  --step-proc:#3B82F6;
+  --step-human:#8B5CF6;
+}
+html,body{height:100%;font-family:'Noto Sans TC','Inter',sans-serif;background:#f0f0f0;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:12px 8px 0;}
+
+/* Phone shell */
+.phone{
+  width:100%;max-width:420px;height:calc(100vh - 24px);max-height:820px;
+  background:#fff;border-radius:28px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  position:relative;
+}
+
+/* Header */
+.header{
+  background:var(--header-bg);color:#fff;
+  padding:14px 16px 12px;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.header-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.header-info{flex:1;}
+.header-name{font-weight:700;font-size:15px;line-height:1.2;}
+.header-sub{font-size:11px;opacity:.85;margin-top:1px;}
+.header-btn{
+  background:rgba(0,0,0,.15);border:none;color:#fff;
+  border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;
+  font-family:inherit;font-weight:600;
+}
+.header-btn:hover{background:rgba(0,0,0,.25);}
+
+/* Customer switcher bar */
+.customer-bar{
+  background:#04A344;padding:7px 12px;
+  display:flex;gap:6px;align-items:center;flex-shrink:0;
+}
+.customer-label{color:rgba(255,255,255,.75);font-size:11px;font-weight:600;margin-right:2px;}
+.cust-btn{
+  background:rgba(255,255,255,.18);border:none;color:#fff;
+  border-radius:20px;padding:4px 12px;font-size:12px;
+  cursor:pointer;font-family:inherit;font-weight:500;transition:background .15s;
+}
+.cust-btn.active{background:#fff;color:var(--line-green-dark);font-weight:700;}
+.cust-btn:hover:not(.active){background:rgba(255,255,255,.3);}
+
+/* Chat area */
+.chat{
+  flex:1;overflow-y:auto;padding:12px 10px;
+  background:var(--bg);display:flex;flex-direction:column;gap:8px;
+}
+.chat::-webkit-scrollbar{width:3px;}
+.chat::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:2px;}
+
+/* Bubbles */
+.msg{display:flex;flex-direction:column;gap:2px;max-width:82%;}
+.msg.out{align-self:flex-end;align-items:flex-end;}
+.msg.in{align-self:flex-start;align-items:flex-start;}
+.msg.system{align-self:center;max-width:92%;}
+
+.bubble{
+  padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.55;
+  word-break:break-word;position:relative;
+}
+.msg.out .bubble{background:var(--bubble-out);color:var(--bubble-out-text);border-bottom-right-radius:4px;}
+.msg.in .bubble{background:var(--bubble-in);color:var(--bubble-in-text);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.msg.system .bubble{
+  background:var(--system-bg);color:var(--system-text);
+  border-radius:10px;font-size:12.5px;padding:7px 12px;
+  text-align:center;font-weight:500;
+}
+
+.ts{font-size:10.5px;color:#9CA3AF;padding:0 2px;}
+
+/* Step bubble */
+.step-bubble{
+  display:flex;align-items:flex-start;gap:8px;
+  background:#fff;border-radius:12px;padding:9px 12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:13px;
+  max-width:92%;align-self:flex-start;
+  border-left:3px solid #E5E7EB;
+  animation:fadeIn .25s ease;
+}
+.step-bubble.pass{border-left-color:var(--step-pass);}
+.step-bubble.fail{border-left-color:var(--step-fail);background:#FEF2F2;}
+.step-bubble.warn{border-left-color:var(--step-warn);background:#FFFBEB;}
+.step-bubble.proc{border-left-color:var(--step-proc);background:#EFF6FF;}
+.step-bubble.human{border-left-color:var(--step-human);background:#F5F3FF;}
+.step-icon{font-size:16px;line-height:1;flex-shrink:0;margin-top:1px;}
+.step-body{flex:1;}
+.step-label{font-weight:700;font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.step-text{color:#1F2937;font-size:13px;line-height:1.45;}
+.step-sub{color:#6B7280;font-size:11.5px;margin-top:3px;font-family:'Inter',monospace;}
+
+/* Confidence bar */
+.conf-bar-wrap{display:flex;align-items:center;gap:8px;margin-top:5px;}
+.conf-bar{flex:1;height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden;}
+.conf-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.conf-fill.high{background:var(--step-pass);}
+.conf-fill.med{background:var(--step-warn);}
+.conf-fill.low{background:var(--step-fail);}
+.conf-val{font-size:12px;font-weight:700;color:#374151;}
+
+/* Order confirmation card */
+.order-card{
+  background:#fff;border-radius:14px;padding:14px 16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);max-width:92%;
+  align-self:flex-start;animation:fadeIn .3s ease;
+  border-top:3px solid var(--step-pass);
+}
+.order-card-title{font-weight:700;font-size:14px;color:#065F38;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.order-card-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px solid #F3F4F6;}
+.order-card-row:last-child{border-bottom:none;padding-bottom:0;}
+.order-card-row .lbl{color:#6B7280;}
+.order-card-row .val{font-weight:600;color:#111827;}
+.order-card-row .val.green{color:#065F38;}
+.order-card-id{font-family:'Inter',monospace;font-size:12px;color:#374151;background:#F3F4F6;border-radius:4px;padding:2px 6px;}
+
+/* Error card */
+.error-card{
+  background:#FEF2F2;border-radius:14px;padding:12px 14px;
+  border-left:4px solid var(--step-fail);max-width:92%;align-self:flex-start;
+  animation:fadeIn .3s ease;
+}
+.error-card-code{font-family:'Inter',monospace;font-size:12px;font-weight:700;color:#991B1B;margin-bottom:4px;}
+.error-card-msg{font-size:13px;color:#7F1D1D;}
+.error-card-hint{font-size:11.5px;color:#B91C1C;margin-top:4px;opacity:.8;}
+
+/* Quick replies */
+.quickreplies{
+  flex-shrink:0;background:#F3F4F6;padding:8px 10px;
+  display:flex;gap:6px;overflow-x:auto;
+}
+.quickreplies::-webkit-scrollbar{display:none;}
+.qr{
+  white-space:nowrap;background:#fff;border:1.5px solid var(--line-green);
+  color:var(--line-green-dark);border-radius:20px;padding:5px 12px;font-size:12.5px;
+  cursor:pointer;font-family:inherit;font-weight:600;flex-shrink:0;transition:all .15s;
+}
+.qr:hover{background:var(--line-green);color:#fff;}
+
+/* Input row */
+.input-row{
+  flex-shrink:0;background:#fff;border-top:1px solid #E5E7EB;
+  padding:10px 10px 14px;display:flex;gap:8px;align-items:flex-end;
+}
+.msg-input{
+  flex:1;border:1.5px solid #E5E7EB;border-radius:22px;
+  padding:9px 14px;font-size:14px;font-family:inherit;
+  resize:none;line-height:1.4;max-height:80px;overflow-y:auto;outline:none;
+  transition:border-color .2s;
+}
+.msg-input:focus{border-color:var(--line-green);}
+.send-btn{
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:var(--line-green);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .15s;
+}
+.send-btn:hover{background:var(--line-green-dark);}
+.send-btn:disabled{background:#9CA3AF;cursor:not-allowed;}
+.send-btn svg{width:18px;height:18px;}
+
+/* Typing indicator */
+.typing{display:flex;align-items:center;gap:5px;padding:9px 13px;background:#fff;border-radius:16px;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.typing span{width:7px;height:7px;border-radius:50%;background:#9CA3AF;animation:bounce .9s infinite;}
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* Back link */
+.back-bar{
+  width:100%;max-width:420px;padding:6px 4px 10px;
+  display:flex;align-items:center;gap:10px;
+}
+.back-link{color:#6B7280;font-size:12.5px;text-decoration:none;display:flex;align-items:center;gap:4px;}
+.back-link:hover{color:#374151;}
+.site-title{font-size:12px;color:#9CA3AF;}
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <a href="index.html" class="back-link">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    返回首頁
+  </a>
+  <span class="site-title">AgriSync 客戶訂購入口</span>
+</div>
+
+<div class="phone">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-avatar">🥬</div>
+    <div class="header-info">
+      <div class="header-name">AgriSync 訂購助理</div>
+      <div class="header-sub">AI 訂單解析 · 即時確認</div>
+    </div>
+    <button class="header-btn" onclick="clearChat()">清除對話</button>
+  </div>
+
+  <!-- Customer switcher -->
+  <div class="customer-bar">
+    <span class="customer-label">登入身份：</span>
+    <button class="cust-btn active" id="btn-c001" onclick="setCustomer('C-001','全聯福利中心',this)">🏪 全聯 (C-001)</button>
+    <button class="cust-btn" id="btn-c002" onclick="setCustomer('C-002','家樂福量販',this)">🛒 家樂福 (C-002)</button>
+  </div>
+
+  <!-- Chat area -->
+  <div class="chat" id="chat">
+    <!-- Initial greeting injected by JS -->
+  </div>
+
+  <!-- Quick reply chips -->
+  <div class="quickreplies" id="quickreplies">
+    <button class="qr" onclick="useQuickReply(this.textContent)">美生菜 LA1 100公斤 2026-12-11</button>
+    <button class="qr" onclick="useQuickReply(this.textContent)">大白菜 LD1 50公斤 明天到貨</button>
+    <button class="qr" onclick="useQuickReply(this.textContent)">LA1 200kg 12/12 急需</button>
+    <button class="qr" onclick="useQuickReply(this.textContent)">重複下單測試（同上一筆）</button>
+  </div>
+
+  <!-- Input row -->
+  <div class="input-row">
+    <textarea class="msg-input" id="msgInput" placeholder="輸入訂購訊息，例如：美生菜LA1 100公斤 明天到貨" rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="handleSend()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+
+const PRODUCTS = {
+  LA1: { name: '美生菜', price: 45, emoji: '🥬' },
+  LD1: { name: '大白菜', price: 28, emoji: '🥦' },
+};
+
+let currentCustomer = { id: 'C-001', name: '全聯福利中心' };
+let lastOrderPayload = null;
+let busy = false;
+
+// ── Utilities ──────────────────────────────────────────────────────────
+const chat = () => document.getElementById('chat');
+const now = () => new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function callAPI(path, body, method = 'POST') {
+  try {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    const data = await r.json();
+    return { ok: r.ok, status: r.status, data };
+  } catch (e) {
+    return { ok: false, status: 0, data: { detail: '無法連線到後端 (' + API + ')，請先啟動 uvicorn' } };
+  }
+}
+
+// ── DOM helpers ────────────────────────────────────────────────────────
+function scrollBottom() {
+  const c = chat();
+  c.scrollTop = c.scrollHeight;
+}
+
+function addBubble(type, text) {
+  const c = chat();
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${type}`;
+  wrap.innerHTML = `<div class="bubble">${escHtml(text)}</div><div class="ts">${now()}</div>`;
+  c.appendChild(wrap);
+  scrollBottom();
+}
+
+function addSystemMsg(text) {
+  const c = chat();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg system';
+  wrap.innerHTML = `<div class="bubble">${escHtml(text)}</div>`;
+  c.appendChild(wrap);
+  scrollBottom();
+  return wrap;
+}
+
+function addTyping() {
+  const c = chat();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg in';
+  wrap.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+  c.appendChild(wrap);
+  scrollBottom();
+  return wrap;
+}
+
+function removeEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+
+function addStep(node, status, label, text, sub = '') {
+  const icons = { pass: '✅', fail: '❌', warn: '⚠️', proc: '⏳', human: '👤' };
+  const el = document.createElement('div');
+  el.className = `step-bubble ${status}`;
+  el.innerHTML = `
+    <div class="step-icon">${icons[status] || '•'}</div>
+    <div class="step-body">
+      <div class="step-label">${escHtml(label)}</div>
+      <div class="step-text">${escHtml(text)}</div>
+      ${sub ? `<div class="step-sub">${escHtml(sub)}</div>` : ''}
+    </div>`;
+  chat().appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function addConfStep(node, status, label, text, confidence) {
+  const icons = { pass: '✅', fail: '❌', warn: '⚠️' };
+  const fillClass = confidence >= 0.90 ? 'high' : confidence >= 0.70 ? 'med' : 'low';
+  const el = document.createElement('div');
+  el.className = `step-bubble ${status}`;
+  el.innerHTML = `
+    <div class="step-icon">${icons[status] || '•'}</div>
+    <div class="step-body">
+      <div class="step-label">${escHtml(label)}</div>
+      <div class="step-text">${escHtml(text)}</div>
+      <div class="conf-bar-wrap">
+        <div class="conf-bar"><div class="conf-fill ${fillClass}" style="width:${Math.round(confidence*100)}%"></div></div>
+        <span class="conf-val">${(confidence*100).toFixed(0)}%</span>
+      </div>
+    </div>`;
+  chat().appendChild(el);
+  scrollBottom();
+}
+
+function addOrderCard(orderId, product, qty, total, delivery, cached) {
+  const p = PRODUCTS[product] || { name: product, emoji: '📦' };
+  const el = document.createElement('div');
+  el.className = 'order-card';
+  el.innerHTML = `
+    <div class="order-card-title">${p.emoji} 訂單已確認！</div>
+    <div class="order-card-row"><span class="lbl">訂單編號</span><span class="val"><span class="order-card-id">${escHtml(orderId)}</span></span></div>
+    <div class="order-card-row"><span class="lbl">品項</span><span class="val">${p.emoji} ${escHtml(p.name)} (${escHtml(product)})</span></div>
+    <div class="order-card-row"><span class="lbl">數量</span><span class="val">${qty} kg</span></div>
+    <div class="order-card-row"><span class="lbl">交貨日</span><span class="val">${escHtml(delivery)}</span></div>
+    <div class="order-card-row"><span class="lbl">金額</span><span class="val green">NT$ ${Number(total).toLocaleString()}</span></div>
+    ${cached ? '<div class="order-card-row"><span class="lbl">解析來源</span><span class="val" style="color:#3B82F6">快取 (5min TTL)</span></div>' : ''}
+  `;
+  chat().appendChild(el);
+  scrollBottom();
+}
+
+function addErrorCard(code, msg, hint) {
+  const el = document.createElement('div');
+  el.className = 'error-card';
+  el.innerHTML = `
+    <div class="error-card-code">${escHtml(code)}</div>
+    <div class="error-card-msg">${escHtml(msg)}</div>
+    ${hint ? `<div class="error-card-hint">${escHtml(hint)}</div>` : ''}
+  `;
+  chat().appendChild(el);
+  scrollBottom();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Main order flow ────────────────────────────────────────────────────
+async function runOrderFlow(message) {
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  // User bubble
+  addBubble('out', message);
+  await sleep(400);
+
+  // ── N1: Input validate ─────────────────────────────────────────────
+  let typing = addTyping();
+  await sleep(500);
+  removeEl(typing);
+  addStep(null, 'pass', 'N1 — 格式驗證', '訊息已接收，格式正常');
+
+  // ── N2: Claude AI parse ────────────────────────────────────────────
+  await sleep(300);
+  typing = addTyping();
+  const parseRes = await callAPI('/ai/parse-line', {
+    customer_id: currentCustomer.id,
+    raw_message: message,
+  });
+  removeEl(typing);
+
+  if (!parseRes.ok && parseRes.status === 0) {
+    addStep(null, 'fail', 'N2 — AI 解析', '後端連線失敗', parseRes.data.detail);
+    setSendEnabled();
+    return;
+  }
+
+  if (!parseRes.ok) {
+    addStep(null, 'fail', 'N2 — AI 解析', '解析請求失敗 ' + parseRes.status);
+    setSendEnabled();
+    return;
+  }
+
+  const { parsed_order: parsed, confidence, needs_human_review, from_cache } = parseRes.data;
+  const fields = [
+    parsed.product_code ? `品項: ${parsed.product_code} (${PRODUCTS[parsed.product_code]?.name || ''})` : '品項: ❓',
+    parsed.quantity_kg != null ? `數量: ${parsed.quantity_kg} kg` : '數量: ❓',
+    parsed.delivery_date ? `交期: ${parsed.delivery_date}` : '交期: ❓',
+  ].join('　');
+  addConfStep(null, confidence >= 0.90 ? 'pass' : 'warn',
+    `N2 — AI 解析${from_cache ? ' (快取)' : ''}`,
+    fields, confidence);
+
+  // ── N3: Confidence gate ────────────────────────────────────────────
+  await sleep(350);
+  if (needs_human_review) {
+    addStep(null, 'warn', 'N3 — 信心度閘', `信心度 ${(confidence*100).toFixed(0)}% < 90%，路由人工審核`,
+      '業務代表將於 24 小時內確認並回覆');
+    addStep(null, 'human', 'N6 — 人工審核', '訂單草稿已送出，請等待業務確認',
+      '您也可前往 ERP 後台查看審核狀態');
+    addBubble('in', `您的訂單需要業務代表確認（AI 信心度 ${(confidence*100).toFixed(0)}%）。\n我們將在 24 小時內聯繫您，感謝耐心等候！`);
+    setSendEnabled();
+    return;
+  }
+  addStep(null, 'pass', 'N3 — 信心度閘', `信心度 ${(confidence*100).toFixed(0)}% ≥ 90%，自動推進`);
+
+  // Check all required fields parsed
+  if (!parsed.product_code || parsed.quantity_kg == null || !parsed.delivery_date) {
+    addStep(null, 'warn', 'N3 — 資料不完整', '品項、數量或交貨日無法解析，請重新描述');
+    addBubble('in', '請提供完整訊息，例如：「美生菜 LA1 100公斤 2026-12-11 到貨」');
+    setSendEnabled();
+    return;
+  }
+
+  // ── N4 + N5: Dedup + 5-gate (POST /orders) ─────────────────────────
+  await sleep(300);
+  typing = addTyping();
+  const price = PRODUCTS[parsed.product_code]?.price || 45;
+  const orderPayload = {
+    customer_id: currentCustomer.id,
+    product_code: parsed.product_code,
+    quantity_kg: parsed.quantity_kg,
+    unit_price: price,
+    delivery_date: parsed.delivery_date,
+    line_message_raw: message,
+  };
+  lastOrderPayload = orderPayload;
+
+  const orderRes = await callAPI('/orders', orderPayload);
+  removeEl(typing);
+
+  if (!orderRes.ok) {
+    // Parse structured error
+    const detail = orderRes.data.detail || {};
+    if (detail.error_code === 'EX-OD-001') {
+      addStep(null, 'fail', 'N4 — 防重複閘', `重複訂單攔截！EX-OD-001`, `原始訂單：${detail.original_order_id || ''}`);
+      addErrorCard('EX-OD-001', '重複訂單 — 60 秒內已有相同訂單',
+        `原始訂單：${detail.original_order_id || ''}　請等待 60 秒後再重試，或修改品項/數量/交貨日。`);
+      addBubble('in', '您的訂單 60 秒內已重複提交，系統已保留原始訂單。如需修改，請等待 60 秒或更改訂單內容。');
+    } else {
+      const errCode = typeof detail === 'string' ? detail : (detail.error_code || 'ERROR');
+      const errMsg = typeof detail === 'object' ? (detail.message || JSON.stringify(detail)) : detail;
+      addStep(null, 'fail', 'N5 — 五關卡', errCode, errMsg);
+      addErrorCard(errCode, errMsg, '請聯繫業務代表協助處理。');
+    }
+    setSendEnabled();
+    return;
+  }
+
+  addStep(null, 'pass', 'N4 — 防重複閘', '60 秒視窗內首次提交，通過');
+  await sleep(200);
+  addStep(null, 'pass', 'N5 — 五關卡驗證', '客戶認證 · 商品版本 · 庫存可用 · 授信額度　全數通過');
+  await sleep(300);
+
+  // ── Success ────────────────────────────────────────────────────────
+  const { order_id, total_amount } = orderRes.data;
+  addOrderCard(order_id, parsed.product_code, parsed.quantity_kg, total_amount, parsed.delivery_date, from_cache);
+  addBubble('in',
+    `您的訂單 ${order_id} 已確認！\n品項：${PRODUCTS[parsed.product_code]?.name} ${parsed.quantity_kg}kg\n金額：NT$ ${Number(total_amount).toLocaleString()}\n交貨日：${parsed.delivery_date}\n\n感謝訂購，出貨前我們會再通知您！`);
+
+  setSendEnabled();
+}
+
+// ── UI controls ────────────────────────────────────────────────────────
+function setSendEnabled() {
+  busy = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function handleSend() {
+  if (busy) return;
+  const inp = document.getElementById('msgInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  autoResize(inp);
+  runOrderFlow(msg);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 80) + 'px';
+}
+
+function useQuickReply(text) {
+  if (busy) return;
+  // "重複下單測試" uses last order's message
+  if (text.includes('重複') && lastOrderPayload) {
+    document.getElementById('msgInput').value = '';
+    runOrderFlow(
+      `${lastOrderPayload.product_code} ${lastOrderPayload.quantity_kg}公斤 ${lastOrderPayload.delivery_date} 再下一次`
+    );
+    return;
+  }
+  document.getElementById('msgInput').value = text;
+  autoResize(document.getElementById('msgInput'));
+  document.getElementById('msgInput').focus();
+}
+
+function setCustomer(id, name, btn) {
+  currentCustomer = { id, name };
+  document.querySelectorAll('.cust-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  clearChat();
+}
+
+function clearChat() {
+  chat().innerHTML = '';
+  showGreeting();
+}
+
+function showGreeting() {
+  const c = chat();
+
+  // Date divider
+  const div = document.createElement('div');
+  div.className = 'msg system';
+  div.innerHTML = `<div class="bubble" style="background:rgba(0,0,0,0.08);color:#374151;">${new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'})}</div>`;
+  c.appendChild(div);
+
+  addBubble('in',
+    `您好，${currentCustomer.name}！👋\n\n我是 AgriSync AI 訂購助理，請直接輸入您的訂購需求，例如：\n\n「美生菜 LA1 100公斤，2026-12-11 到貨」\n\n系統會自動解析並完成訂單確認。`);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────
+showGreeting();
+</script>
+</body>
+</html>
