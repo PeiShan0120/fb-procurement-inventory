@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD-C14-SDD v1.0 — AgriSync 系統設計規格書</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 25mm 22mm 22mm 25mm; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Serif TC','Times New Roman','宋體',serif;font-size:10pt;color:#1a1a2e;line-height:1.8;background:#fff;max-width:900px;margin:0 auto;padding:20px 32px;}
+h1{font-family:'Noto Sans TC',sans-serif;font-size:26pt;font-weight:700;color:#1a365d;line-height:1.3;}
+h2{font-family:'Noto Sans TC',sans-serif;font-size:14pt;font-weight:700;color:#1a365d;border-bottom:2.5px solid #1a365d;padding-bottom:5px;margin:2em 0 0.8em 0;page-break-after:avoid;}
+h3{font-family:'Noto Sans TC',sans-serif;font-size:11.5pt;font-weight:600;color:#1a365d;margin:1.4em 0 0.5em 0;page-break-after:avoid;}
+h4{font-family:'Noto Sans TC',sans-serif;font-size:10.5pt;font-weight:600;color:#2d4a7a;margin:1em 0 0.3em 0;}
+p{margin:0.5em 0;}
+ul,ol{margin:0.4em 0 0.4em 1.6em;}
+li{margin:0.2em 0;}
+/* Cover */
+.cover{text-align:center;padding:60px 0 50px 0;page-break-after:always;border-bottom:1px solid #e2e8f0;margin-bottom:0;}
+.cover-tag{font-family:'Noto Sans TC',sans-serif;font-size:11pt;color:#718096;letter-spacing:2px;margin-bottom:16px;}
+.cover-line{width:60px;height:3px;background:#1a365d;margin:24px auto;}
+.cover-subtitle{font-size:13pt;color:#4a5568;margin-bottom:8px;}
+.cover-desc{font-size:9.5pt;color:#718096;max-width:400px;margin:0 auto 32px;}
+.cover-meta{font-family:'Noto Sans TC',sans-serif;font-size:9.5pt;color:#4a5568;line-height:2.2;}
+/* Doc meta table */
+.doc-meta{border:1px solid #cbd5e0;margin:1.5em 0;page-break-inside:avoid;}
+.doc-meta table{width:100%;border-collapse:collapse;}
+.doc-meta .lbl{background:#1a365d;color:#fff;font-family:'Noto Sans TC',sans-serif;font-size:8.5pt;font-weight:600;padding:6px 10px;width:30%;}
+.doc-meta td{border:1px solid #cbd5e0;padding:6px 10px;font-size:9pt;}
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:0.8em 0;page-break-inside:avoid;}
+thead th{background:#1a365d;color:#fff;padding:6px 8px;text-align:left;font-family:'Noto Sans TC',sans-serif;font-weight:600;font-size:8pt;}
+td{border:1px solid #e2e8f0;padding:5px 8px;vertical-align:top;line-height:1.6;}
+tr:nth-child(even) td{background:#f8fafc;}
+.td-h{background:#edf2f7;font-weight:600;font-family:'Noto Sans TC',sans-serif;font-size:8pt;color:#2d3748;}
+/* Callouts */
+.hyp{background:#ebf4ff;border-left:4px solid #3182ce;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.hyp strong{color:#2b6cb0;font-family:'Noto Sans TC',sans-serif;}
+.evd{background:#f0fff4;border-left:4px solid #38a169;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.evd strong{color:#276749;font-family:'Noto Sans TC',sans-serif;}
+.warn{background:#fffbeb;border-left:4px solid #d69e2e;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.crit{background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.scope{background:#f7fafc;border:1px solid #cbd5e0;padding:10px 14px;margin:10px 0;font-size:9.5pt;}
+/* Code */
+code{font-family:'JetBrains Mono','Courier New',monospace;font-size:7.5pt;background:#f0f4f8;border:1px solid #e2e8f0;padding:1px 4px;border-radius:2px;}
+pre{background:#1a202c;color:#e2e8f0;border:1px solid #2d3748;padding:12px 14px;font-size:7.5pt;font-family:'JetBrains Mono',monospace;line-height:1.6;page-break-inside:avoid;overflow-x:auto;margin:0.8em 0;}
+pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{color:#fbd38d;}
+/* Traceability */
+.trace{font-size:8pt;color:#718096;margin-top:5px;font-family:'Noto Sans TC',sans-serif;font-style:italic;}
+.trace strong{color:#4a5568;font-style:normal;}
+/* Badges */
+.b{display:inline-block;padding:1px 7px;border-radius:3px;font-size:7pt;font-weight:700;font-family:'Noto Sans TC',sans-serif;}
+.b-g{background:#c6f6d5;color:#22543d;} .b-b{background:#bee3f8;color:#1a365d;}
+.b-y{background:#fefcbf;color:#744210;} .b-r{background:#fed7d7;color:#742a2a;}
+.b-gr{background:#e2e8f0;color:#4a5568;}
+/* Page breaks */
+.pb{page-break-before:always;}
+.section{margin-bottom:1em;}
+/* FR blocks */
+.fr-block{border:1px solid #e2e8f0;border-left:4px solid #3182ce;padding:12px 14px;margin:12px 0;page-break-inside:avoid;}
+.fr-block h4{color:#1a365d;margin:0 0 6px 0;}
+/* TOC */
+.toc-entry{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd5e0;font-size:9.5pt;}
+.toc-h2{font-weight:700;font-family:'Noto Sans TC',sans-serif;margin-top:8px;}
+.toc-h3{padding-left:20px;color:#4a5568;}
+/* No-print toolbar */
+.toolbar{position:fixed;top:12px;right:12px;z-index:999;display:flex;gap:8px;}
+.btn-print{background:#1a365d;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-size:11pt;font-weight:600;}
+.btn-print:hover{background:#2a4a7f;}
+@media print{
+  .toolbar{display:none!important;}
+  body{padding:0;}
+  .cover{padding:30mm 0 25mm 0;}
+  h2{page-break-after:avoid;}
+  .fr-block,.hyp,.evd,.warn,.crit{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <button class="btn-print" onclick="window.print()">🖨 列印 / 儲存 PDF</button>
+</div>
+
+<!-- ========= COVER ========= -->
+<div class="cover">
+  <div class="cover-tag">Case 14　系統設計規格書</div>
+  <h1>農產品批發採購與庫存管理系統</h1>
+  <div class="cover-line"></div>
+  <div class="cover-subtitle">系統設計規格書 (SDD)</div>
+  <div class="cover-desc">B2B 接單、收貨、品質、分裝、庫存、出貨與輕量結算<br>AI 工作流程 · 異常處理 · 測試設計 · 需求追溯</div>
+  <div class="cover-meta">
+    文件編號：SD-C14-SDD<br>
+    版本：1.0　｜　日期：2026-12-08<br>
+    基於：SA-C14-SRS v1.0（2026-12-02）<br>
+    撰寫者：洪翰文、楊淩瀚、彭甫詔、蔡佩珊<br>
+    課程：NYCU GMBA 生成式 AI 系統設計與實務
+  </div>
+</div>
+
+<!-- ========= DOC META ========= -->
+<div class="doc-meta">
+  <table>
+    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.0</td></tr>
+    <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-08</td></tr>
+    <tr><td class="lbl">狀態碼說明</td><td colspan="3"><span class="b b-g">DESIGNED</span> 已設計可實作　<span class="b b-b">MOCK</span> Demo 以模擬資料呈現　<span class="b b-y">DEFERRED</span> 延後至 Phase 2　<span class="b b-r">OUT-OF-SCOPE</span> 本案排除</td></tr>
+    <tr><td class="lbl">追溯方式</td><td colspan="3">FR / BN / UC / AC 編號沿用 SA-C14-SRS §5–§9。設計決策以 ADR-NN 標記。測試案例以 TC-NN 標記。</td></tr>
+  </table>
+</div>
+
+<!-- ========= TOC ========= -->
+<h2>目錄</h2>
+<div>
+  <div class="toc-entry toc-h2"><span>1　MVP 範圍界定與設計假設</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>1.1 範圍裁減</span></div>
+  <div class="toc-entry toc-h3"><span>1.2 設計假設 H1–H3</span></div>
+  <div class="toc-entry toc-h3"><span>1.3 交付可行性聲明</span></div>
+  <div class="toc-entry toc-h2"><span>2　系統架構設計</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>2.1 C4 Level 1 Context</span></div>
+  <div class="toc-entry toc-h3"><span>2.2 C4 Level 2 Container</span></div>
+  <div class="toc-entry toc-h3"><span>2.3 技術選型決策 (ADR)</span></div>
+  <div class="toc-entry toc-h3"><span>2.4 部署架構</span></div>
+  <div class="toc-entry toc-h2"><span>3　模組詳細設計</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>3.1 M2 接單模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.2 M4 收貨品質模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.3 M6 例外處理模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.4 M7 AI 服務模組</span></div>
+  <div class="toc-entry toc-h2"><span>4　資料庫設計</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>5　API 設計規格</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>6　AI 工作流程設計</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>7　異常處理設計</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>8　測試設計</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>9　驗收標準彙整</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>10　需求追溯矩陣</span><span>—</span></div>
+</div>
+
+<!-- ========= CHAPTER 1 ========= -->
+<div class="pb"></div>
+<h2>1　MVP 範圍界定與設計假設</h2>
+
+<h3>1.1　範圍裁減（回應期中意見：須考量交付可行性）</h3>
+<p>SA-C14-SRS v1.0 涵蓋 SC-01～SC-04 四個範圍集，共 222 筆原始需求。教授意見指出系統範圍較廣，須評估期末可交付性。本 SDD 明確聚焦 <strong>SC-01 首版核心</strong>，SC-02～SC-04 延後或排除，以確保 Demo 完整呈現三個驗收情境。</p>
+
+<table>
+  <thead><tr><th>範圍代碼</th><th>說明</th><th>本 SDD 狀態</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">SC-01 首版核心</td><td>接單五關卡、防重複、收貨品檢、例外處理、AI 解析草稿</td><td><span class="b b-g">DESIGNED</span></td><td>三個 Demo 情境全數在此範圍內</td></tr>
+    <tr><td class="td-h">SC-02 首版盡量交付</td><td>應收應付、結算、RAG 商品客服、例外提醒中心</td><td><span class="b b-y">DEFERRED</span></td><td>財務模組需 ACID 保證，Demo 內以模擬金額呈現</td></tr>
+    <tr><td class="td-h">SC-03 延後</td><td>北農 037 自動擷取、OCR 傳真、雙層金額上限</td><td><span class="b b-y">DEFERRED</span></td><td>依賴外部 API，取得時程不確定</td></tr>
+    <tr><td class="td-h">SC-04 排除</td><td>消費者零售、非蔬菜品項、AI 自動成立訂單</td><td><span class="b b-r">OUT-OF-SCOPE</span></td><td>超出本案業務範圍</td></tr>
+  </tbody>
+</table>
+
+<h3>1.2　設計假設 H1–H3</h3>
+<p>以下三項假設驅動 SC-01 的核心設計決策，每項均有可量測的驗收標準。</p>
+
+<div class="hyp">
+  <strong>H1 — AI 訂單解析信心度（FR-AI-01）</strong><br>
+  <strong>假設：</strong>使用 Claude claude-sonnet-4-6 解析結構化 LINE 訊息（含品名、數量、交貨日、客戶），信心度 ≥ 0.90 佔比可達 90% 以上。<br>
+  <strong>驗證方法：</strong>以 20 筆測試 LINE 訊息（seed data）批次送入 <code>POST /api/v1/ai/parse-line</code>，記錄 <code>confidence</code> 欄位。<br>
+  <strong>成功標準：</strong>≥ 18/20 筆訊息的 <code>confidence ≥ 0.90</code>；低信心度訂單自動路由至人工審核佇列（不進入 DRAFT 狀態）。<br>
+  <span class="trace"><strong>追溯：</strong>FR-AI-01 · BN-09 · UC-AI · AC-09 · NFR-08</span>
+</div>
+
+<div class="hyp">
+  <strong>H2 — Redis 重複訂單偵測精準度（FR-OD-03）</strong><br>
+  <strong>假設：</strong>對同一客戶 × 品項 × 數量 × 交貨日的組合，在 60 秒視窗內，系統能 100% 攔截重複提交。<br>
+  <strong>驗證方法：</strong>在自動化測試中，發送 20 組相同訂單對（同參數，間隔 &lt; 5 秒），統計 HTTP 409 回應次數。<br>
+  <strong>成功標準：</strong>20/20 對訂單均收到 HTTP 409 Conflict，錯誤碼 <code>EX-OD-001</code>，原始訂單完整保留。<br>
+  <span class="trace"><strong>追溯：</strong>FR-OD-03 · BN-04,08 · UC-OD-1 · AC-04 · NFR-03</span>
+</div>
+
+<div class="hyp">
+  <strong>H3 — 食安隔離回應時間（FR-WH-02）</strong><br>
+  <strong>假設：</strong>當 Lot 農藥殘留超標（&gt;0.5 ppm），系統在收到 QC 請求後 1 秒內完成狀態更新至 QUARANTINED，並建立 P0 例外記錄。<br>
+  <strong>驗證方法：</strong>對 Lot L-2026-1207-001 發送 <code>POST /api/v1/lots/{id}/quality-checks</code>（pesticide_ppm=0.82），以 Postman / curl 量測回應時間。<br>
+  <strong>成功標準：</strong>HTTP 回應時間 &lt; 1000ms，回應體包含 <code>lot.status=QUARANTINED</code> 及 <code>exception.severity=P0</code>。<br>
+  <span class="trace"><strong>追溯：</strong>FR-WH-02 · BN-01,02 · UC-WH-1 · AC-05 · NFR-06</span>
+</div>
+
+<h3>1.3　交付可行性聲明</h3>
+<div class="scope">
+  <strong>Demo 交付清單（SC-01 範圍）</strong>
+  <ul>
+    <li><strong>TC-01 正常業務流程</strong>：LINE 訊息 → AI 解析 → DRAFT → 五關卡 → CONFIRMED（price_locked）→ SHIPPED → INVOICED</li>
+    <li><strong>TC-02 EX-OD-001 重複訂單</strong>：同訂單兩次提交 → Redis 攔截 → HTTP 409 → 銷售警示 → 原始訂單保留</li>
+    <li><strong>TC-03 EX-WH-002 食安品檢失敗</strong>：QC 失敗（農藥超標）→ QUARANTINED &lt;1 秒 → P0 例外 → 追溯受影響訂單</li>
+  </ul>
+  <strong>技術選型簡化（Demo 環境）</strong>：以 Python dict 模擬 Redis（相同演算法）；以 mock 資料模擬 LINE Bot 輸入；若無 ANTHROPIC_API_KEY 則使用預設解析結果（結構相同）。
+</div>
+
+<!-- ========= CHAPTER 2 ========= -->
+<div class="pb"></div>
+<h2>2　系統架構設計</h2>
+
+<h3>2.1　C4 Level 1 — System Context</h3>
+<table>
+  <thead><tr><th>角色／系統</th><th>類型</th><th>與 AgriSync 的互動</th><th>SA 對應</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">客戶（市場商販、飯店、小餐廳）</td><td>Person</td><td>透過 LINE Bot 或 Web 下單、查詢訂單狀態</td><td>UC-OD-1,2</td></tr>
+    <tr><td class="td-h">業務代表</td><td>Person</td><td>審核 AI 草稿、確認訂單、處理例外</td><td>UC-GV</td></tr>
+    <tr><td class="td-h">倉管人員</td><td>Person</td><td>記錄實秤、執行品檢、分裝入庫</td><td>UC-WH-1,2</td></tr>
+    <tr><td class="td-h">LINE Platform (EXT1)</td><td>External System</td><td>Webhook 傳送客戶訊息；Bot 推送回覆</td><td>§1 外部邊界</td></tr>
+    <tr><td class="td-h">銀行系統 (EXT3)</td><td>External System</td><td>付款到帳 Webhook（SC-02，延後）</td><td>SC-02</td></tr>
+    <tr><td class="td-h">北農 API (EXT2)</td><td>External System</td><td>每日行情取得（SC-03，延後）</td><td>SC-03</td></tr>
+    <tr><td class="td-h">AgriSync Platform</td><td>Software System</td><td>本 SDD 設計主體</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2　C4 Level 2 — Container Diagram</h3>
+<table>
+  <thead><tr><th>容器</th><th>技術</th><th>職責</th><th>對應模組</th><th>Demo 狀態</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">LINE Bot Webhook Handler</td><td>FastAPI + LINE SDK</td><td>接收 LINE 訊息，呼叫 AI 解析，回應客戶</td><td>M2, M7</td><td><span class="b b-b">MOCK</span></td></tr>
+    <tr><td class="td-h">Order API Service</td><td>FastAPI (Python 3.11)</td><td>訂單 CRUD、五關卡驗證、狀態機、防重複</td><td>M2</td><td><span class="b b-g">DESIGNED</span></td></tr>
+    <tr><td class="td-h">Warehouse API Service</td><td>FastAPI</td><td>收貨實秤、品檢、Lot 管理、FEFO 分配</td><td>M4</td><td><span class="b b-g">DESIGNED</span></td></tr>
+    <tr><td class="td-h">Exception Engine</td><td>FastAPI + Background Tasks</td><td>P0–P3 分級、SLA 計時、升級通知</td><td>M6</td><td><span class="b b-g">DESIGNED</span></td></tr>
+    <tr><td class="td-h">AI Agent Service</td><td>LangGraph + Claude claude-sonnet-4-6</td><td>訂單解析、例外草稿、RAG 客服（SC-02）</td><td>M7</td><td><span class="b b-b">MOCK (fallback)</span></td></tr>
+    <tr><td class="td-h">PostgreSQL (RDS)</td><td>PostgreSQL 15 + pgvector</td><td>主資料、訂單、Lot、例外、AI 日誌</td><td>M1–M6</td><td><span class="b b-b">MOCK (Python dict)</span></td></tr>
+    <tr><td class="td-h">Redis (ElastiCache)</td><td>Redis 7</td><td>防重複 Hash、Session、佇列</td><td>M2, M6</td><td><span class="b b-b">MOCK (Python dict+TTL)</span></td></tr>
+    <tr><td class="td-h">Web Dashboard</td><td>React + Tailwind</td><td>業務、倉管、管理者操作介面</td><td>前端</td><td><span class="b b-y">DEFERRED</span></td></tr>
+  </tbody>
+</table>
+
+<h3>2.3　技術選型決策 (Architecture Decision Records)</h3>
+<table>
+  <thead><tr><th>ADR</th><th>決策</th><th>情境</th><th>結果與取捨</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">ADR-01</td><td>FastAPI over Django</td><td>需支援 async LINE Webhook 與 Claude API 並發</td><td>原生 async/await，auto OpenAPI 文件；學習曲線較陡但 Demo 適用</td></tr>
+    <tr><td class="td-h">ADR-02</td><td>Redis SHA256 for dedup（非 DB unique constraint）</td><td>需在 DB 寫入前 &lt;100ms 攔截重複</td><td>Redis TTL 60s，無 DB 鎖衝突；代價：TTL 後可重新下單（業務允許）</td></tr>
+    <tr><td class="td-h">ADR-03</td><td>claude-sonnet-4-6（非 claude-haiku）for order parsing</td><td>農產品訂單含口語縮寫、單位換算（斤/公斤）</td><td>準確率較高，費用約 $0.003/次；Demo 20 筆約 $0.06，可接受</td></tr>
+    <tr><td class="td-h">ADR-04</td><td>食安決策用 Rule Engine（非 LLM）</td><td>P0 食安隔離不可依賴 LLM 幻覺，需 100% 可重現</td><td>硬碼閾值 0.5 ppm（食藥署規定），LLM 僅用於生成通知草稿</td></tr>
+    <tr><td class="td-h">ADR-05</td><td>Demo 用 in-memory state（非真實 DB/Redis）</td><td>期末 Demo 環境無 AWS 憑證</td><td>Python dict 模擬相同演算法；生產版換 DB/Redis 不改業務邏輯</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4　部署架構</h3>
+<table>
+  <thead><tr><th>環境</th><th>部署方式</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Demo（期末）</td><td>Local: <code>uvicorn main:app --reload</code><br>靜態: Vercel (demo.html)</td><td>單機執行，無需 Docker；demo.html 展示動畫流程，可選接 local API</td></tr>
+    <tr><td class="td-h">Production（Phase 2）</td><td>AWS ECS Fargate + RDS PostgreSQL + ElastiCache Redis</td><td>Containerized，auto-scaling，VPC private subnet，所有連線 SSL</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 3 ========= -->
+<div class="pb"></div>
+<h2>3　模組詳細設計</h2>
+
+<h3>3.1　M2 接單模組</h3>
+
+<h4>五關卡驗證邏輯（FR-OD-01）</h4>
+<table>
+  <thead><tr><th>關卡</th><th>驗證項目</th><th>FAIL 行為</th><th>SA 追溯</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">Gate 1 — 客戶驗證</td><td>customer_id 存在且 is_active=true；授權範圍包含該 Offer</td><td>HTTP 403，訂單不建立</td><td>FR-MD-02, RQ-OD-01~03</td></tr>
+    <tr><td class="td-h">Gate 2 — 商品版本</td><td>product_id + offer_id 在訂單日有效；價格已核准</td><td>HTTP 422，回傳最新有效版本供客戶確認</td><td>FR-MD-01, RQ-OD-04~09</td></tr>
+    <tr><td class="td-h">Gate 3 — 庫存可用量</td><td>可分配量 ≥ 訂購量（扣除已保留）</td><td>HTTP 422 EX-INV-001，觸發缺貨分配流程</td><td>FR-WH-04, RQ-OD-10~15</td></tr>
+    <tr><td class="td-h">Gate 4 — 防重複（Redis）</td><td>SHA256(customer_id:product_id:quantity:delivery_date) 未在 60s 內出現</td><td>HTTP 409 EX-OD-001，原訂單保留</td><td>FR-OD-03, RQ-OD-27~33</td></tr>
+    <tr><td class="td-h">Gate 5 — 授信額度</td><td>該客戶未結餘 + 本單金額 ≤ credit_limit</td><td>HTTP 422 EX-CR-001，通知業務主管審核</td><td>FR-OD-02, RQ-OD-16~19</td></tr>
+  </tbody>
+</table>
+
+<h4>訂單狀態機</h4>
+<table>
+  <thead><tr><th>現況狀態</th><th>事件</th><th>次狀態</th><th>Guard 條件</th><th>副作用</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">DRAFT</td><td>五關卡全 PASS</td><td>PENDING</td><td>ai_confidence ≥ 0.90 或人工審核完成</td><td>建立 order_items 記錄</td></tr>
+    <tr><td class="td-h">DRAFT</td><td>任一關卡 FAIL</td><td>REJECTED</td><td>—</td><td>建立 exception 記錄</td></tr>
+    <tr><td class="td-h">PENDING</td><td>業務 CONFIRM</td><td>CONFIRMED</td><td>業務具備授權角色</td><td>price_locked=true，locked_at=now()</td></tr>
+    <tr><td class="td-h">PENDING</td><td>業務 CANCEL</td><td>CANCELLED</td><td>訂單未出庫</td><td>庫存保留釋放</td></tr>
+    <tr><td class="td-h">CONFIRMED</td><td>倉管揀貨完成</td><td>PICKED</td><td>lot_id 已分配</td><td>庫存扣減（FEFO）</td></tr>
+    <tr><td class="td-h">PICKED</td><td>出貨</td><td>SHIPPED</td><td>shipment_id 已建立</td><td>建立 shipments 記錄</td></tr>
+    <tr><td class="td-h">SHIPPED</td><td>開立發票</td><td>INVOICED</td><td>SC-02 開啟後生效</td><td>建立 invoices 記錄，觸發 A/R</td></tr>
+  </tbody>
+</table>
+
+<h4>重複偵測演算法（FR-OD-03）</h4>
+<pre><span class="c"># 以 Python dict + timestamp 模擬 Redis（Demo 環境）</span>
+<span class="k">def</span> compute_hash(customer_id, product_id, quantity, delivery_date):
+    key = <span class="s">f"{customer_id}:{product_id}:{quantity}:{delivery_date}"</span>
+    <span class="k">return</span> hashlib.sha256(key.encode()).hexdigest()[:<span class="n">16</span>]
+
+<span class="k">def</span> is_duplicate(h, window=<span class="n">60</span>):
+    <span class="k">if</span> h <span class="k">in</span> _cache:
+        <span class="k">if</span> time.time() - _cache[h][<span class="s">'ts'</span>] &lt; window:
+            <span class="k">return True</span>, _cache[h][<span class="s">'order_id'</span>]
+    <span class="k">return False</span>, <span class="k">None</span></pre>
+
+<h3>3.2　M4 收貨品質模組</h3>
+
+<h4>品檢決策邏輯（FR-WH-02）</h4>
+<div class="crit">
+  <strong>硬規則（HARD RULE — 不得由 AI 決定）</strong><br>
+  農藥殘留 &gt; 0.5 ppm（食藥署標準）→ 立即 QUARANTINE，不論其他條件。此決策由 Rule Engine 執行，Claude API 僅用於生成通知草稿。
+</div>
+<table>
+  <thead><tr><th>QC 項目</th><th>判定門檻</th><th>PASS 動作</th><th>FAIL 動作</th><th>SA 追溯</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">農藥殘留</td><td>pesticide_ppm ≤ 0.5</td><td>lot.status = RELEASED</td><td>lot.status = QUARANTINED + P0 例外</td><td>FR-WH-02, BN-01,02</td></tr>
+    <tr><td class="td-h">毛重 / 皮重</td><td>net_weight = gross_weight - tare (±0.5%)</td><td>記錄計算淨重</td><td>建立差異事件，待核實</td><td>FR-WH-01, RQ-WH-01~03</td></tr>
+    <tr><td class="td-h">規格抽樣</td><td>不良率 &lt; 5%</td><td>PASS，可入庫</td><td>建立 P1 例外，整批待驗</td><td>FR-WH-02, RQ-WH-04~22</td></tr>
+  </tbody>
+</table>
+
+<h4>FEFO 分配邏輯（FR-WH-04）</h4>
+<p>揀貨時依到期日由近到遠排序 Lot（First Expired First Out），同一品項可跨 Lot 合併。若 Lot 已 QUARANTINED 則自動跳過，不可分配。</p>
+
+<h3>3.3　M6 例外處理模組</h3>
+<table>
+  <thead><tr><th>嚴重度</th><th>觸發條件（代表）</th><th>SLA</th><th>自動動作</th><th>升級條件</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h"><span class="b b-r">P0 Critical</span></td><td>食安隔離、付款舞弊、資料外洩</td><td>15 分鐘</td><td>鎖定相關 Lot + 訂單，LINE/Email 通知所有關係人，AI 生成草稿（待核准）</td><td>15 分鐘未應答 → 通知管理者 + 停止出貨</td></tr>
+    <tr><td class="td-h"><span class="b b-y">P1 High</span></td><td>庫存差異 &gt;0.5%、重複訂單洪水攻擊</td><td>1 小時</td><td>告警業務主管，建立追溯報告</td><td>1 小時未處理 → 升 P0</td></tr>
+    <tr><td class="td-h"><span class="b b-b">P2 Medium</span></td><td>價格偏差、A/R 逾期</td><td>4 小時</td><td>建立待辦通知，不鎖定業務</td><td>4 小時未確認 → 升 P1</td></tr>
+    <tr><td class="td-h"><span class="b b-gr">P3 Low</span></td><td>UI 顯示異常、小型資料不一致</td><td>24 小時</td><td>建立 Bug 記錄</td><td>24 小時未關閉 → 升 P2</td></tr>
+  </tbody>
+</table>
+
+<h3>3.4　M7 AI 服務模組（LangGraph）</h3>
+
+<h4>LangGraph Agent 節點設計</h4>
+<table>
+  <thead><tr><th>節點</th><th>型別</th><th>輸入</th><th>輸出</th><th>失敗行為</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">N1 — InputValidate</td><td>Rule</td><td>LINE 原文訊息</td><td>normalized_text</td><td>非結構化 → 建立 AI-UC-02 即時唸讀回覆</td></tr>
+    <tr><td class="td-h">N2 — ClauseParse</td><td>LLM (claude-sonnet-4-6)</td><td>normalized_text + prompt</td><td>{customer,product,qty,date,confidence}</td><td>API 逾時 → EX-AI-001，路由人工</td></tr>
+    <tr><td class="td-h">N3 — ConfidenceGate</td><td>Rule</td><td>confidence score</td><td>PASS / ROUTE_HUMAN</td><td>confidence &lt; 0.90 → 路由 N6</td></tr>
+    <tr><td class="td-h">N4 — DedupCheck</td><td>Rule (Redis)</td><td>parsed order fields</td><td>IS_DUP / UNIQUE</td><td>IS_DUP → HTTP 409，觸發 EX-OD-001</td></tr>
+    <tr><td class="td-h">N5 — GateValidate</td><td>Service call</td><td>parsed order</td><td>DRAFT order object</td><td>任一 Gate FAIL → 返回錯誤，建立例外</td></tr>
+    <tr><td class="td-h">N6 — HumanReview</td><td>Human-in-the-loop</td><td>parsed order (低信心)</td><td>業務審核後 CONFIRM/REJECT</td><td>24hr 未審核 → 訂單逾期取消</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>AI 防護欄（Guardrails — 不可覆蓋）</strong><br>
+  · AI <strong>不得</strong>直接建立訂單、修改庫存或核准付款<br>
+  · 所有 AI 輸出均為 DRAFT 草稿，須人工確認後才生效<br>
+  · confidence &lt; 0.90 → 強制路由人工審核（N6），不進入訂單流程<br>
+  · 食安隔離決策由 Rule Engine 執行，Claude 僅生成通知草稿
+  <span class="trace"><strong>追溯：</strong>NFR-08 · AI-UC-04 · FR-AI-01 · AC-09</span>
+</div>
+
+<!-- ========= CHAPTER 4 ========= -->
+<div class="pb"></div>
+<h2>4　資料庫設計</h2>
+
+<h3>4.1　主要資料表設計</h3>
+
+<h4>customers — 客戶主檔</h4>
+<pre>CREATE TABLE customers (
+  id           VARCHAR(20)  PRIMARY KEY,          <span class="c">-- C-001</span>
+  name         VARCHAR(100) NOT NULL,
+  type         VARCHAR(20)  CHECK (type IN (<span class="s">'market'</span>,<span class="s">'hotel'</span>,<span class="s">'restaurant'</span>)),
+  credit_limit NUMERIC(12,2) DEFAULT <span class="n">0</span>,
+  auth_key     VARCHAR(64),                         <span class="c">-- LINE user_id or JWT subject</span>
+  is_active    BOOLEAN      DEFAULT TRUE,
+  created_at   TIMESTAMPTZ  DEFAULT NOW()
+);</pre>
+
+<h4>products — 商品主檔</h4>
+<pre>CREATE TABLE products (
+  id                    VARCHAR(20)  PRIMARY KEY,  <span class="c">-- LA1, LD1</span>
+  name                  VARCHAR(100) NOT NULL,
+  unit                  VARCHAR(10)  NOT NULL,      <span class="c">-- kg, 箱</span>
+  price_per_unit        NUMERIC(10,2) NOT NULL,
+  pesticide_threshold   NUMERIC(8,4)  DEFAULT <span class="n">0.5</span>, <span class="c">-- ppm, 食藥署標準</span>
+  offer_valid_from      DATE,
+  offer_valid_to        DATE,
+  is_active             BOOLEAN      DEFAULT TRUE
+);</pre>
+
+<h4>orders — 訂單</h4>
+<pre>CREATE TABLE orders (
+  id              VARCHAR(30)  PRIMARY KEY,         <span class="c">-- ORD-2026-1208-XXXXX</span>
+  customer_id     VARCHAR(20)  REFERENCES customers(id),
+  status          VARCHAR(20)  DEFAULT <span class="s">'DRAFT'</span>,   <span class="c">-- DRAFT|PENDING|CONFIRMED|PICKED|SHIPPED|INVOICED|CANCELLED|REJECTED</span>
+  ai_confidence   NUMERIC(5,4),                     <span class="c">-- 0.0000 ~ 1.0000</span>
+  price_locked    BOOLEAN      DEFAULT FALSE,
+  price_locked_at TIMESTAMPTZ,
+  total_amount    NUMERIC(14,2),
+  dedup_hash      VARCHAR(64),
+  created_at      TIMESTAMPTZ  DEFAULT NOW(),
+  confirmed_at    TIMESTAMPTZ,
+  shipped_at      TIMESTAMPTZ,
+  invoiced_at     TIMESTAMPTZ,
+  CONSTRAINT chk_status CHECK (status IN ('DRAFT','PENDING','CONFIRMED','PICKED','SHIPPED','INVOICED','CANCELLED','REJECTED'))
+);</pre>
+
+<h4>lots — 收貨批次</h4>
+<pre>CREATE TABLE lots (
+  id              VARCHAR(30)  PRIMARY KEY,         <span class="c">-- L-2026-1207-001</span>
+  product_id      VARCHAR(20)  REFERENCES products(id),
+  supplier_name   VARCHAR(100),
+  received_at     TIMESTAMPTZ,
+  gross_weight    NUMERIC(10,3),
+  tare_weight     NUMERIC(10,3),
+  net_weight      NUMERIC(10,3),
+  status          VARCHAR(20)  DEFAULT <span class="s">'PENDING_QC'</span>, <span class="c">-- PENDING_QC|RELEASED|QUARANTINED|RETURNED</span>
+  quarantined_at  TIMESTAMPTZ,
+  CONSTRAINT chk_lot_status CHECK (status IN ('PENDING_QC','RELEASED','QUARANTINED','RETURNED'))
+);</pre>
+
+<h4>quality_checks — 品檢記錄</h4>
+<pre>CREATE TABLE quality_checks (
+  id              SERIAL       PRIMARY KEY,
+  lot_id          VARCHAR(30)  REFERENCES lots(id),
+  result          VARCHAR(10)  CHECK (result IN (<span class="s">'PASS'</span>,<span class="s">'FAIL'</span>)),
+  pesticide_type  VARCHAR(50),
+  pesticide_ppm   NUMERIC(8,4),
+  threshold_ppm   NUMERIC(8,4),
+  action          VARCHAR(20),                      <span class="c">-- RELEASE | QUARANTINE</span>
+  checked_at      TIMESTAMPTZ  DEFAULT NOW(),
+  checked_by      VARCHAR(50)
+);</pre>
+
+<h4>exceptions — 例外記錄</h4>
+<pre>CREATE TABLE exceptions (
+  id               VARCHAR(30)  PRIMARY KEY,        <span class="c">-- EX-20261208-P0-001</span>
+  code             VARCHAR(20),                      <span class="c">-- EX-OD-001, EX-WH-002</span>
+  severity         VARCHAR(2)   CHECK (severity IN (<span class="s">'P0'</span>,<span class="s">'P1'</span>,<span class="s">'P2'</span>,<span class="s">'P3'</span>)),
+  type             VARCHAR(50),
+  description      TEXT,
+  lot_id           VARCHAR(30),
+  affected_orders  JSONB        DEFAULT <span class="s">'[]'</span>,
+  status           VARCHAR(20)  DEFAULT <span class="s">'OPEN'</span>,   <span class="c">-- OPEN | IN_PROGRESS | RESOLVED | ESCALATED</span>
+  sla_deadline     TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ  DEFAULT NOW(),
+  resolved_at      TIMESTAMPTZ,
+  resolution_note  TEXT
+);</pre>
+
+<h4>ai_logs — AI 操作日誌</h4>
+<pre>CREATE TABLE ai_logs (
+  id           SERIAL       PRIMARY KEY,
+  type         VARCHAR(30),                          <span class="c">-- ORDER_PARSE | DRAFT_NOTIFICATION | RAG_QUERY</span>
+  input_hash   VARCHAR(64),
+  model        VARCHAR(50),                          <span class="c">-- claude-sonnet-4-6</span>
+  confidence   NUMERIC(5,4),
+  latency_ms   INTEGER,
+  output       JSONB,
+  created_at   TIMESTAMPTZ  DEFAULT NOW()
+);</pre>
+
+<h3>4.2　索引策略</h3>
+<table>
+  <thead><tr><th>Table</th><th>Index</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td>orders</td><td><code>idx_orders_customer_status</code> (customer_id, status)</td><td>客戶訂單列表查詢</td></tr>
+    <tr><td>orders</td><td><code>idx_orders_dedup</code> (dedup_hash)</td><td>防重複 fallback（Redis 失效時）</td></tr>
+    <tr><td>lots</td><td><code>idx_lots_product_status</code> (product_id, status)</td><td>FEFO 分配查詢</td></tr>
+    <tr><td>exceptions</td><td><code>idx_exceptions_severity_status</code> (severity, status)</td><td>P0 未關閉例外監控</td></tr>
+    <tr><td>ai_logs</td><td><code>idx_ailogs_type_created</code> (type, created_at DESC)</td><td>信心度統計報表</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 5 ========= -->
+<div class="pb"></div>
+<h2>5　API 設計規格</h2>
+
+<h3>5.1　設計原則</h3>
+<ul>
+  <li>RESTful，版本化路徑：<code>/api/v1/</code></li>
+  <li>所有回應採統一信封：<code>{"data": ..., "error": null, "meta": {...}}</code></li>
+  <li>驗證：Bearer JWT（Demo 環境：API Key header <code>X-Demo-Key: agrisync-demo</code>）</li>
+  <li>所有時間戳：ISO 8601，Asia/Taipei 時區</li>
+</ul>
+
+<h3>5.2　接單模組 API（M2）</h3>
+<table>
+  <thead><tr><th>Method</th><th>Path</th><th>說明</th><th>TC</th><th>SA 追溯</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">POST</td><td><code>/api/v1/orders</code></td><td>建立訂單（DRAFT）；內建五關卡 + Redis 防重複</td><td>TC-01, TC-02</td><td>FR-OD-01,03</td></tr>
+    <tr><td class="td-h">GET</td><td><code>/api/v1/orders/{id}</code></td><td>取得訂單詳情含狀態歷史</td><td>TC-01</td><td>FR-OD-01</td></tr>
+    <tr><td class="td-h">PATCH</td><td><code>/api/v1/orders/{id}/status</code></td><td>更新訂單狀態（PENDING→CONFIRMED→SHIPPED→INVOICED）</td><td>TC-01</td><td>FR-OD-04,05</td></tr>
+    <tr><td class="td-h">GET</td><td><code>/api/v1/orders</code></td><td>列出訂單（filter: customer_id, status, date range）</td><td>—</td><td>FR-OD-02</td></tr>
+  </tbody>
+</table>
+
+<h4>POST /api/v1/orders — Request / Response</h4>
+<pre><span class="c">// Request body</span>
+{
+  <span class="s">"customer_id"</span>:    <span class="s">"C-001"</span>,
+  <span class="s">"product_id"</span>:     <span class="s">"LA1"</span>,
+  <span class="s">"quantity"</span>:       <span class="n">100.0</span>,
+  <span class="s">"delivery_date"</span>:  <span class="s">"2026-12-09"</span>,
+  <span class="s">"source"</span>:         <span class="s">"LINE"</span>,
+  <span class="s">"ai_confidence"</span>:  <span class="n">0.94</span>
+}
+
+<span class="c">// 201 Created</span>
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"id"</span>:            <span class="s">"ORD-2026-1208-A3F72"</span>,
+    <span class="s">"status"</span>:        <span class="s">"DRAFT"</span>,
+    <span class="s">"price_locked"</span>:  <span class="k">false</span>,
+    <span class="s">"total_amount"</span>:  <span class="n">2700.00</span>,
+    <span class="s">"ai_confidence"</span>: <span class="n">0.94</span>,
+    <span class="s">"dedup_hash"</span>:    <span class="s">"7f3a9c2b1e4d8f6a"</span>,
+    <span class="s">"created_at"</span>:    <span class="s">"2026-12-08T09:15:00+08:00"</span>
+  },
+  <span class="s">"error"</span>: <span class="k">null</span>
+}
+
+<span class="c">// 409 Conflict — Duplicate order</span>
+{
+  <span class="s">"data"</span>: <span class="k">null</span>,
+  <span class="s">"error"</span>: {
+    <span class="s">"code"</span>:               <span class="s">"EX-OD-001"</span>,
+    <span class="s">"message"</span>:            <span class="s">"Duplicate order detected within 60s window"</span>,
+    <span class="s">"duplicate_hash"</span>:     <span class="s">"7f3a9c2b1e4d8f6a"</span>,
+    <span class="s">"original_order_id"</span>:  <span class="s">"ORD-2026-1208-A3F72"</span>,
+    <span class="s">"action"</span>:             <span class="s">"BLOCKED"</span>
+  }
+}</pre>
+
+<h3>5.3　收貨品質 API（M4）</h3>
+<table>
+  <thead><tr><th>Method</th><th>Path</th><th>說明</th><th>TC</th><th>SA 追溯</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">POST</td><td><code>/api/v1/lots/{lot_id}/quality-checks</code></td><td>送入品檢結果；農藥超標觸發 QUARANTINE + P0 例外</td><td>TC-03</td><td>FR-WH-02</td></tr>
+    <tr><td class="td-h">GET</td><td><code>/api/v1/lots/{lot_id}</code></td><td>查詢 Lot 詳情、品檢結果、關聯訂單</td><td>TC-03</td><td>FR-WH-01,04</td></tr>
+    <tr><td class="td-h">GET</td><td><code>/api/v1/lots</code></td><td>列出所有 Lots（filter: status, product_id）</td><td>—</td><td>FR-WH-04</td></tr>
+  </tbody>
+</table>
+
+<h4>POST /api/v1/lots/{lot_id}/quality-checks — Response（農藥超標）</h4>
+<pre><span class="c">// Request body</span>
+{
+  <span class="s">"pesticide_type"</span>: <span class="s">"克菌丹"</span>,
+  <span class="s">"pesticide_ppm"</span>:  <span class="n">0.82</span>,
+  <span class="s">"checked_by"</span>:     <span class="s">"QC-staff-01"</span>
+}
+
+<span class="c">// 200 OK — QUARANTINE triggered</span>
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"lot_id"</span>:         <span class="s">"L-2026-1207-001"</span>,
+    <span class="s">"result"</span>:         <span class="s">"FAIL"</span>,
+    <span class="s">"pesticide_ppm"</span>:  <span class="n">0.82</span>,
+    <span class="s">"threshold_ppm"</span>:  <span class="n">0.50</span>,
+    <span class="s">"action"</span>:         <span class="s">"QUARANTINE"</span>,
+    <span class="s">"lot_status"</span>:     <span class="s">"QUARANTINED"</span>,
+    <span class="s">"exception_id"</span>:   <span class="s">"EX-20261208-P0-001"</span>,
+    <span class="s">"sla_minutes"</span>:    <span class="n">15</span>,
+    <span class="s">"affected_orders"</span>: [<span class="s">"ORD-003"</span>, <span class="s">"ORD-007"</span>],
+    <span class="s">"checked_at"</span>:     <span class="s">"2026-12-08T10:30:00+08:00"</span>
+  },
+  <span class="s">"error"</span>: <span class="k">null</span>
+}</pre>
+
+<h3>5.4　例外與 AI API</h3>
+<table>
+  <thead><tr><th>Method</th><th>Path</th><th>說明</th><th>TC</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">GET</td><td><code>/api/v1/exceptions</code></td><td>列出例外（filter: severity, status）</td><td>TC-02,03</td></tr>
+    <tr><td class="td-h">POST</td><td><code>/api/v1/exceptions/{id}/resolve</code></td><td>管理者解除例外並記錄原因</td><td>TC-03</td></tr>
+    <tr><td class="td-h">POST</td><td><code>/api/v1/ai/parse-line</code></td><td>AI 解析 LINE 訊息 → 返回結構化訂單草稿 + confidence</td><td>TC-01</td></tr>
+    <tr><td class="td-h">POST</td><td><code>/api/v1/ai/draft-notification</code></td><td>AI 生成例外通知草稿（需人工核准才發送）</td><td>TC-03</td></tr>
+  </tbody>
+</table>
+
+<h3>5.5　標準錯誤碼</h3>
+<table>
+  <thead><tr><th>錯誤碼</th><th>HTTP Status</th><th>說明</th><th>SA 追溯</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">EX-OD-001</td><td>409</td><td>重複訂單（60s 視窗內相同 hash）</td><td>FR-OD-03</td></tr>
+    <tr><td class="td-h">EX-WH-002</td><td>200*</td><td>食安品檢失敗，Lot 已隔離（操作成功，但觸發例外）</td><td>FR-WH-02</td></tr>
+    <tr><td class="td-h">EX-AI-001</td><td>503</td><td>Claude API 逾時或錯誤</td><td>FR-AI-01, NFR-08</td></tr>
+    <tr><td class="td-h">EX-INV-001</td><td>422</td><td>庫存不足，無法確認訂單</td><td>FR-WH-04</td></tr>
+    <tr><td class="td-h">EX-CR-001</td><td>422</td><td>超過授信額度</td><td>FR-OD-02</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 6 ========= -->
+<div class="pb"></div>
+<h2>6　AI 工作流程設計</h2>
+
+<h3>6.1　LangGraph 訂單解析流程</h3>
+<pre>LINE 訊息輸入
+     │
+     ▼
+[N1] 格式驗證 ──→ 非結構化 ──→ 即時唸讀回覆（AI-UC-02），結束
+     │
+     ▼
+[N2] Claude claude-sonnet-4-6 解析
+     │  System Prompt（見 6.2）
+     │  輸出：customer, product, quantity, delivery_date, confidence
+     │
+     ├──→ API 錯誤 ──→ EX-AI-001，路由 [N6] 人工審核
+     │
+     ▼
+[N3] confidence ≥ 0.90？
+     ├── YES ──→ [N4] Redis 防重複檢查
+     └── NO  ──→ [N6] 人工審核佇列（PENDING_AI_REVIEW），傳送 LINE 提醒業務
+                   ▼
+[N4] Hash 存在於 Redis（60s 視窗）？
+     ├── YES ──→ HTTP 409 EX-OD-001，通知業務，結束
+     └── NO  ──→ [N5] 五關卡驗證
+                   ▼
+[N5] 五關卡全 PASS？
+     ├── YES ──→ 建立 DRAFT 訂單，返回 AI 草稿等待業務 CONFIRM
+     └── FAIL ──→ HTTP 422，返回失敗原因
+                   ▼
+[N6] 人工審核（Human-in-the-loop）
+     業務查看草稿 → CONFIRM 進 N4 | REJECT 結束</pre>
+
+<h3>6.2　訂單解析 Prompt 範本</h3>
+<pre><span class="c"># System Prompt (訂單解析)</span>
+你是農產品批發採購系統的訂單解析 AI。
+
+<span class="k">規則：</span>
+<span class="n">1.</span> 從 LINE 訊息中提取：客戶名稱、品項代碼（LA1=高麗菜、LD1=青江白菜）、
+   數量（統一換算為公斤）、交貨日期（YYYY-MM-DD）
+<span class="n">2.</span> confidence：0.0~1.0，表示對提取結果的把握度
+<span class="n">3.</span> 若有歧義或資訊不全，confidence &lt; 0.90
+
+<span class="k">必須輸出 JSON（不得有其他文字）：</span>
+{
+  <span class="s">"customer_name"</span>: "...",
+  <span class="s">"product_code"</span>:  "LA1",
+  <span class="s">"quantity_kg"</span>:   100.0,
+  <span class="s">"delivery_date"</span>: "2026-12-09",
+  <span class="s">"confidence"</span>:    0.94,
+  <span class="s">"raw_note"</span>:      "..."
+}
+
+<span class="k">禁止：</span>建立訂單、修改庫存、核准任何交易</pre>
+
+<h3>6.3　Confidence Score 計算說明</h3>
+<table>
+  <thead><tr><th>項目</th><th>範圍</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">confidence ≥ 0.95</td><td>自動 DRAFT</td><td>訊息完整，品名/數量/日期/客戶均明確</td></tr>
+    <tr><td class="td-h">0.90 ≤ confidence &lt; 0.95</td><td>自動 DRAFT + 注記</td><td>有輕微歧義，但自動流程可繼續</td></tr>
+    <tr><td class="td-h">confidence &lt; 0.90</td><td>強制路由人工</td><td>欄位缺失或單位不確定，業務需確認</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 7 ========= -->
+<div class="pb"></div>
+<h2>7　異常處理設計</h2>
+
+<h3>7.1　EX-OD-001 重複訂單處理</h3>
+<div class="fr-block">
+  <h4>設計決策</h4>
+  <p>使用 Redis（Demo 以 Python dict 模擬）以 SHA256 Hash 為 Key，TTL = 60 秒。在訂單寫入 DB 之前進行檢查，確保零 DB 層衝突。</p>
+  <table>
+    <thead><tr><th>步驟</th><th>系統行為</th><th>UI / 通知</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">1. 偵測</td><td>Gate 4 計算 Hash，查 Redis，命中即攔截</td><td>HTTP 409 返回 EX-OD-001 + original_order_id</td></tr>
+      <tr><td class="td-h">2. 通知</td><td>POST <code>/api/v1/notifications/sales</code>（async）</td><td>業務 LINE 通知：「客戶 C-001 重複下單已攔截，原單 ORD-XXXX 保留」</td></tr>
+      <tr><td class="td-h">3. 保留</td><td>原始訂單狀態不變</td><td>業務可查看兩次請求的完整 log</td></tr>
+      <tr><td class="td-h">4. 結案</td><td>若 60s 後客戶重新下單且非重複，正常流程</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <span class="trace"><strong>追溯：</strong>FR-OD-03 · BN-04,08 · RQ-OD-27~33 · AC-04 · TC-02</span>
+</div>
+
+<h3>7.2　EX-WH-002 食安品檢失敗</h3>
+<div class="fr-block">
+  <h4>設計決策</h4>
+  <p>食安判定採用硬規則（Rule Engine），農藥 ppm > 0.5 → 立即 QUARANTINE，不依賴 LLM。LangGraph 僅在隔離完成後生成通知草稿。</p>
+  <table>
+    <thead><tr><th>步驟</th><th>時間</th><th>系統行為</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">T+0s</td><td>QC 人員送入品檢結果</td><td><code>POST /lots/{id}/quality-checks</code> (pesticide_ppm=0.82)</td></tr>
+      <tr><td class="td-h">T+0s (&lt;1s)</td><td>即時隔離</td><td>Lot.status = QUARANTINED；關聯訂單 status = HOLD；建立 EX-WH-002 P0 例外，SLA=15分鐘</td></tr>
+      <tr><td class="td-h">T+5s</td><td>AI 草稿生成（async）</td><td><code>POST /ai/draft-notification</code>：生成「Lot L-001 農藥 0.82ppm 超標，受影響客戶 ORD-003/ORD-007 建議退貨」（需業務核准）</td></tr>
+      <tr><td class="td-h">T+15分鐘（SLA）</td><td>業務管理者審核確認</td><td><code>POST /exceptions/{id}/resolve</code>，記錄 resolution_note + resolved_at</td></tr>
+      <tr><td class="td-h">T+15分鐘以上</td><td>SLA 逾時自動升級</td><td>傳送 P0 升級通知至管理者，建立 P0 升級記錄</td></tr>
+    </tbody>
+  </table>
+  <span class="trace"><strong>追溯：</strong>FR-WH-02 · BN-01,02 · RQ-WH-04~22 · AC-05 · TC-03</span>
+</div>
+
+<!-- ========= CHAPTER 8 ========= -->
+<div class="pb"></div>
+<h2>8　測試設計</h2>
+
+<h3>8.1　測試環境設定</h3>
+<table>
+  <thead><tr><th>設定項目</th><th>值</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">執行環境</td><td>Python 3.11 + FastAPI</td><td><code>uvicorn backend.main:app --reload --port 8000</code></td></tr>
+    <tr><td class="td-h">Seed 資料</td><td>backend/state.py 內建</td><td>客戶 C-001（永安超市）、商品 LA1（高麗菜）、Lot L-2026-1207-001</td></tr>
+    <tr><td class="td-h">AI 模式</td><td>Mock fallback</td><td>若無 ANTHROPIC_API_KEY 環境變數，返回預設解析結果（confidence=0.94）</td></tr>
+    <tr><td class="td-h">Redis 模擬</td><td>Python dict + timestamp</td><td>相同 SHA256 演算法，TTL=60秒</td></tr>
+    <tr><td class="td-h">基礎 URL</td><td><code>http://localhost:8000</code></td><td>Demo.html 可選填寫此 URL 連接 real API</td></tr>
+  </tbody>
+</table>
+
+<h3>8.2　TC-01 正常業務流程</h3>
+<div class="fr-block">
+  <div class="hyp">
+    <strong>設計假設 H1 驗證</strong>：AI 解析 confidence ≥ 0.90 佔 ≥ 90%<br>
+    <strong>驗收場景（AC-01）</strong>：LINE 訊息 → AI → DRAFT → 五關卡 → CONFIRMED（price_locked）→ SHIPPED → INVOICED
+  </div>
+  <table>
+    <thead><tr><th>步驟</th><th>操作（Curl / API）</th><th>預期結果</th><th>量測指標</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">1</td><td><code>POST /ai/parse-line</code><br>body: {"message": "要訂高麗菜LA1 100公斤 明天12/9到貨 永安超市王老闆"}</td><td>confidence ≥ 0.90，product_code=LA1，quantity_kg=100，delivery_date=2026-12-09</td><td>E1: confidence 值</td></tr>
+      <tr><td class="td-h">2</td><td><code>POST /orders</code><br>body: {customer_id:"C-001", product_id:"LA1", quantity:100, delivery_date:"2026-12-09", ai_confidence:0.94}</td><td>201 Created，status=DRAFT，dedup_hash 已記錄</td><td>E2: HTTP 201</td></tr>
+      <tr><td class="td-h">3</td><td><code>PATCH /orders/{id}/status</code><br>body: {status:"CONFIRMED"}</td><td>200 OK，price_locked=true，confirmed_at 已設定</td><td>E3: price_locked=true</td></tr>
+      <tr><td class="td-h">4</td><td><code>PATCH /orders/{id}/status</code><br>body: {status:"SHIPPED"}</td><td>200 OK，status=SHIPPED，shipment 建立</td><td>E4: status=SHIPPED</td></tr>
+      <tr><td class="td-h">5</td><td><code>PATCH /orders/{id}/status</code><br>body: {status:"INVOICED"}</td><td>200 OK，status=INVOICED</td><td>E5: status=INVOICED</td></tr>
+    </tbody>
+  </table>
+  <div class="evd">
+    <strong>驗收證據（Measurable Evidence）</strong><br>
+    E1: ai_logs 資料表：confidence 欄位值 ≥ 0.90（20 筆批次測試 ≥ 18/20）<br>
+    E2: HTTP 201 回應含 order.id 和 dedup_hash<br>
+    E3: orders 表：price_locked=true，price_locked_at 有值，CONFIRMED 後不可修改單價<br>
+    E4: status_history 陣列含 DRAFT→PENDING→CONFIRMED→SHIPPED→INVOICED 完整序列<br>
+    E5: 全流程回應時間 &lt; 500ms（NFR-06）
+  </div>
+  <span class="trace"><strong>追溯：</strong>FR-AI-01, FR-OD-01, FR-OD-05 → M2, M7 → orders, ai_logs → <strong>TC-01</strong> → AC-01, AC-09</span>
+</div>
+
+<h3>8.3　TC-02 EX-OD-001 重複訂單偵測</h3>
+<div class="fr-block">
+  <div class="hyp">
+    <strong>設計假設 H2 驗證</strong>：20/20 相同訂單對均收到 HTTP 409<br>
+    <strong>驗收場景（AC-04）</strong>：同一訂單兩次提交 → 第二次被攔截 → 業務收到警示 → 原始訂單完整保留
+  </div>
+  <table>
+    <thead><tr><th>步驟</th><th>操作</th><th>預期結果</th><th>量測指標</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">1</td><td><code>POST /orders</code>（訂單 A）<br>body: {customer_id:"C-001", product_id:"LA1", quantity:100, delivery_date:"2026-12-09"}</td><td>201 Created，ORD-A 建立，dedup_hash 寫入 Redis</td><td>E1: 201 OK</td></tr>
+      <tr><td class="td-h">2</td><td><code>POST /orders</code>（訂單 B，相同參數，間隔 &lt; 5 秒）</td><td>409 Conflict，error.code=EX-OD-001，original_order_id=ORD-A</td><td>E2: 409 Conflict</td></tr>
+      <tr><td class="td-h">3</td><td><code>GET /orders</code>（列出所有訂單）</td><td>只有 ORD-A，訂單 B 未建立</td><td>E3: orders count 不變</td></tr>
+      <tr><td class="td-h">4（選做）</td><td>重複步驟 1-3，共 20 對</td><td>20/20 均為 409</td><td>E4: 重複偵測率 100%</td></tr>
+    </tbody>
+  </table>
+  <div class="evd">
+    <strong>驗收證據（Measurable Evidence）</strong><br>
+    E1: HTTP 201 回應含 order.id 及 dedup_hash（例：7f3a9c2b1e4d8f6a）<br>
+    E2: HTTP 409 Conflict，body.error.code = "EX-OD-001"，回應時間 &lt; 100ms<br>
+    E3: orders 表記錄數不增加（ORD-A 保留，ORD-B 不存在）<br>
+    E4: 20 對重複訂單測試，重複偵測率 = 100%（20/20）
+  </div>
+  <span class="trace"><strong>追溯：</strong>FR-OD-03 → M2 → Redis dedup cache → <strong>TC-02</strong> → AC-04</span>
+</div>
+
+<h3>8.4　TC-03 EX-WH-002 食安隔離流程</h3>
+<div class="fr-block">
+  <div class="hyp">
+    <strong>設計假設 H3 驗證</strong>：QUARANTINE 在 &lt; 1000ms 完成<br>
+    <strong>驗收場景（AC-05）</strong>：QC 失敗 → Lot 立即隔離 → P0 例外 → SLA 15 分鐘 → 受影響訂單追溯
+  </div>
+  <table>
+    <thead><tr><th>步驟</th><th>操作</th><th>預期結果</th><th>量測指標</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">1</td><td><code>POST /lots/L-2026-1207-001/quality-checks</code><br>body: {pesticide_type:"克菌丹", pesticide_ppm:0.82, checked_by:"QC-01"}</td><td>200 OK，lot.status=QUARANTINED，exception_id 有值</td><td>E1: 回應時間 &lt; 1000ms</td></tr>
+      <tr><td class="td-h">2</td><td><code>GET /exceptions?severity=P0&amp;status=OPEN</code></td><td>返回 EX-WH-002，sla_deadline 為 T+15min，affected_orders=[ORD-003,ORD-007]</td><td>E2: P0 例外存在</td></tr>
+      <tr><td class="td-h">3</td><td><code>POST /ai/draft-notification</code><br>body: {exception_id:"EX-20261208-P0-001"}</td><td>返回草稿通知文字，status=PENDING_APPROVAL</td><td>E3: 草稿含 Lot id + 受影響訂單</td></tr>
+      <tr><td class="td-h">4</td><td><code>POST /exceptions/EX-20261208-P0-001/resolve</code><br>body: {note:"退貨至農友合作社，補貨安排中"}</td><td>200 OK，exception.status=RESOLVED，resolved_at 有值</td><td>E4: 解決時間 &lt; 15 分鐘</td></tr>
+    </tbody>
+  </table>
+  <div class="evd">
+    <strong>驗收證據（Measurable Evidence）</strong><br>
+    E1: HTTP 回應時間 &lt; 1000ms（Postman Console 或 curl time 量測）<br>
+    E2: 回應體 data.lot_status = "QUARANTINED"，data.exception_id 非空<br>
+    E3: exceptions 表：severity=P0，sla_deadline = created_at + 15分鐘<br>
+    E4: affected_orders 陣列非空（ORD-003, ORD-007）<br>
+    E5: resolution_time（resolved_at - created_at）&lt; 900 秒（15分鐘 SLA）
+  </div>
+  <span class="trace"><strong>追溯：</strong>FR-WH-02 → M4, M6 → lots, quality_checks, exceptions → <strong>TC-03</strong> → AC-05</span>
+</div>
+
+<!-- ========= CHAPTER 9 ========= -->
+<div class="pb"></div>
+<h2>9　驗收標準彙整</h2>
+
+<table>
+  <thead><tr><th>驗收指標</th><th>量測方式</th><th>成功門檻</th><th>SA 對應</th><th>TC</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">AI 解析信心度</td><td>ai_logs.confidence 批次統計（20 筆）</td><td>≥ 18/20 筆 confidence ≥ 0.90</td><td>AC-09, NFR-08</td><td>TC-01</td></tr>
+    <tr><td class="td-h">重複訂單偵測率</td><td>自動測試 20 組重複訂單對</td><td>20/20 均返回 HTTP 409（100%）</td><td>AC-04, NFR-03</td><td>TC-02</td></tr>
+    <tr><td class="td-h">食安隔離回應時間</td><td>Postman / curl 量測 HTTP 回應時間</td><td>&lt; 1000ms（P0 SLA 要求）</td><td>AC-05, NFR-06</td><td>TC-03</td></tr>
+    <tr><td class="td-h">P0 SLA 達成率</td><td>resolved_at − created_at &lt; 900s</td><td>≥ 100%（Demo 情境）</td><td>AC-05, FR-EX-01</td><td>TC-03</td></tr>
+    <tr><td class="td-h">訂單狀態序列完整性</td><td>status_history 陣列欄位驗證</td><td>DRAFT→CONFIRMED→SHIPPED→INVOICED 完整，且 price_locked=true 在 CONFIRMED</td><td>AC-01, FR-OD-05</td><td>TC-01</td></tr>
+    <tr><td class="td-h">原始訂單保留</td><td>重複偵測後 GET /orders 筆數驗證</td><td>原始訂單 status 不變，重複請求訂單未建立</td><td>AC-04, FR-OD-03</td><td>TC-02</td></tr>
+    <tr><td class="td-h">例外追溯完整性</td><td>GET /exceptions 返回 affected_orders</td><td>affected_orders 非空，含受影響訂單 ID</td><td>AC-05, FR-EX-01</td><td>TC-03</td></tr>
+    <tr><td class="td-h">API 整體回應時間</td><td>NFR-06：一般畫面 ≤ 2s</td><td>所有 TC-01~03 API 呼叫 &lt; 500ms</td><td>NFR-06</td><td>TC-01,02,03</td></tr>
+  </tbody>
+</table>
+
+<h3>9.1　MVP 簽核關卡</h3>
+<div class="scope">
+  <strong>VG-0 規則</strong>：所有 TC-01~03 Must 測試 100% PASS<br>
+  <strong>VG-2 測易底座</strong>：FastAPI 後端可成功執行 <code>uvicorn backend.main:app</code>，三個 TC 均可透過 curl 或 Postman 重現<br>
+  <strong>VG-3 PoC 品檢</strong>：TC-03 農藥閾值 0.5 ppm 有效，0.82 ppm 觸發 QUARANTINE<br>
+  <strong>VG-4 接單倉配</strong>：TC-01 price_locked=true 在 CONFIRMED 後，不可回寫
+</div>
+
+<!-- ========= CHAPTER 10 ========= -->
+<div class="pb"></div>
+<h2>10　需求追溯矩陣</h2>
+<p>以下列出 SC-01 範圍內核心功能需求的完整追溯鏈，格式：<strong>痛點 → 業務需求 → 功能需求 → 模組 → 資料表 → API → 測試案例 → 驗收</strong>。完整 222 筆 RQ 對應表參見 SA-C14-SRS §10。</p>
+
+<table>
+  <thead><tr><th>痛點</th><th>BN</th><th>FR-ID</th><th>SA §</th><th>模組</th><th>資料表</th><th>API Endpoint</th><th>TC</th><th>AC</th><th>狀態</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P-02 漏單錯輸</td><td>BN-03,09</td><td>FR-AI-01</td><td>§5,§8</td><td>M7</td><td>ai_logs</td>
+      <td><code>POST /ai/parse-line</code></td><td>TC-01</td><td>AC-09</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 漏單錯輸</td><td>BN-03,04</td><td>FR-OD-01</td><td>§5</td><td>M2</td><td>orders, order_items</td>
+      <td><code>POST /orders</code></td><td>TC-01</td><td>AC-01</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 重複下單</td><td>BN-04,08</td><td>FR-OD-03</td><td>§5</td><td>M2</td><td>Redis cache</td>
+      <td><code>POST /orders (409)</code></td><td>TC-02</td><td>AC-04</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 交付截單</td><td>BN-04,05</td><td>FR-OD-04</td><td>§5</td><td>M2</td><td>orders</td>
+      <td><code>PATCH /orders/{id}/status</code></td><td>TC-01</td><td>AC-01</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 揀貨交付</td><td>BN-01,06</td><td>FR-OD-05</td><td>§5</td><td>M2</td><td>orders, shipments</td>
+      <td><code>PATCH /orders/{id}/status (SHIPPED)</code></td><td>TC-01</td><td>AC-01</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-01 帳物不一</td><td>BN-01,02</td><td>FR-WH-01</td><td>§5</td><td>M4</td><td>lots</td>
+      <td><code>POST /lots</code></td><td>—</td><td>AC-07</td><td><span class="b b-b">MOCK</span></td>
+    </tr>
+    <tr>
+      <td>P-01 食安來源</td><td>BN-01,02</td><td>FR-WH-02</td><td>§5</td><td>M4</td><td>lots, quality_checks</td>
+      <td><code>POST /lots/{id}/quality-checks</code></td><td>TC-03</td><td>AC-05</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-01 庫存錯估</td><td>BN-01,06</td><td>FR-WH-04</td><td>§5</td><td>M4</td><td>lots, order_items</td>
+      <td><code>GET /lots</code></td><td>—</td><td>AC-07</td><td><span class="b b-b">MOCK</span></td>
+    </tr>
+    <tr>
+      <td>P-01,02 例外處置</td><td>BN-02,04,08</td><td>FR-EX-01</td><td>§5</td><td>M6</td><td>exceptions</td>
+      <td><code>GET /exceptions, POST /exceptions/{id}/resolve</code></td><td>TC-02,03</td><td>AC-04,05</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 AI 草稿</td><td>BN-09</td><td>FR-AI-02</td><td>§5,§8</td><td>M7</td><td>ai_logs</td>
+      <td><code>POST /ai/draft-notification</code></td><td>TC-03</td><td>AC-09</td><td><span class="b b-g">DESIGNED</span></td>
+    </tr>
+    <tr>
+      <td colspan="10" class="td-h">— SC-02 (應收應付), SC-03 (北農整合) 以下需求延後至 Phase 2 —</td>
+    </tr>
+    <tr>
+      <td>P-02 應收對帳</td><td>BN-07</td><td>FR-ST-01</td><td>§5</td><td>M5</td><td>invoices, payments</td>
+      <td>—</td><td>—</td><td>AC-13</td><td><span class="b b-y">DEFERRED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 應付計算</td><td>BN-07</td><td>FR-ST-02</td><td>§5</td><td>M5</td><td>supplier_payments</td>
+      <td>—</td><td>—</td><td>AC-13</td><td><span class="b b-y">DEFERRED</span></td>
+    </tr>
+    <tr>
+      <td>P-02 北農行情</td><td>BN-05</td><td>FR-PP-04</td><td>§5</td><td>M3</td><td>price_snapshots</td>
+      <td>—</td><td>—</td><td>—</td><td><span class="b b-y">DEFERRED</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>10.1　非功能需求設計對應</h3>
+<table>
+  <thead><tr><th>NFR-ID</th><th>需求規格</th><th>設計對應</th><th>驗證方式</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">NFR-01 安全隔離</td><td>JWT + 雙因素，5次失敗鎖15分鐘</td><td>Demo: API Key Header；生產: JWT + Redis rate limiting</td><td>5 次錯誤 Key 嘗試 → 429 Too Many Requests</td></tr>
+    <tr><td class="td-h">NFR-03 交易可靠性</td><td>重放、故障後無重複</td><td>Redis dedup（60s TTL）+ DB UNIQUE(dedup_hash)</td><td>TC-02：20/20 重複攔截</td></tr>
+    <tr><td class="td-h">NFR-06 效能</td><td>一般畫面 ≤ 2s，快速 ≤ 5分鐘</td><td>FastAPI async，Redis cache，無 N+1 查詢</td><td>TC-01~03 所有 API &lt; 500ms</td></tr>
+    <tr><td class="td-h">NFR-08 AI 停用韌性</td><td>LLM 停用時客服轉人工，核心交易照常</td><td>N2 節點 try/except → fallback mock response；訂單 CRUD 不依賴 AI</td><td>關閉 ANTHROPIC_API_KEY → TC-01 仍可完成</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= FOOTER ========= -->
+<div style="margin-top:3em;padding-top:1em;border-top:1px solid #e2e8f0;text-align:center;font-size:8pt;color:#718096;font-family:'Noto Sans TC',sans-serif;">
+  SD-C14-SDD　·　v1.0　·　2026-12-08　·　Case 14 農產品批發採購與庫存管理系統　·　NYCU GMBA Gen AI Course
+</div>
+
+</body>
+</html>

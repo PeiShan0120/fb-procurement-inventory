@@ -33,7 +33,7 @@
     <p class="text-xs text-slate-400 mono">Case 14 · 農產品批發採購與庫存管理系統 · Session Log</p>
   </div>
   <div class="flex items-center gap-3">
-    <span class="text-xs text-slate-500 mono" id="last-updated">Updated: 2026-12-06</span>
+    <span class="text-xs text-slate-500 mono" id="last-updated">Updated: 2026-12-09</span>
     <a href="skills.html" class="text-xs px-3 py-1 rounded-full border border-white/20 hover:border-blue-400/50 transition">🛠 Skills</a>
     <a href="project.html" class="text-xs px-3 py-1 rounded-full bg-blue-600/30 border border-blue-500/30 hover:bg-blue-600/50 transition">📐 Final Project</a>
   </div>
@@ -200,6 +200,22 @@
       "could you integrate the whole request, and create a skill for this, so I could use it in the future to do the same thing, and make a skills list that I have now into the note vercal"
     </div>
     <div class="text-xs text-slate-500 mt-2">→ <strong class="text-purple-400">Action taken:</strong> Created <code class="mono bg-black/30 px-1">~/.claude/commands/agrisync-sdd-demo.md</code> — a reusable <code class="mono bg-black/30 px-1">/agrisync-sdd-demo</code> skill capturing the full 9-phase workflow (requirements → SDD → demo → agents → skills install → Vercel deploy). Added Skills Inventory tab to notes.html showing all 436 commands, 378 agents, and 9 cloned repos. Added demo.html card to index.html. Committed and pushed all changes.</div>
+  </div>
+
+  <!-- Prompt 12 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #12</span>
+      <span class="text-xs text-slate-500 mono">2026-12-09 · Session 4 · Final Project SDD + Code + PDF</span>
+      <span class="tag-red text-xs px-2 py-1 rounded-full">Final Project</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      "需求追溯與驗收設計極為完整，系統涵蓋範圍較廣，須考量期末交付可行性 this is the miderterm report comment that prof. gave, and the score is 95/100 for midterm, help me to make the final project [...] SDD 系統設計規格書: 內容包含系統架構、模組設計、資料庫、API、AI 工作流程、異常處理及測試設計。系統 DEMO 必須包含正常業務流程、至少兩種異常情境，以及能夠量測或檢查的驗收證據。, sdd format refer to miderterm report [...] but thinking more practical ways and complete the hypothesis, traceability, and how to verify the evidences, create an pdf for report, and code &amp; vercel for system demo"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-red-400">Action taken:</strong>
+      (1) Created <code class="mono bg-black/30 px-1">sdd.html</code> — print-ready A4 HTML report (SD-C14-SDD v1.0), 10 chapters. MVP scoped to SC-01 only, 3 design hypotheses (H1 confidence≥0.90 / H2 dedup 100% / H3 quarantine&lt;1000ms), 14-FR traceability matrix, C4 L1+L2 architecture, 5 ADRs, 7 DB table schemas, 10 API endpoints with full JSON examples, LangGraph N1–N6 flow, EX-OD-001 + EX-WH-002 exception designs, TC-01~TC-03 with measurable evidence (E1–E5), 8-KPI acceptance table, NFR design correspondence.
+      (2) Created FastAPI backend (<code class="mono bg-black/30 px-1">backend/main.py</code> + models + state + 4 route files): POST /orders with SHA256 dedup Gate-4 + 5-gate validation; POST /lots/{id}/quality-checks with HARD RULE pesticide&gt;0.5ppm → QUARANTINED; POST /ai/parse-line with Claude claude-sonnet-4-6 + mock fallback + confidence threshold; GET/POST /exceptions with resolve flow. All in-memory (no real DB/Redis needed for demo).
+      (3) Updated <code class="mono bg-black/30 px-1">index.html</code> — added SDD Report full-width feature card linking to sdd.html.</div>
   </div>
 
   <!-- Standing Instruction -->
@@ -584,6 +600,21 @@
       <div class="text-xs text-slate-500 mono">2026-12-06 · Session 3 — Site Updated</div>
       <div class="font-medium text-white mt-1">demo.html card added to index.html · Skills Inventory tab added to notes.html</div>
       <div class="text-sm text-slate-400">index.html: new Demo card linking to demo.html. notes.html: new Skills Inventory tab showing 436 commands, 378 agents, 9 repos. Prompts #10–#11 added. All committed and pushed.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 4 — SDD Report</div>
+      <div class="font-medium text-white mt-1">sdd.html created — SD-C14-SDD v1.0 print-ready PDF report (10 chapters)</div>
+      <div class="text-sm text-slate-400">Addressed professor's feasibility concern: MVP scoped to SC-01 only. 3 formal design hypotheses (H1/H2/H3) with binary success criteria. Full C4 L1+L2 architecture, 5 ADRs, 7 DB tables, 10 API endpoints with JSON examples, LangGraph N1–N6 flow, exception designs (EX-OD-001/EX-WH-002), TC-01~TC-03 with measurable evidence items, 8-KPI acceptance table, 14-FR traceability matrix.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 4 — FastAPI Backend</div>
+      <div class="font-medium text-white mt-1">backend/ created — FastAPI demo server (8 files)</div>
+      <div class="text-sm text-slate-400">main.py + models.py + state.py + routes/orders.py (5-gate + SHA256 dedup EX-OD-001) + routes/lots.py (HARD RULE pesticide→QUARANTINE EX-WH-002) + routes/ai.py (Claude claude-sonnet-4-6 parse + mock fallback, confidence threshold 0.90) + routes/exceptions.py + requirements.txt. Run with: <code class="mono bg-black/30 px-1 text-xs">cd backend &amp;&amp; uvicorn main:app --reload</code></div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 4 — Site Updated</div>
+      <div class="font-medium text-white mt-1">index.html updated — SDD Report full-width card added · Prompt #12 added to notes</div>
+      <div class="text-sm text-slate-400">index.html: new SDD Report card (amber styling, md:col-span-2) linking to sdd.html. Badge updated to 12 Prompts. notes.html: Prompt #12 documented with full action summary.</div>
     </div>
   </div>
 </div>
