@@ -1,13 +1,16 @@
 import json
 import os
+import time
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from models import AIParseRequest, AIDraftRequest
 import state
+from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL
+
+_MAX_RETRIES = 3
+_RETRY_BASE_SECONDS = 1.0
 
 router = APIRouter(prefix="/ai", tags=["ai"])
-
-CONFIDENCE_THRESHOLD = 0.90
 
 _anthropic_client = None
 
@@ -54,22 +57,12 @@ Rules:
     client = _get_client()
 
     if client and os.environ.get("ANTHROPIC_API_KEY"):
-        try:
-            response = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=512,
-                messages=[{"role": "user", "content": prompt}],
-            )
-            raw_json = response.content[0].text.strip()
-            parsed = json.loads(raw_json)
-        except Exception as e:
-            parsed = _mock_parse(body.raw_message)
-            parsed["_fallback_reason"] = str(e)
+        parsed = _call_claude_with_retry(client, prompt, body.raw_message)
     else:
         parsed = _mock_parse(body.raw_message)
 
     confidence = parsed.get("confidence", 0.0)
-    needs_human = confidence < CONFIDENCE_THRESHOLD
+    needs_human = confidence < AI_CONFIDENCE_THRESHOLD
 
     log_entry = {
         "id": log_id,
@@ -87,7 +80,7 @@ Rules:
         "log_id": log_id,
         "parsed_order": parsed,
         "confidence": confidence,
-        "confidence_threshold": CONFIDENCE_THRESHOLD,
+        "confidence_threshold": AI_CONFIDENCE_THRESHOLD,
         "needs_human_review": needs_human,
         "ai_guardrail": "DRAFT only — human must confirm before order creation",
     }
@@ -132,6 +125,26 @@ def draft_notification(body: AIDraftRequest):
 @router.get("/logs")
 def get_ai_logs():
     return state.ai_logs
+
+
+def _call_claude_with_retry(client, prompt: str, raw_message: str) -> dict:
+    last_error = None
+    for attempt in range(_MAX_RETRIES):
+        try:
+            response = client.messages.create(
+                model=CLAUDE_MODEL,
+                max_tokens=512,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            raw_json = response.content[0].text.strip()
+            return json.loads(raw_json)
+        except Exception as e:
+            last_error = e
+            if attempt < _MAX_RETRIES - 1:
+                time.sleep(_RETRY_BASE_SECONDS * (2 ** attempt))
+    parsed = _mock_parse(raw_message)
+    parsed["_fallback_reason"] = str(last_error)
+    return parsed
 
 
 def _mock_parse(message: str) -> dict:

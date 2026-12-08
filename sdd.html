@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SD-C14-SDD v1.0 — AgriSync 系統設計規格書</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<script>window.addEventListener('DOMContentLoaded',function(){mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#1a365d',primaryTextColor:'#fff',primaryBorderColor:'#1a365d',lineColor:'#4a5568',secondaryColor:'#edf2f7',tertiaryColor:'#f7fafc',fontFamily:"'Noto Sans TC',sans-serif",fontSize:'11px'}});});</script>
 <style>
 @page { size: A4; margin: 25mm 22mm 22mm 25mm; }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -92,18 +94,18 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <div class="cover-desc">B2B 接單、收貨、品質、分裝、庫存、出貨與輕量結算<br>AI 工作流程 · 異常處理 · 測試設計 · 需求追溯</div>
   <div class="cover-meta">
     文件編號：SD-C14-SDD<br>
-    版本：1.0　｜　日期：2026-12-08<br>
-    基於：SA-C14-SRS v1.0（2026-12-02）<br>
-    撰寫者：洪翰文、楊淩瀚、彭甫詔、蔡佩珊<br>
-    課程：NYCU GMBA 生成式 AI 系統設計與實務
+    版本：1.1　｜　日期：2026-12-09<br>
+    基於：期中作業 Case14_SA_v1.0<br>
+    撰寫者：蔡佩珊、楊淩瀚、洪翰文、彭甫詔<br>
+    課程：生成式 AI 系統設計與實務
   </div>
 </div>
 
 <!-- ========= DOC META ========= -->
 <div class="doc-meta">
   <table>
-    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.0</td></tr>
-    <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-08</td></tr>
+    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.1</td></tr>
+    <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-09</td></tr>
     <tr><td class="lbl">狀態碼說明</td><td colspan="3"><span class="b b-g">DESIGNED</span> 已設計可實作　<span class="b b-b">MOCK</span> Demo 以模擬資料呈現　<span class="b b-y">DEFERRED</span> 延後至 Phase 2　<span class="b b-r">OUT-OF-SCOPE</span> 本案排除</td></tr>
     <tr><td class="lbl">追溯方式</td><td colspan="3">FR / BN / UC / AC 編號沿用 SA-C14-SRS §5–§9。設計決策以 ADR-NN 標記。測試案例以 TC-NN 標記。</td></tr>
   </table>
@@ -121,16 +123,22 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <div class="toc-entry toc-h3"><span>2.2 C4 Level 2 Container</span></div>
   <div class="toc-entry toc-h3"><span>2.3 技術選型決策 (ADR)</span></div>
   <div class="toc-entry toc-h3"><span>2.4 部署架構</span></div>
+  <div class="toc-entry toc-h3"><span>2.5 延伸技術評估 (MQTT / k8s / n8n / Grok Bot)</span></div>
   <div class="toc-entry toc-h2"><span>3　模組詳細設計</span><span>—</span></div>
   <div class="toc-entry toc-h3"><span>3.1 M2 接單模組</span></div>
   <div class="toc-entry toc-h3"><span>3.2 M4 收貨品質模組</span></div>
   <div class="toc-entry toc-h3"><span>3.3 M6 例外處理模組</span></div>
   <div class="toc-entry toc-h3"><span>3.4 M7 AI 服務模組</span></div>
   <div class="toc-entry toc-h2"><span>4　資料庫設計</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>4.3 ER 實體關聯圖</span></div>
   <div class="toc-entry toc-h2"><span>5　API 設計規格</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>5.6 重試機制設計</span></div>
   <div class="toc-entry toc-h2"><span>6　AI 工作流程設計</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>6.4 AI 解析精準度指標 (Precision / Recall)</span></div>
   <div class="toc-entry toc-h2"><span>7　異常處理設計</span><span>—</span></div>
   <div class="toc-entry toc-h2"><span>8　測試設計</span><span>—</span></div>
+  <div class="toc-entry toc-h3"><span>8.5 SIT 系統整合測試設計</span></div>
+  <div class="toc-entry toc-h3"><span>8.6 UAT 使用者驗收測試設計</span></div>
   <div class="toc-entry toc-h2"><span>9　驗收標準彙整</span><span>—</span></div>
   <div class="toc-entry toc-h2"><span>10　需求追溯矩陣</span><span>—</span></div>
 </div>
@@ -241,6 +249,42 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <tbody>
     <tr><td class="td-h">Demo（期末）</td><td>Local: <code>uvicorn main:app --reload</code><br>靜態: Vercel (demo.html)</td><td>單機執行，無需 Docker；demo.html 展示動畫流程，可選接 local API</td></tr>
     <tr><td class="td-h">Production（Phase 2）</td><td>AWS ECS Fargate + RDS PostgreSQL + ElastiCache Redis</td><td>Containerized，auto-scaling，VPC private subnet，所有連線 SSL</td></tr>
+  </tbody>
+</table>
+
+<h3>2.5　延伸技術評估</h3>
+<p>以下四項技術為期中討論建議評估項目，本節提供 AgriSync SC-01 情境下的適用性分析。</p>
+<table>
+  <thead><tr><th>技術</th><th>評估對象</th><th>AgriSync 適用場景</th><th>建議</th><th>Phase</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="td-h">MQTT</td>
+      <td>IoT 訊息協定（Publish-Subscribe，低延遲）</td>
+      <td>倉儲溫溼度感測器數據上傳（冷鏈品質監控）；QC 設備自動推送農藥檢測值至 <code>lots/{id}/sensors</code> topic</td>
+      <td><span class="b b-y">Phase 2</span>：SC-01 以手動 QC 為主，MQTT 在引入 IoT 感測器後啟用。Broker 建議 EMQX 或 AWS IoT Core</td>
+      <td>SC-02+</td>
+    </tr>
+    <tr>
+      <td class="td-h">Kubernetes (k8s)</td>
+      <td>容器編排平台（auto-scaling、rolling deploy）</td>
+      <td>生產環境多微服務部署（Order API、Warehouse API、AI Agent Service 各自 HPA）；Zero-downtime 更新品檢閾值設定</td>
+      <td><span class="b b-y">Phase 2</span>：Demo 環境為單機 uvicorn，k8s 在 AWS ECS Fargate 升級至 EKS 時導入。需評估運維成本</td>
+      <td>Production</td>
+    </tr>
+    <tr>
+      <td class="td-h">n8n</td>
+      <td>Low-code 工作流自動化（開源，self-hosted）</td>
+      <td>例外升級通知自動化（P0 → 15min 自動 LINE 推送業務主管）；串接 LINE Bot Webhook → AI 解析 → 訂單建立的完整 trigger chain</td>
+      <td><span class="b b-g">推薦引入</span>：SC-01 範圍 N6 人工審核佇列通知（Line message、Email）可用 n8n 替代自建通知服務，減少後端開發量</td>
+      <td>SC-01+</td>
+    </tr>
+    <tr>
+      <td class="td-h">Grok Bot (xAI)</td>
+      <td>即時網路知識 AI 助理（xAI Grok API）</td>
+      <td>業務代表詢問「今日北農行情」、「LA1 近期價格趨勢」；補充 RAG 知識庫（SC-02 商品客服）</td>
+      <td><span class="b b-y">待評估</span>：當前已選 Claude claude-sonnet-4-6（ADR-03），Grok 可作為價格行情查詢的專用 Agent（即時網路能力較強），但雙 LLM 增加複雜度，建議 SC-03 實時行情功能開啟後再評估</td>
+      <td>SC-03</td>
+    </tr>
   </tbody>
 </table>
 
@@ -455,6 +499,74 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   </tbody>
 </table>
 
+<h3>4.3　ER 實體關聯圖</h3>
+<p>以下 ERD 呈現 SC-01 核心資料表的主外鍵關係，<code>ai_logs</code> 為審計日誌（無外鍵約束，以 input_hash 追溯來源訂單）。</p>
+<div class="mermaid" style="background:#f7fafc;border:1px solid #e2e8f0;padding:16px;font-size:9pt;overflow-x:auto;margin:0.8em 0;">
+erDiagram
+    customers {
+        VARCHAR id PK
+        VARCHAR name
+        VARCHAR type
+        NUMERIC credit_limit
+        BOOLEAN is_active
+    }
+    products {
+        VARCHAR id PK
+        VARCHAR name
+        VARCHAR unit
+        NUMERIC price_per_unit
+        NUMERIC pesticide_threshold
+    }
+    orders {
+        VARCHAR id PK
+        VARCHAR customer_id FK
+        VARCHAR product_code FK
+        VARCHAR status
+        NUMERIC ai_confidence
+        BOOLEAN price_locked
+        NUMERIC total_amount
+        VARCHAR dedup_hash
+    }
+    lots {
+        VARCHAR id PK
+        VARCHAR product_id FK
+        VARCHAR supplier_name
+        NUMERIC net_weight
+        VARCHAR status
+    }
+    quality_checks {
+        INT id PK
+        VARCHAR lot_id FK
+        VARCHAR result
+        NUMERIC pesticide_ppm
+        NUMERIC threshold_ppm
+        VARCHAR action
+    }
+    exceptions {
+        VARCHAR id PK
+        VARCHAR code
+        VARCHAR severity
+        VARCHAR lot_id FK
+        JSON affected_orders
+        VARCHAR status
+        TIMESTAMPTZ sla_deadline
+    }
+    ai_logs {
+        INT id PK
+        VARCHAR type
+        VARCHAR model
+        NUMERIC confidence
+        INT latency_ms
+        JSON output
+    }
+    customers ||--o{ orders : "places"
+    products ||--o{ orders : "contains"
+    products ||--o{ lots : "batched_as"
+    lots ||--o{ quality_checks : "inspected"
+    lots ||--o{ exceptions : "triggers"
+</div>
+<p class="trace" style="margin-top:4px;"><strong>說明：</strong><code>orders.dedup_hash</code> 對應 Redis dedup cache（見 §3.1）；<code>exceptions.affected_orders</code> 為 JSONB 陣列，存訂單 ID 清單（非 FK，允許跨 Lot 追溯）。</p>
+
 <!-- ========= CHAPTER 5 ========= -->
 <div class="pb"></div>
 <h2>5　API 設計規格</h2>
@@ -563,15 +675,35 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 
 <h3>5.5　標準錯誤碼</h3>
 <table>
-  <thead><tr><th>錯誤碼</th><th>HTTP Status</th><th>說明</th><th>SA 追溯</th></tr></thead>
+  <thead><tr><th>錯誤碼</th><th>HTTP Status</th><th>嚴重度</th><th>說明</th><th>客戶端建議動作</th><th>SA 追溯</th></tr></thead>
   <tbody>
-    <tr><td class="td-h">EX-OD-001</td><td>409</td><td>重複訂單（60s 視窗內相同 hash）</td><td>FR-OD-03</td></tr>
-    <tr><td class="td-h">EX-WH-002</td><td>200*</td><td>食安品檢失敗，Lot 已隔離（操作成功，但觸發例外）</td><td>FR-WH-02</td></tr>
-    <tr><td class="td-h">EX-AI-001</td><td>503</td><td>Claude API 逾時或錯誤</td><td>FR-AI-01, NFR-08</td></tr>
-    <tr><td class="td-h">EX-INV-001</td><td>422</td><td>庫存不足，無法確認訂單</td><td>FR-WH-04</td></tr>
-    <tr><td class="td-h">EX-CR-001</td><td>422</td><td>超過授信額度</td><td>FR-OD-02</td></tr>
+    <tr><td class="td-h">EX-AUTH-001</td><td>403</td><td><span class="b b-r">P1</span></td><td>客戶未找到或停用狀態</td><td>確認 customer_id，聯繫業務代表</td><td>FR-MD-02</td></tr>
+    <tr><td class="td-h">EX-PRD-001</td><td>404</td><td><span class="b b-y">P2</span></td><td>商品不存在或已停售</td><td>查詢有效商品清單 GET /products</td><td>FR-MD-01</td></tr>
+    <tr><td class="td-h">EX-INV-001</td><td>422</td><td><span class="b b-y">P2</span></td><td>庫存不足，無法確認訂單</td><td>減少訂購量或換訂貨日，不可重試相同參數</td><td>FR-WH-04</td></tr>
+    <tr><td class="td-h">EX-OD-001</td><td>409</td><td><span class="b b-y">P2</span></td><td>重複訂單（60s 視窗內相同 hash）</td><td>等待 60s 後重試；若非重複請修改任一欄位</td><td>FR-OD-03</td></tr>
+    <tr><td class="td-h">EX-CR-001</td><td>422</td><td><span class="b b-y">P2</span></td><td>超過授信額度</td><td>聯繫業務申請提高額度；不可重試</td><td>FR-OD-02</td></tr>
+    <tr><td class="td-h">EX-WH-002</td><td>200*</td><td><span class="b b-r">P0</span></td><td>食安品檢失敗，Lot 已立即隔離（QC 操作本身成功）</td><td>立即通知管理者；受影響訂單暫停出貨</td><td>FR-WH-02</td></tr>
+    <tr><td class="td-h">EX-AI-001</td><td>503</td><td><span class="b b-b">P3</span></td><td>Claude API 逾時或錯誤（&gt;10s 無回應）</td><td>系統自動 fallback 至 mock 解析；可重試最多 3 次（指數退避）</td><td>FR-AI-01, NFR-08</td></tr>
+    <tr><td class="td-h">EX-VAL-001</td><td>422</td><td><span class="b b-gr">P3</span></td><td>請求參數格式錯誤（型別/必填欄位）</td><td>檢查請求體格式，參照 §5.2 schema</td><td>—</td></tr>
   </tbody>
 </table>
+<p style="font-size:8pt;color:#718096;">* EX-WH-002 返回 HTTP 200 表示品檢操作已成功執行，回應體內 <code>qc_result=FAIL</code> + <code>lot_status=QUARANTINED</code> 表示業務例外發生。</p>
+
+<h3>5.6　重試機制設計</h3>
+<div class="fr-block">
+  <h4>設計原則：只在冪等操作上允許重試</h4>
+  <table>
+    <thead><tr><th>層次</th><th>觸發條件</th><th>策略</th><th>最大重試</th><th>備註</th></tr></thead>
+    <tbody>
+      <tr><td class="td-h">Claude API（後端）</td><td>EX-AI-001：503 / 逾時</td><td>指數退避：1s → 2s → 4s；第 3 次失敗 → fallback mock</td><td>3 次</td><td>使用 <code>tenacity</code> 或 try/except 迴圈</td></tr>
+      <tr><td class="td-h">前端 → 後端 API</td><td>HTTP 503（服務不可用）</td><td>線性退避：2s → 2s；第 2 次失敗 → 顯示錯誤訊息</td><td>2 次</td><td>僅 GET + AI parse 端點重試；POST /orders 不重試（防止重複下單）</td></tr>
+      <tr><td class="td-h">不可重試（禁止）</td><td>409 EX-OD-001、422 EX-INV-001、403 EX-AUTH-001</td><td>直接返回錯誤，不重試</td><td>0</td><td>重試相同參數只會得到相同錯誤，且 POST /orders 重試會觸發 EX-OD-001</td></tr>
+    </tbody>
+  </table>
+  <div class="warn" style="margin-top:8px;">
+    <strong>冪等安全原則</strong>：<code>POST /orders</code> 在送出前，前端需先確認使用者意圖（確認按鈕），且後端 EX-OD-001 機制本身防止重複建立。客戶端在收到 201 後不可因網路逾時而重試 POST，應使用 GET /orders 確認訂單狀態。
+  </div>
+</div>
 
 <!-- ========= CHAPTER 6 ========= -->
 <div class="pb"></div>
@@ -637,6 +769,52 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
     <tr><td class="td-h">confidence &lt; 0.90</td><td>強制路由人工</td><td>欄位缺失或單位不確定，業務需確認</td></tr>
   </tbody>
 </table>
+
+<h3>6.4　AI 解析精準度指標 (Precision / Recall)</h3>
+<p>以 <code>confidence ≥ 0.90</code> 為自動化門檻，透過 Precision / Recall 二維評估 AI 解析品質。</p>
+<table>
+  <thead><tr><th>指標</th><th>定義</th><th>計算式</th><th>目標值</th><th>追溯</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="td-h">Precision<br>精確率</td>
+      <td>被 AI 標記為「高信心（≥0.90）」的訂單中，實際正確解析的比例</td>
+      <td>TP ÷ (TP + FP)<br><small>TP=高信心且正確；FP=高信心但錯誤</small></td>
+      <td>≥ 0.95</td>
+      <td>H1, FR-AI-01</td>
+    </tr>
+    <tr>
+      <td class="td-h">Recall<br>召回率</td>
+      <td>所有訊息含完整訂單資訊者中，AI 成功正確解析（confidence ≥ 0.90）的比例</td>
+      <td>TP ÷ (TP + FN)<br><small>FN=完整訊息但信心不足或錯誤解析</small></td>
+      <td>≥ 0.80</td>
+      <td>H1, FR-AI-01</td>
+    </tr>
+    <tr>
+      <td class="td-h">F1 Score</td>
+      <td>Precision 與 Recall 的調和平均，整體解析品質單一指標</td>
+      <td>2 × P × R ÷ (P + R)</td>
+      <td>≥ 0.87</td>
+      <td>NFR-08</td>
+    </tr>
+  </tbody>
+</table>
+<div class="hyp">
+  <strong>量測說明</strong><br>
+  · <strong>測試集</strong>：20 筆手工標注 LINE 訊息（含品名、數量、交貨日均完整者 15 筆；資訊不完整者 5 筆）<br>
+  · <strong>Ground Truth</strong>：由業務代表人工確認每筆訊息的正確解析結果<br>
+  · <strong>評估工具</strong>：批次呼叫 <code>POST /ai/parse-line</code>，比對 AI 輸出與 Ground Truth 的 4 個欄位（product_code, quantity_kg, delivery_date, customer_id）<br>
+  · <strong>欄位完全比對</strong>：4/4 欄位正確 → TP；任一欄位錯誤 → FP（即使 confidence ≥ 0.90）
+</div>
+<table>
+  <thead><tr><th>情境</th><th>訊息範例</th><th>預期 confidence</th><th>分類</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">完整明確</td><td>「要訂 LA1 美生菜 100 公斤，12/9 到，C-001 全聯」</td><td>≥ 0.95</td><td>TP（如解析正確）</td></tr>
+    <tr><td class="td-h">單位模糊</td><td>「高麗菜 50 箱明天」（箱 vs kg 未指定）</td><td>0.70–0.85</td><td>FN（路由人工）</td></tr>
+    <tr><td class="td-h">缺少日期</td><td>「LA1 要 200 公斤，急！」</td><td>0.65–0.80</td><td>FN（路由人工）</td></tr>
+    <tr><td class="td-h">高信心但錯誤（FP 風險）</td><td>「大白菜LD1 一百公斤」（confidence=0.92，但數量解析為 100 箱而非 100kg）</td><td>≥ 0.90（錯誤）</td><td>FP（需監控）</td></tr>
+  </tbody>
+</table>
+<p class="trace" style="margin-top:4px;"><strong>監控週期：</strong>每週從 ai_logs 抽樣 50 筆，計算滾動 Precision/Recall。F1 低於 0.85 時觸發 Prompt 調整流程。</p>
 
 <!-- ========= CHAPTER 7 ========= -->
 <div class="pb"></div>
@@ -769,6 +947,98 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <span class="trace"><strong>追溯：</strong>FR-WH-02 → M4, M6 → lots, quality_checks, exceptions → <strong>TC-03</strong> → AC-05</span>
 </div>
 
+<h3>8.5　SIT — 系統整合測試設計</h3>
+<p>SIT 驗證各模組在整合後的端對端行為，重點測試跨模組資料流與錯誤傳播。</p>
+<table>
+  <thead><tr><th>SIT-ID</th><th>整合路徑</th><th>測試重點</th><th>預期結果</th><th>Pass 判定</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="td-h">SIT-01</td>
+      <td>AI Agent (M7) → Order API (M2) → Redis dedup</td>
+      <td>AI 解析成功（confidence≥0.90）→ 訂單建立 → Redis hash 寫入；同參數第二次解析 → 訂單被 EX-OD-001 攔截</td>
+      <td>第一次 201 Created；第二次 409 Conflict；Redis cache 有 hash 記錄</td>
+      <td>兩次 HTTP status 均符合</td>
+    </tr>
+    <tr>
+      <td class="td-h">SIT-02</td>
+      <td>Warehouse API (M4) → Exception Engine (M6) → AI Draft (M7)</td>
+      <td>QC 失敗（pesticide_ppm=0.82）→ lot.status=QUARANTINED → exceptions 建立 → AI draft-notification 生成草稿</td>
+      <td>lot.status=QUARANTINED；exception.severity=P0；draft_text 包含 Lot ID 和 ppm 數值</td>
+      <td>三步驟均成功且資料一致</td>
+    </tr>
+    <tr>
+      <td class="td-h">SIT-03</td>
+      <td>AI Agent (M7) → 低信心路由 → 人工審核模擬</td>
+      <td>送入模糊訊息（confidence=0.75）→ needs_human_review=true → 業務手動 PATCH /orders/{id}/status (CONFIRMED)</td>
+      <td>parse-line 回傳 needs_human_review=true；訂單在業務確認後正常推進狀態機</td>
+      <td>human_review flag 正確，後續流程正常</td>
+    </tr>
+    <tr>
+      <td class="td-h">SIT-04</td>
+      <td>AI fallback（無 API key）→ Order API → 完整 TC-01</td>
+      <td>移除 ANTHROPIC_API_KEY → mock 解析（confidence=0.94）→ 五關卡 → CONFIRMED</td>
+      <td>TC-01 全流程在無 Claude API key 情況下完整執行</td>
+      <td>TC-01 所有步驟均 Pass（NFR-08 AI 停用韌性）</td>
+    </tr>
+    <tr>
+      <td class="td-h">SIT-05</td>
+      <td>Exception Engine (M6) → Resolve → State 一致性</td>
+      <td><code>POST /exceptions/{id}/resolve</code> → exception.status=RESOLVED → 相關 lot 和訂單仍保持 QUARANTINED / HOLD 不自動解除</td>
+      <td>例外 RESOLVED；lot.status 保持 QUARANTINED（需獨立 lot resolve 操作）</td>
+      <td>狀態變更範圍符合設計（不跨模組自動更新）</td>
+    </tr>
+  </tbody>
+</table>
+<div class="scope" style="margin-top:8px;">
+  <strong>SIT 環境設定</strong>：uvicorn backend.main:app --port 8000；不使用外部 DB / Redis；測試工具：Postman Collection 或 pytest + httpx；逐一執行 SIT-01 至 SIT-05，記錄每步驟 HTTP status 與回應 JSON。
+</div>
+
+<h3>8.6　UAT — 使用者驗收測試設計</h3>
+<p>UAT 由業務代表、倉管人員模擬真實使用情境，透過 Demo.html 操作介面驗收。</p>
+<table>
+  <thead><tr><th>UAT-ID</th><th>角色</th><th>業務情境</th><th>操作步驟</th><th>驗收標準</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="td-h">UAT-01</td>
+      <td>業務代表</td>
+      <td>SC-01 正常接單流程</td>
+      <td>1. 開啟 demo.html → AI Agent 面板<br>2. 輸入 LINE 訊息 → 點擊「解析訊息」<br>3. 確認解析結果 confidence ≥ 0.90<br>4. 點擊「建立訂單」→ 切換 Order Management 確認狀態</td>
+      <td>· 解析結果品名、數量、日期均正確<br>· 訂單狀態顯示 CONFIRMED<br>· 整體操作流程 ≤ 2 分鐘</td>
+    </tr>
+    <tr>
+      <td class="td-h">UAT-02</td>
+      <td>業務代表</td>
+      <td>重複下單警示處理</td>
+      <td>1. 建立訂單 A（UA-01 操作）<br>2. 60 秒內再次建立相同訂單<br>3. 觀察系統回應（P0 警示橫幅）</td>
+      <td>· 顯示紅色 EX-OD-001 警示橫幅<br>· 提示訊息包含原始訂單 ID<br>· 訂單 B 未出現在訂單列表</td>
+    </tr>
+    <tr>
+      <td class="td-h">UAT-03</td>
+      <td>倉管人員</td>
+      <td>食安品檢異常處理</td>
+      <td>1. 開啟 Warehouse/QC 面板<br>2. 點擊 L-2026-1207-001「品檢」→ 輸入農藥 0.82 ppm<br>3. 確認送出<br>4. 觀察 Lot 狀態、Exception Center</td>
+      <td>· Lot 狀態立即變更為 QUARANTINED（紅色標記）<br>· Exception Center 出現 P0 / CRITICAL 例外<br>· 回應時間 &lt; 1000ms（Demo 計時器顯示）</td>
+    </tr>
+    <tr>
+      <td class="td-h">UAT-04</td>
+      <td>業務代表</td>
+      <td>AI 通知草稿核准</td>
+      <td>1. 完成 UAT-03 後，切換 AI Agent 面板<br>2. 選擇「Recall 通知」→ 點擊「生成草稿」<br>3. 確認草稿內容包含 Lot ID 和通知對象</td>
+      <td>· 草稿標示 DRAFT 狀態<br>· 草稿文字包含品項名稱和農藥數值<br>· 未自動發送（需人工點擊「核准並發送」）</td>
+    </tr>
+  </tbody>
+</table>
+<table style="margin-top:0.8em;">
+  <thead><tr><th>UAT 執行計畫</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">時程</td><td>期末 Demo 前 1 天，1.5 小時工作坊</td></tr>
+    <tr><td class="td-h">參與者</td><td>組員模擬：業務代表（2 人）、倉管人員（1 人）、IT 主管觀察（1 人）</td></tr>
+    <tr><td class="td-h">環境</td><td>本地 uvicorn + demo.html，確認 health endpoint 正常</td></tr>
+    <tr><td class="td-h">記錄方式</td><td>Google Sheet 記錄每個 UAT-ID 的 Pass/Fail 與操作截圖</td></tr>
+    <tr><td class="td-h">Pass 門檻</td><td>UAT-01 至 UAT-03 必須 100% Pass；UAT-04 為加分項</td></tr>
+  </tbody>
+</table>
+
 <!-- ========= CHAPTER 9 ========= -->
 <div class="pb"></div>
 <h2>9　驗收標準彙整</h2>
@@ -874,7 +1144,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 
 <!-- ========= FOOTER ========= -->
 <div style="margin-top:3em;padding-top:1em;border-top:1px solid #e2e8f0;text-align:center;font-size:8pt;color:#718096;font-family:'Noto Sans TC',sans-serif;">
-  SD-C14-SDD　·　v1.0　·　2026-12-08　·　Case 14 農產品批發採購與庫存管理系統　·　NYCU GMBA Gen AI Course
+  SD-C14-SDD　·　v1.1　·　2026-12-09　·　Case 14 農產品批發採購與庫存管理系統　·　蔡佩珊、楊淩瀚、洪翰文、彭甫詔
 </div>
 
 </body>

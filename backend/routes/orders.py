@@ -3,11 +3,9 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException
 from models import OrderCreate, OrderStatusUpdate
 import state
+from config import DEDUP_TTL_SECONDS, VALID_ORDER_STATUSES
 
 router = APIRouter(prefix="/orders", tags=["orders"])
-
-DEDUP_TTL_SECONDS = 60
-VALID_STATUSES = ["PENDING", "CONFIRMED", "PICKED", "SHIPPED", "INVOICED", "CANCELLED"]
 
 
 def _make_dedup_hash(body: OrderCreate) -> str:
@@ -118,7 +116,7 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
     order = state.orders.get(order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    if body.status not in VALID_STATUSES:
+    if body.status not in VALID_ORDER_STATUSES:
         raise HTTPException(status_code=422, detail=f"Invalid status: {body.status}")
 
     order["status"] = body.status

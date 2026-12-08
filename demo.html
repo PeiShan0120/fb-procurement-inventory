@@ -2,476 +2,742 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgriSync — System Demo</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>AgriSync ERP — System Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  body { font-family:'Inter',sans-serif; background:#0a0a14; color:#e2e8f0; }
-  .mono { font-family:'JetBrains Mono',monospace; }
-  .gradient-text { background:linear-gradient(135deg,#60a5fa,#a78bfa,#4ade80); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-  .card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; }
-  .terminal { background:#0d1117; border:1px solid #30363d; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:12px; }
-  .terminal-header { background:#161b22; border-bottom:1px solid #30363d; padding:8px 12px; display:flex; align-items:center; gap:6px; border-radius:8px 8px 0 0; }
-  .dot { width:12px; height:12px; border-radius:50%; }
-  .tline { padding:2px 0 2px 8px; border-left:2px solid transparent; transition:all .3s; }
-  .tline.active  { border-color:#60a5fa; background:rgba(96,165,250,0.05); }
-  .tline.done    { border-color:#4ade80; }
-  .tline.err     { border-color:#f87171; background:rgba(248,113,113,0.05); }
-  .tline.warn    { border-color:#fbbf24; }
-  .scenario-tab  { transition:all .2s; cursor:pointer; border-bottom:2px solid transparent; padding:10px 20px; white-space:nowrap; }
-  .scenario-tab.active { border-color:#60a5fa; color:#60a5fa; }
-  .scenario-tab:hover:not(.active) { border-color:rgba(96,165,250,0.4); }
-  .evidence-item { transition:all .4s; opacity:0; transform:translateX(-10px); }
-  .evidence-item.show { opacity:1; transform:translateX(0); }
-  .timeline-step { position:relative; padding-left:28px; padding-bottom:6px; }
-  .timeline-step::before { content:''; position:absolute; left:9px; top:22px; width:2px; height:calc(100% - 14px); background:rgba(255,255,255,0.08); }
-  .timeline-step:last-child::before { display:none; }
-  .tdot { position:absolute; left:0; top:12px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; border:2px solid; transition:all .4s; }
-  .tdot.pending  { background:#1e293b; border-color:#334155; color:#64748b; }
-  .tdot.active   { background:#1e3a5f; border-color:#60a5fa; color:#60a5fa; animation:pulse 1.5s infinite; }
-  .tdot.done     { background:#14432a; border-color:#4ade80; color:#4ade80; }
-  .tdot.err      { background:#3b1515; border-color:#f87171; color:#f87171; }
-  .run-btn { transition:all .2s; }
-  .run-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 4px 20px rgba(0,0,0,.4); }
-  .run-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-  .pulse-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+/* ── Design Tokens (uiux-pro-max: ERP/B2B, density 9/10, Swiss Minimal) ── */
+:root {
+  --bg:         #F8FAFC;
+  --sidebar:    #0F172A;
+  --sidebar-t:  #94A3B8;
+  --card:       #FFFFFF;
+  --border:     #E2E8F0;
+  --text:       #020617;
+  --muted:      #475569;
+  --accent:     #0369A1;
+  --accent-bg:  #EFF6FF;
+  --warn:       #D97706;
+  --warn-bg:    #FFFBEB;
+  --danger:     #DC2626;
+  --danger-bg:  #FEF2F2;
+  --success:    #16A34A;
+  --success-bg: #F0FDF4;
+  --mono:       'JetBrains Mono', monospace;
+  --r:          6px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; font-family:'Inter',sans-serif; font-size:14px; color:var(--text); background:var(--bg); }
+.app    { display:flex; height:100vh; overflow:hidden; }
+.sidebar{ width:220px; min-width:220px; background:var(--sidebar); display:flex; flex-direction:column; overflow-y:auto; }
+.main   { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar { height:48px; min-height:48px; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:12px; }
+.content{ flex:1; overflow-y:auto; padding:20px; }
+.sb-logo { padding:18px 16px 14px; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.06); }
+.sb-logo-mark { width:28px; height:28px; background:var(--accent); border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sb-logo-text { color:#fff; font-weight:700; font-size:15px; }
+.sb-logo-sub  { color:#64748B; font-size:10px; font-family:var(--mono); }
+.sb-nav  { list-style:none; padding:10px 0; flex:1; }
+.sb-nav li a { display:flex; align-items:center; gap:10px; padding:9px 16px; color:var(--sidebar-t); text-decoration:none; font-size:13px; font-weight:500; cursor:pointer; transition:background .15s,color .15s; }
+.sb-nav li a:hover { background:rgba(255,255,255,.06); color:#CBD5E1; }
+.sb-nav li a.active { background:#0F3460; color:#fff; border-left:3px solid var(--accent); padding-left:13px; }
+.sb-nav li a svg { opacity:.7; flex-shrink:0; }
+.sb-nav li a.active svg { opacity:1; }
+.sb-section { padding:6px 16px 2px; font-size:10px; font-weight:600; color:#334155; letter-spacing:.8px; text-transform:uppercase; margin-top:6px; }
+.sb-footer { padding:12px 16px; border-top:1px solid rgba(255,255,255,.06); }
+.sb-status { display:flex; align-items:center; gap:6px; font-size:11px; color:#64748B; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:#334155; flex-shrink:0; }
+.status-dot.online  { background:#16A34A; box-shadow:0 0 0 2px rgba(22,163,74,.25); }
+.status-dot.offline { background:#DC2626; }
+.tb-bc { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+.tb-bc b { color:var(--text); font-weight:600; }
+.tb-sep-bc { color:var(--border); }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.tb-badge { font-size:11px; font-family:var(--mono); color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:2px 7px; }
+.panel { display:none; }
+.panel.active { display:block; }
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.kpi-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; }
+.kpi-label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+.kpi-value { font-size:26px; font-weight:700; line-height:1; }
+.kpi-sub   { font-size:11px; color:var(--muted); margin-top:4px; }
+.kpi-blue  { color:var(--accent); } .kpi-red  { color:var(--danger); }
+.kpi-green { color:var(--success); } .kpi-amber { color:var(--warn); }
+.sec-hd    { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.sec-title { font-size:14px; font-weight:600; }
+.sec-sub   { font-size:12px; color:var(--muted); }
+.two-col   { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.card    { background:var(--card); border:1px solid var(--border); border-radius:var(--r); }
+.card-p  { padding:16px; }
+.card-hd { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-hd-title { font-size:13px; font-weight:600; }
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+thead th { background:#F1F5F9; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px; padding:8px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+tbody td { padding:9px 12px; border-bottom:1px solid #F1F5F9; vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#FAFBFC; }
+.mono-id { font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+.badge { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
+.badge-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.badge-green { background:var(--success-bg); color:var(--success); } .badge-green .badge-dot { background:var(--success); }
+.badge-red   { background:var(--danger-bg);  color:var(--danger);  } .badge-red   .badge-dot { background:var(--danger); }
+.badge-amber { background:var(--warn-bg);    color:var(--warn);    } .badge-amber .badge-dot { background:var(--warn); }
+.badge-blue  { background:var(--accent-bg);  color:var(--accent);  } .badge-blue  .badge-dot { background:var(--accent); }
+.badge-gray  { background:#F1F5F9;           color:var(--muted);   } .badge-gray  .badge-dot { background:#94A3B8; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:var(--r); font-size:13px; font-weight:500; cursor:pointer; border:1px solid transparent; transition:background .15s,opacity .15s; white-space:nowrap; }
+.btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn-primary:hover { background:#0255B0; }
+.btn-outline { background:var(--card); color:var(--text); border-color:var(--border); }
+.btn-outline:hover { background:#F8FAFC; }
+.btn-danger  { background:var(--danger); color:#fff; }
+.btn-danger:hover { background:#B91C1C; }
+.btn-sm { padding:5px 10px; font-size:12px; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.btn-loading { position:relative; color:transparent !important; }
+.btn-loading::after { content:''; position:absolute; width:12px; height:12px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin .6s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.sc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+.sc-card  { border:1px solid var(--border); border-radius:var(--r); padding:16px; background:var(--card); }
+.sc-num   { font-size:11px; font-weight:700; color:var(--muted); font-family:var(--mono); margin-bottom:8px; }
+.sc-title { font-size:13px; font-weight:600; margin-bottom:4px; }
+.sc-desc  { font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.5; }
+.sc-green { border-color:rgba(22,163,74,.3); } .sc-amber { border-color:rgba(217,119,6,.3); } .sc-red { border-color:rgba(220,38,38,.3); }
+.res-lbl    { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:14px; margin-bottom:4px; }
+.res-viewer { background:#0F172A; border-radius:var(--r); padding:14px; font-family:var(--mono); font-size:11.5px; line-height:1.6; color:#94A3B8; min-height:72px; max-height:240px; overflow-y:auto; margin-top:4px; white-space:pre-wrap; word-break:break-all; }
+.j-key  { color:#7DD3FC; } .j-str  { color:#86EFAC; } .j-num  { color:#FCA5A5; } .j-bool { color:#C084FC; } .j-null { color:#6B7280; }
+.form-row     { margin-bottom:14px; }
+.form-label   { font-size:12px; font-weight:600; color:var(--muted); display:block; margin-bottom:5px; }
+.form-input, .form-select, .form-textarea { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:var(--r); font-size:13px; font-family:inherit; color:var(--text); background:var(--card); transition:border .15s; outline:none; }
+.form-input:focus,.form-select:focus,.form-textarea:focus { border-color:var(--accent); }
+.form-textarea { resize:vertical; min-height:80px; }
+.form-grid-2  { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-hint    { font-size:11px; color:var(--muted); margin-top:4px; }
+.toolbar { display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.tb-flex { flex:1; }
+.search-input { padding:7px 10px; border:1px solid var(--border); border-radius:var(--r); font-size:13px; color:var(--text); background:var(--card); outline:none; width:220px; }
+.search-input:focus { border-color:var(--accent); }
+.modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; z-index:1000; }
+.modal-ov.open { display:flex; }
+.modal-box { background:var(--card); border-radius:8px; width:480px; max-width:95vw; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.modal-hd  { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-size:15px; font-weight:700; }
+.modal-close { background:none; border:none; cursor:pointer; color:var(--muted); font-size:18px; line-height:1; padding:2px 6px; border-radius:4px; }
+.modal-close:hover { background:var(--bg); }
+.modal-body  { padding:20px; }
+.modal-foot  { padding:14px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
+#toast-ct { position:fixed; bottom:20px; right:20px; z-index:2000; display:flex; flex-direction:column; gap:8px; }
+.toast { padding:12px 16px; border-radius:var(--r); font-size:13px; font-weight:500; min-width:260px; max-width:380px; box-shadow:0 4px 20px rgba(0,0,0,.12); animation:slideIn .2s ease; }
+.t-success { background:var(--success-bg); border:1px solid rgba(22,163,74,.3); color:#14532D; }
+.t-error   { background:var(--danger-bg);  border:1px solid rgba(220,38,38,.3);  color:#7F1D1D; }
+.t-warn    { background:var(--warn-bg);    border:1px solid rgba(217,119,6,.3);  color:#78350F; }
+@keyframes slideIn { from { transform:translateX(20px);opacity:0; } to { transform:none;opacity:1; } }
+.alarm { background:var(--danger-bg); border:1px solid rgba(220,38,38,.4); border-radius:var(--r); padding:12px 16px; display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; }
+.alarm svg { color:var(--danger); flex-shrink:0; margin-top:1px; }
+.alarm h4  { font-size:13px; font-weight:700; color:var(--danger); margin-bottom:3px; }
+.alarm p   { font-size:12px; color:#991B1B; }
+.conf-row  { display:flex; align-items:center; justify-content:space-between; font-size:12px; }
+.conf-bar  { height:6px; background:#E2E8F0; border-radius:3px; margin:6px 0 2px; }
+.conf-fill { height:100%; border-radius:3px; transition:width .4s ease; }
+.cf-high { background:var(--success); } .cf-mid { background:var(--warn); } .cf-low { background:var(--danger); }
+@media(max-width:768px){
+  .sidebar { width:56px; min-width:56px; }
+  .sb-logo-text,.sb-logo-sub,.sb-nav li a span,.sb-status span,.sb-section { display:none; }
+  .sb-nav li a { justify-content:center; padding:10px; }
+  .kpi-row,.two-col,.sc-grid { grid-template-columns:repeat(2,1fr); }
+}
 </style>
 </head>
-<body class="min-h-screen">
+<body>
+<div id="toast-ct"></div>
 
-<!-- Header -->
-<div class="border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 z-20" style="background:#0a0a14;">
-  <div class="flex items-center gap-4">
-    <a href="index.html" class="text-slate-500 hover:text-slate-300 text-sm transition">← Back</a>
-    <div>
-      <h1 class="text-lg font-bold gradient-text">AgriSync System Demo</h1>
-      <p class="text-xs text-slate-500 mono">正常流程 + EX-OD-001 + EX-WH-002 · 期末 Demo · NYCU GMBA 2026</p>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><div class="sb-logo-text">AgriSync</div><div class="sb-logo-sub">ERP v1.0</div></div>
+    </div>
+    <ul class="sb-nav">
+      <li class="sb-section">Overview</li>
+      <li><a href="#" class="active" onclick="return nav('dashboard',this)">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span></a></li>
+      <li class="sb-section">Modules</li>
+      <li><a href="#" onclick="return nav('orders',this)">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>Order Management</span></a></li>
+      <li><a href="#" onclick="return nav('warehouse',this)">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Warehouse / QC</span></a></li>
+      <li><a href="#" onclick="return nav('ai',this)">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        <span>AI Agent</span></a></li>
+      <li><a href="#" onclick="return nav('exceptions',this)">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Exception Center</span></a></li>
+    </ul>
+    <div class="sb-footer">
+      <div class="sb-status">
+        <div class="status-dot offline" id="status-dot"></div>
+        <span id="status-text">Checking API…</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-bc">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span id="tb-mod">Dashboard</span><span class="tb-sep-bc">/</span><b id="tb-pg">Overview</b>
+      </div>
+      <div class="tb-right">
+        <span class="tb-badge">SD-C14-SDD v1.0</span>
+        <span class="tb-badge">Demo · 2026-12-09</span>
+        <a href="sdd.html" target="_blank" style="color:var(--accent);font-size:12px;text-decoration:none;font-weight:500">SDD ↗</a>
+        <a href="index.html" style="color:var(--muted);font-size:12px;text-decoration:none">← Home</a>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="panel-dashboard" class="panel active">
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value kpi-blue" id="kpi-orders">0</div><div class="kpi-sub">session total</div></div>
+          <div class="kpi-card"><div class="kpi-label">Open Exceptions</div><div class="kpi-value kpi-red" id="kpi-exc">0</div><div class="kpi-sub">need review</div></div>
+          <div class="kpi-card"><div class="kpi-label">Lots In Stock</div><div class="kpi-value kpi-green" id="kpi-lots">2</div><div class="kpi-sub">available + passed</div></div>
+          <div class="kpi-card"><div class="kpi-label">AI Parse Jobs</div><div class="kpi-value kpi-amber" id="kpi-ai">0</div><div class="kpi-sub">session total</div></div>
+        </div>
+        <div class="sec-hd"><div class="sec-title">Demo Scenarios — SC-01 MVP</div><div class="sec-sub">3 test cases: normal flow + 2 exception paths</div></div>
+        <div class="sc-grid">
+          <div class="sc-card sc-green">
+            <div class="sc-num">SCENARIO 1 · TC-01 · H1 (confidence ≥ 0.90)</div>
+            <div class="sc-title">Normal Order Flow</div>
+            <div class="sc-desc">LINE message → AI parse → 5-gate validation → CONFIRMED. Covers FR-02, FR-03.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button class="btn btn-outline btn-sm" onclick="sc1Parse()">1 · Parse Message</button>
+              <button class="btn btn-primary btn-sm" onclick="sc1Order()">2 · Create Order</button>
+            </div>
+            <div class="res-lbl">Live Response</div>
+            <div class="res-viewer" id="res-sc1">— press a step above —</div>
+          </div>
+          <div class="sc-card sc-amber">
+            <div class="sc-num">SCENARIO 2 · TC-02 · H2 (dedup 100%) · EX-OD-001</div>
+            <div class="sc-title">Duplicate Order Block</div>
+            <div class="sc-desc">Same payload twice within 60s → Redis SHA256 dedup → HTTP 409. FR-04.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button class="btn btn-outline btn-sm" onclick="sc2('first')">1st Call (OK)</button>
+              <button class="btn btn-outline btn-sm" onclick="sc2('second')">2nd Call (409)</button>
+            </div>
+            <div class="res-lbl">Live Response</div>
+            <div class="res-viewer" id="res-sc2">— press a step above —</div>
+          </div>
+          <div class="sc-card sc-red">
+            <div class="sc-num">SCENARIO 3 · TC-03 · H3 (&lt;1000ms) · EX-WH-002</div>
+            <div class="sc-title">Food Safety QC Fail</div>
+            <div class="sc-desc">Pesticide 0.8 ppm &gt; 0.5 ppm → Rule Engine → QUARANTINED &lt;1s → P0 alarm. FR-07, FR-08.</div>
+            <button class="btn btn-danger btn-sm" onclick="sc3()" style="margin-bottom:10px">Run QC (0.8 ppm)</button>
+            <div class="res-lbl">Live Response</div>
+            <div class="res-viewer" id="res-sc3">— press button above —</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hd"><span class="card-hd-title">Recent Orders</span><button class="btn btn-outline btn-sm" onclick="nav('orders',null)">View All</button></div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
+              <tbody id="dash-ord"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px">No orders yet</td></tr></tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-hd-title">Recent Exceptions</span><button class="btn btn-outline btn-sm" onclick="nav('exceptions',null)">View All</button></div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>ID</th><th>Code</th><th>Severity</th><th>Status</th></tr></thead>
+              <tbody id="dash-exc"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px">No exceptions yet</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="panel-orders" class="panel">
+        <div id="banner-od" class="alarm" style="display:none">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><h4>EX-OD-001 — Duplicate Order Blocked</h4><p>Duplicate rejected within the 60-second SHA256 dedup window. See Exception Center.</p></div>
+        </div>
+        <div class="toolbar">
+          <div class="sec-title">Purchase Orders</div>
+          <input type="text" class="search-input" id="ord-search" placeholder="Search order ID or customer…" oninput="filterOrders()">
+          <select class="form-select" style="width:140px" id="ord-status" onchange="filterOrders()">
+            <option value="">All Statuses</option>
+            <option>CONFIRMED</option><option>PICKED</option><option>SHIPPED</option><option>INVOICED</option><option>CANCELLED</option>
+          </select>
+          <span class="tb-flex"></span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-order')">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Order
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="loadOrders()">Refresh</button>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty (kg)</th><th>Unit Price</th><th>Total (NT$)</th><th>Delivery</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="ord-body"><tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">No orders — press New Order</td></tr></tbody>
+        </table></div></div>
+      </section>
+
+      <!-- WAREHOUSE -->
+      <section id="panel-warehouse" class="panel">
+        <div id="banner-wh" class="alarm" style="display:none">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><h4>P0 ALARM — EX-WH-002 Active</h4><p id="wh-alarm-txt">Food safety violation. QUARANTINED lot requires human review within 15 minutes.</p></div>
+        </div>
+        <div class="toolbar">
+          <div class="sec-title">Warehouse &amp; QC Inspection</div>
+          <span class="tb-flex"></span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-qc')">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Run QC Inspection
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="loadLots()">Refresh</button>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table>
+          <thead><tr><th>Lot ID</th><th>Product</th><th>Weight (kg)</th><th>Pesticide (ppm)</th><th>Limit (ppm)</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="lots-body"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Loading…</td></tr></tbody>
+        </table></div></div>
+      </section>
+
+      <!-- AI AGENT -->
+      <section id="panel-ai" class="panel">
+        <div class="two-col" style="align-items:start">
+          <div>
+            <div class="sec-hd"><div class="sec-title">AI Order Parser</div><div class="sec-sub">LangGraph N2 — Claude claude-sonnet-4-6</div></div>
+            <div class="card card-p">
+              <div class="form-row"><label class="form-label">Customer</label>
+                <select class="form-select" id="ai-cust"><option value="C-001">C-001 — 全聯福利中心</option><option value="C-002">C-002 — 家樂福量販</option></select></div>
+              <div class="form-row"><label class="form-label">LINE Message</label>
+                <textarea class="form-textarea" id="ai-msg" placeholder="e.g. 我要訂美生菜 100公斤，12/20 交貨"></textarea>
+                <div class="form-hint">AI extracts: product_code, quantity_kg, delivery_date, confidence</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="btn-parse" onclick="runParse()">Parse Message</button>
+                <button class="btn btn-outline btn-sm" onclick="document.getElementById('ai-msg').value='我要訂美生菜 100公斤，12/20 交貨，請盡快確認'">Sample 1</button>
+                <button class="btn btn-outline btn-sm" onclick="document.getElementById('ai-msg').value='需要蔬菜'">Low-Conf</button>
+              </div>
+            </div>
+            <div style="margin-top:20px">
+              <div class="sec-hd"><div class="sec-title">Draft Notification</div></div>
+              <div class="card card-p">
+                <div class="form-row"><label class="form-label">Order ID</label><input class="form-input" id="draft-id" placeholder="ORD-20261209-0001"></div>
+                <div class="form-row"><label class="form-label">Type</label>
+                  <select class="form-select" id="draft-type">
+                    <option value="confirmation">Confirmation</option>
+                    <option value="rejection">Rejection (EX-OD-001)</option>
+                    <option value="recall">Recall (EX-WH-002)</option>
+                  </select></div>
+                <button class="btn btn-outline btn-sm" onclick="runDraft()">Generate Draft</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="sec-hd"><div class="sec-title">Parse Result</div></div>
+            <div class="card card-p">
+              <div id="ai-empty" style="color:var(--muted);font-size:13px">Press Parse Message to see AI output here.</div>
+              <div id="ai-result" style="display:none">
+                <div class="conf-row"><span style="font-size:12px;font-weight:600">Confidence</span><span id="conf-pct" style="font-size:12px;font-family:var(--mono)">—</span></div>
+                <div class="conf-bar"><div class="conf-fill" id="conf-fill" style="width:0%"></div></div>
+                <div id="conf-flag" style="font-size:12px;margin-bottom:12px"></div>
+                <div class="res-lbl">Parsed Fields</div><div class="res-viewer" id="ai-fields"></div>
+                <div class="res-lbl">Raw API Response</div><div class="res-viewer" id="ai-raw"></div>
+              </div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="sec-hd"><div class="sec-title">Draft Output</div></div>
+              <div class="card card-p"><div id="draft-out" style="color:var(--muted);font-size:13px">Draft appears here.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXCEPTIONS -->
+      <section id="panel-exceptions" class="panel">
+        <div id="banner-exc" class="alarm" style="display:none">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><h4>P0 Alarm — CRITICAL Exception Open</h4><p>At least one CRITICAL exception is unresolved. SLA: 15 minutes from creation.</p></div>
+        </div>
+        <div class="toolbar">
+          <div class="sec-title">Exception Center</div>
+          <select class="form-select" style="width:140px" id="exc-sev" onchange="filterExc()"><option value="">All Severities</option><option>CRITICAL</option><option>MAJOR</option></select>
+          <select class="form-select" style="width:120px" id="exc-st" onchange="filterExc()"><option value="">All Statuses</option><option>OPEN</option><option>RESOLVED</option></select>
+          <span class="tb-flex"></span>
+          <button class="btn btn-outline btn-sm" onclick="loadExc()">Refresh</button>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table>
+          <thead><tr><th>Exception ID</th><th>Code</th><th>Severity</th><th>Description</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+          <tbody id="exc-body"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No exceptions logged</td></tr></tbody>
+        </table></div></div>
+      </section>
+
     </div>
   </div>
-  <div class="flex items-center gap-3">
-    <div id="global-status" class="flex items-center gap-2 text-xs mono px-3 py-1 rounded-full border" style="background:#1e293b;border-color:#334155;color:#64748b;">
-      <span class="pulse-dot" style="background:#64748b;"></span> Ready
+</div>
+
+<!-- Modal: New Order -->
+<div class="modal-ov" id="modal-order">
+  <div class="modal-box">
+    <div class="modal-hd"><span class="modal-title">New Purchase Order</span><button class="modal-close" onclick="closeModal('modal-order')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-row"><label class="form-label">Customer *</label>
+          <select class="form-select" id="o-cust"><option value="C-001">C-001 — 全聯福利中心</option><option value="C-002">C-002 — 家樂福量販</option></select></div>
+        <div class="form-row"><label class="form-label">Product *</label>
+          <select class="form-select" id="o-prod"><option value="LA1">LA1 — 美生菜 (NT$45/kg)</option><option value="LD1">LD1 — 大白菜 (NT$28/kg)</option></select></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row"><label class="form-label">Quantity (kg) *</label><input class="form-input" type="number" id="o-qty" value="100" min="1" step="0.5"></div>
+        <div class="form-row"><label class="form-label">Unit Price (NT$) *</label><input class="form-input" type="number" id="o-price" value="45" min="0" step="0.5"></div>
+      </div>
+      <div class="form-row"><label class="form-label">Delivery Date *</label><input class="form-input" type="date" id="o-date" value="2026-12-20"></div>
+      <div class="form-row"><label class="form-label">LINE Message (optional)</label><input class="form-input" type="text" id="o-line" placeholder="我要訂美生菜 100公斤…"></div>
+      <div style="font-size:12px;color:var(--muted)">Gates checked: Customer Auth → Product Version → Inventory → SHA256 Dedup → Credit Limit</div>
     </div>
-    <a href="project.html" class="text-xs px-3 py-1 rounded-full border border-white/20 hover:border-blue-400/50 transition">📐 SDD</a>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-order')">Cancel</button>
+      <button class="btn btn-primary" id="btn-ord" onclick="submitOrder()">Submit Order</button>
+    </div>
   </div>
 </div>
 
-<!-- Scenario Tabs -->
-<div class="flex border-b border-white/10 px-4 overflow-x-auto" style="background:#0d0d1a;">
-  <button class="scenario-tab text-sm text-slate-300 active" onclick="switchScene(0,this)">✅ 情境 1 — 正常業務流程</button>
-  <button class="scenario-tab text-sm text-slate-400" onclick="switchScene(1,this)">⚠️ 情境 2 — 重複訂單 EX-OD-001</button>
-  <button class="scenario-tab text-sm text-slate-400" onclick="switchScene(2,this)">🚨 情境 3 — 食安隔離 EX-WH-002</button>
-</div>
-
-<div class="max-w-7xl mx-auto px-4 py-6 space-y-0">
-  <!-- three scenario panels rendered by JS -->
-  <div id="scene-0"></div>
-  <div id="scene-1" class="hidden"></div>
-  <div id="scene-2" class="hidden"></div>
-</div>
-
-<div class="border-t border-white/10 mt-6 px-6 py-4 text-center text-xs text-slate-600">
-  AgriSync · Case 14 · 農產品批發採購與庫存管理系統 · NYCU GMBA Gen AI Course 2026 ·
-  <a href="project.html" class="hover:text-blue-400 transition ml-2">SDD ↗</a>
+<!-- Modal: QC Inspection -->
+<div class="modal-ov" id="modal-qc">
+  <div class="modal-box">
+    <div class="modal-hd"><span class="modal-title">QC Inspection — Pesticide Check</span><button class="modal-close" onclick="closeModal('modal-qc')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label class="form-label">Lot ID *</label>
+        <select class="form-select" id="qc-lot">
+          <option value="L-2026-1207-001">L-2026-1207-001 — LA1 美生菜 (500 kg)</option>
+          <option value="L-2026-1207-002">L-2026-1207-002 — LD1 大白菜 (300 kg)</option>
+        </select></div>
+      <div class="form-grid-2">
+        <div class="form-row"><label class="form-label">Pesticide (ppm) *</label>
+          <input class="form-input" type="number" id="qc-ppm" value="0.3" min="0" step="0.01">
+          <div class="form-hint">Hard limit: 0.5 ppm — Rule Engine only (not AI)</div></div>
+        <div class="form-row"><label class="form-label">Actual Weight (kg) *</label><input class="form-input" type="number" id="qc-wt" value="498" min="0"></div>
+      </div>
+      <div class="form-row"><label class="form-label">Inspector ID</label><input class="form-input" type="text" id="qc-insp" value="QC-01"></div>
+      <div style="font-size:12px;color:var(--muted)">0.3 ppm → PASS · 0.8 ppm → QUARANTINE (EX-WH-002 P0 alarm)</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-qc')">Cancel</button>
+      <button class="btn btn-primary" id="btn-qc" onclick="submitQC()">Submit Inspection</button>
+    </div>
+  </div>
 </div>
 
 <script>
-// ═══════════════════════════════════
-//  SCENARIO DATA
-// ═══════════════════════════════════
-const SCENES = [
+const API = 'http://localhost:8000';
+const CUST = { 'C-001':'全聯福利中心', 'C-002':'家樂福量販' };
+const PROD = { LA1:'LA1 — 美生菜', LD1:'LD1 — 大白菜' };
+const PANELS = {
+  dashboard:  ['AgriSync ERP','Dashboard'],
+  orders:     ['Order Management','Purchase Orders'],
+  warehouse:  ['Warehouse','QC Inspection'],
+  ai:         ['AI Agent','Order Parser'],
+  exceptions: ['Exception Center','Open Issues'],
+};
 
-/* ── 0: Normal Flow ─────────────────────────────────── */
-{ title:'正常業務流程', sub:'LINE訂單 → AI解析 → 5關驗證 → CONFIRMED → 出貨 → 開票',
-  color:'blue', btnClass:'bg-blue-600 hover:bg-blue-500',
-  steps:[
-    {icon:'📱', label:'LINE 訂單訊息送達'},
-    {icon:'⚡', label:'Webhook 觸發 LangGraph'},
-    {icon:'🤖', label:'Claude AI 解析訂單'},
-    {icon:'🔒', label:'5關驗證全部通過'},
-    {icon:'✅', label:'訂單 CONFIRMED'},
-    {icon:'📦', label:'倉庫出貨'},
-    {icon:'🧾', label:'發票開立完成'},
-  ],
-  stepAt:[3,5,7,13,19,22,25],
-  evidence:[
-    {icon:'✅', label:'ORD-2026-1207-001 建立', detail:'status: CONFIRMED'},
-    {icon:'✅', label:'AI 信心分數 0.94 ≥ 0.90', detail:'Auto-draft route'},
-    {icon:'✅', label:'5-Gate 全部 PASS', detail:'Gates 1–5 ✓'},
-    {icon:'✅', label:'price_locked = true', detail:'NT$3,550 immutable'},
-    {icon:'✅', label:'SHP-2026-1207-001 出貨', detail:'LOT tracking 完整'},
-    {icon:'✅', label:'INV-2026-1207-001 開立', detail:'Total NT$3,728 (含稅)'},
-    {icon:'📊', label:'端對端: 9.2 秒', detail:'p95 < 500ms/req'},
-    {icon:'📊', label:'Audit log 8筆 state transition', detail:'完整可追溯'},
-  ],
-  lines:[
-    {t:'cmt', s:'# Scenario 1: Normal Order Flow — LINE → Invoice'},
-    {t:'cmt', s:'# Customer: 大葉餐廳 (Type C) | Channel: LINE | 2026-12-07 08:14'},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/webhook', label:'LINE Platform → Webhook Handler', ms:800,
-     body:{event:'message',source:{userId:'U8f2a1'},message:{type:'text',text:'我要訂高麗菜10箱、紅蘿蔔5箱，明天早上送，謝謝'}}},
-    {t:'inf', s:'[Webhook] Triggering parse_order_graph() via LangGraph…', ms:1300},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/ai/parse-order', label:'AI Service → Claude claude-sonnet-4-6', ms:1700,
-     body:{model:'claude-sonnet-4-6',customer_id:'C-0042',message:'我要訂高麗菜10箱、紅蘿蔔5箱，明天早上送，謝謝',context_orders:2}},
-    {t:'res', label:'Claude API Response (confidence: 0.94 ✓)', ms:2600,
-     body:{confidence:0.94,draft:{items:[{sku:'SKU-001',name:'高麗菜',qty:10,unit_price:280},{sku:'SKU-008',name:'紅蘿蔔',qty:5,unit_price:150}],delivery_date:'2026-12-07'}}},
-    {t:'inf', s:'[AI Guard] confidence=0.94 ≥ 0.90 → auto-draft route', ms:3100},
-    {t:'req', method:'POST', url:'/orders', label:'Order Service → Create DRAFT', ms:3400,
-     body:{customer_id:'C-0042',status:'DRAFT',channel:'LINE',items:[{sku:'SKU-001',qty:10},{sku:'SKU-008',qty:5}],delivery_date:'2026-12-07'}},
-    {t:'res', label:'Order Created', ms:3900,
-     body:{order_id:'ORD-2026-1207-001',status:'DRAFT',version:1,created_at:'2026-12-07T08:14:33Z'}},
-    {t:'blk'},
-    {t:'cmt', s:'# 5-Gate Validation:'},
-    {t:'gate', ok:true,  s:'Gate 1 ✓  Customer C-0042 active, credit OK (limit NT$50,000)', ms:4200},
-    {t:'gate', ok:true,  s:'Gate 2 ✓  SKU-001, SKU-008 in catalogue, prices valid', ms:4600},
-    {t:'gate', ok:true,  s:'Gate 3 ✓  Inventory: 高麗菜 48箱 ✓  紅蘿蔔 22箱 ✓', ms:5000},
-    {t:'gate', ok:true,  s:'Gate 4 ✓  Delivery 2026-12-07 within schedule window', ms:5400},
-    {t:'gate', ok:true,  s:'Gate 5 ✓  Order total NT$3,550 within credit limit', ms:5800},
-    {t:'blk'},
-    {t:'req', method:'PATCH', url:'/orders/ORD-2026-1207-001', label:'Sales confirms → CONFIRMED + price lock', ms:6200,
-     body:{status:'CONFIRMED',confirmed_by:'sales-001',price_locked:true,locked_at:'2026-12-07T08:17:02Z'}},
-    {t:'res', label:'Order Confirmed', ms:6700,
-     body:{order_id:'ORD-2026-1207-001',status:'CONFIRMED',price_locked:true,total_nt:3550}},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/shipments', label:'Warehouse → Shipment created', ms:7100,
-     body:{order_id:'ORD-2026-1207-001',lot_ids:['L-2026-1205-003','L-2026-1204-011'],shipped_at:'2026-12-07T06:30:00Z'}},
-    {t:'res', label:'Shipment Created', ms:7600,
-     body:{shipment_id:'SHP-2026-1207-001',status:'SHIPPED',eta:'2026-12-07T08:00:00Z'}},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/invoices', label:'Settlement → Invoice', ms:8000,
-     body:{order_id:'ORD-2026-1207-001',subtotal:3550,tax:178,total:3728}},
-    {t:'res', label:'Invoice Issued', ms:8500,
-     body:{invoice_id:'INV-2026-1207-001',status:'ISSUED',total_nt:3728,due_date:'2026-12-14'}},
-    {t:'blk'},
-    {t:'ok',  s:'✅  Normal flow complete: LINE → DRAFT → CONFIRMED → SHIPPED → INVOICED  (9.2 s)', ms:8800},
-  ]
-},
-
-/* ── 1: Duplicate Order ─────────────────────────────── */
-{ title:'重複訂單偵測 EX-OD-001', sub:'客戶重送相同訊息 → Redis 雜湊比對 → BLOCKED → Sales 警報',
-  color:'yellow', btnClass:'bg-yellow-600 hover:bg-yellow-500',
-  steps:[
-    {icon:'📱', label:'第 1 次訂單送達'},
-    {icon:'✅', label:'ORD-001 建立成功'},
-    {icon:'📱', label:'第 2 次相同訂單'},
-    {icon:'🔍', label:'Redis 雜湊比對'},
-    {icon:'⛔', label:'DUPLICATE DETECTED'},
-    {icon:'🚫', label:'訂單 BLOCKED'},
-    {icon:'🔔', label:'Sales 收到警報'},
-  ],
-  stepAt:[3,6,9,10,12,13,15],
-  evidence:[
-    {icon:'✅', label:'ORD-2026-1207-005 正常建立', detail:'1st order: DRAFT'},
-    {icon:'🛡️', label:'重複訂單 100% 攔截', detail:'SHA256 hash match'},
-    {icon:'✅', label:'BLOCKED 訂單保留原始紀錄', detail:'source_order_id logged'},
-    {icon:'✅', label:'Sales 在 1 秒內收到警報', detail:'ALT-20261207-003'},
-    {icon:'✅', label:'客戶收到 ORD 編號回覆', detail:'No duplicate created'},
-    {icon:'✅', label:'Redis TTL=48h 防護窗口', detail:'Cross-channel dedup active'},
-    {icon:'📊', label:'注入 20 筆重複 → 20/20 攔截', detail:'100% detection rate'},
-    {icon:'📊', label:'GET /orders/duplicates 顯示 blocked list', detail:'Queryable audit trail'},
-  ],
-  lines:[
-    {t:'cmt', s:'# Scenario 2: EX-OD-001 Duplicate Order Detection'},
-    {t:'cmt', s:'# Customer: 順發行 (Type A) | Channel: LINE | PO ref: "高麗菜10箱"'},
-    {t:'blk'},
-    {t:'cmt', s:'# ── First order (legitimate) ──'},
-    {t:'req', method:'POST', url:'/orders', label:'1st Order → Order Service', ms:800,
-     body:{customer_id:'C-0017',channel:'LINE',po_ref:'PO-20261207-A',items:[{sku:'SKU-001',qty:10}]}},
-    {t:'inf', s:'[Redis] Computing hash: SHA256(LINE + C-0017 + SKU001×10 + v1)', ms:1200},
-    {t:'res', label:'Order Created — hash stored (TTL 48h)', ms:1600,
-     body:{order_id:'ORD-2026-1207-005',status:'DRAFT',redis_hash:'7f3a9c…',ttl:'48h'}},
-    {t:'blk'},
-    {t:'cmt', s:'# ── Second identical message (accidental re-send) ──'},
-    {t:'req', method:'POST', url:'/orders', label:'2nd identical Order → Order Service', ms:2200,
-     body:{customer_id:'C-0017',channel:'LINE',po_ref:'PO-20261207-A',items:[{sku:'SKU-001',qty:10}]}},
-    {t:'inf', s:'[Redis] Computing hash: SHA256(LINE + C-0017 + SKU001×10 + v1)', ms:2700},
-    {t:'wrn', s:'[Redis] Hash 7f3a9c… FOUND ⚠️  → DUPLICATE DETECTED', ms:3000},
-    {t:'blk'},
-    {t:'req', method:'PATCH', url:'/orders/incoming', label:'Block duplicate + log source', ms:3300,
-     body:{status:'BLOCKED',reason:'DUPLICATE',source_order_id:'ORD-2026-1207-005',detected_at:'2026-12-07T09:22:11Z'}},
-    {t:'res', label:'Duplicate Blocked', ms:3800,
-     body:{blocked_id:'ORD-2026-1207-005B',status:'BLOCKED',source_order:'ORD-2026-1207-005'}},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/notifications/sales', label:'Alert → Sales Rep', ms:4100,
-     body:{type:'DUPLICATE_ORDER_ALERT',severity:'P2',customer:'順發行 C-0017',original_order:'ORD-2026-1207-005'}},
-    {t:'res', label:'Alert Sent', ms:4500,
-     body:{alert_id:'ALT-20261207-003',sent_to:'sales-002',sent_at:'2026-12-07T09:22:12Z'}},
-    {t:'inf', s:'[LINE Bot] Reply: "您的訂單 ORD-2026-1207-005 已存在，如需修改請聯繫業務"', ms:4900},
-    {t:'blk'},
-    {t:'ok',  s:'✅  EX-OD-001 handled: 1 created, 1 blocked, Sales alerted  (5.1 s)', ms:5200},
-  ]
-},
-
-/* ── 2: Food Safety ─────────────────────────────────── */
-{ title:'食安抽樣失敗 EX-WH-002', sub:'QC FAIL → 立即隔離 → P0警報 → 受影響訂單 → AI草稿通知',
-  color:'red', btnClass:'bg-red-700 hover:bg-red-600',
-  steps:[
-    {icon:'🚚', label:'批次 L-001 抵達'},
-    {icon:'🔬', label:'QC 抽樣 — FAIL'},
-    {icon:'⛔', label:'Lot → QUARANTINED'},
-    {icon:'🚨', label:'P0 警報觸發'},
-    {icon:'📋', label:'受影響訂單列出'},
-    {icon:'🤖', label:'AI 草稿通知 (待審)'},
-    {icon:'👔', label:'主管核准 → 結案'},
-  ],
-  stepAt:[3,5,7,9,12,15,18],
-  evidence:[
-    {icon:'🚨', label:'Lot 隔離時間 < 1 秒', detail:'Auto-lock at QC FAIL'},
-    {icon:'✅', label:'P0 SLA 15 分鐘達成', detail:'Resolved in 12 min'},
-    {icon:'✅', label:'受影響訂單 100% 識別', detail:'2 orders: ORD-003, ORD-007'},
-    {icon:'✅', label:'AI 草稿需人工核准才發出', detail:'Guardrail enforced'},
-    {icon:'✅', label:'Exception EX-20261207-P0-001 完整記錄', detail:'Audit trail complete'},
-    {icon:'✅', label:'批次溯源 Lot → Inventory → Order', detail:'Full traceability chain'},
-    {icon:'📊', label:'食安隔離成功率 100%', detail:'Zero undetected QC fails'},
-    {icon:'📊', label:'GET /lots/{id}/affected-orders < 200ms', detail:'Real-time impact scan'},
-  ],
-  lines:[
-    {t:'cmt', s:'# Scenario 3: EX-WH-002 Food Safety QC Failure → P0 Quarantine'},
-    {t:'cmt', s:'# Lot: L-2026-1207-001 | SKU: 高麗菜 | Supplier: 台中農場 S-003 | 480 kg'},
-    {t:'blk'},
-    {t:'req', method:'POST', url:'/lots/L-2026-1207-001/quality-checks', label:'QC Technician records sample', ms:800,
-     body:{lot_id:'L-2026-1207-001',sampled_by:'qc-003',pesticide_ppm:0.82,limit_ppm:0.5,test_method:'GC-MS',sampled_at:'2026-12-07T10:15:22Z'}},
-    {t:'blk'},
-    {t:'err', s:'[QC Engine] pesticide_ppm=0.82 EXCEEDS limit=0.50 → FAIL', ms:1300},
-    {t:'err', s:'[Safety Lock] IMMEDIATE LOCK triggered on Lot L-2026-1207-001', ms:1600},
-    {t:'blk'},
-    {t:'req', method:'PATCH', url:'/lots/L-2026-1207-001', label:'Lot → QUARANTINED (immediate)', ms:1900,
-     body:{status:'QUARANTINED',quarantined_at:'2026-12-07T10:15:23Z',reason:'QC_FAIL_PESTICIDE',locked_by:'system-auto'}},
-    {t:'res', label:'Lot Quarantined', ms:2400,
-     body:{lot_id:'L-2026-1207-001',status:'QUARANTINED',net_weight_kg:480,affected_inventory_items:3}},
-    {t:'blk'},
-    {t:'err', s:'[P0 ALARM] 🚨 Food Safety Failure — P0 alert broadcast to: qc-manager, ops-director, sales-lead', ms:2700},
-    {t:'req', method:'POST', url:'/exceptions', label:'Exception Service → P0 Case created', ms:3000,
-     body:{type:'EX-WH-002',severity:'P0',lot_id:'L-2026-1207-001',sla_minutes:15,title:'食安抽樣失敗 — 農藥殘留超標'}},
-    {t:'res', label:'Exception EX-20261207-P0-001 Created', ms:3500,
-     body:{exception_id:'EX-20261207-P0-001',severity:'P0',sla_minutes:15,created_at:'2026-12-07T10:15:24Z'}},
-    {t:'blk'},
-    {t:'req', method:'GET', url:'/lots/L-2026-1207-001/affected-orders', label:'Scan downstream orders', ms:3800},
-    {t:'res', label:'Affected Orders Found', ms:4200,
-     body:{affected_orders:['ORD-2026-1207-003','ORD-2026-1207-007'],unshipped:2,already_shipped:0,qty_at_risk_kg:120}},
-    {t:'blk'},
-    {t:'inf', s:'[AI Service] Drafting deficiency notice for 2 customers…', ms:4600},
-    {t:'req', method:'POST', url:'/ai/draft-notification', label:'AI drafts shortage notice (human must approve)', ms:4900,
-     body:{template:'food_safety_shortage',affected_orders:['ORD-2026-1207-003','ORD-2026-1207-007'],reason:'品質未達標準，出貨延遲1-2天'}},
-    {t:'res', label:'AI Draft Ready — PENDING_APPROVAL', ms:5500,
-     body:{draft_id:'DRF-20261207-001',status:'PENDING_APPROVAL',ai_note:'DRAFT ONLY — human must review and send'}},
-    {t:'wrn', s:'[AI Guard] ⚠️  AI cannot send directly — waiting for manager approval', ms:6000},
-    {t:'inf', s:'[Manager] 核准草稿，手動發送至受影響客戶', ms:6500},
-    {t:'blk'},
-    {t:'req', method:'PATCH', url:'/exceptions/EX-20261207-P0-001', label:'Manager closes exception', ms:6900,
-     body:{status:'RESOLVED',resolution:'quarantine_confirmed_supplier_notified',resolved_by:'ops-director',resolved_at:'2026-12-07T10:28:11Z'}},
-    {t:'res', label:'Exception Resolved — within SLA', ms:7400,
-     body:{exception_id:'EX-20261207-P0-001',status:'RESOLVED',resolution_time_min:12,within_sla:true}},
-    {t:'blk'},
-    {t:'ok',  s:'✅  EX-WH-002 P0 handled: quarantine < 1s, resolved 12 min (SLA 15 min)', ms:7700},
-  ]
-}
-];
-
-// ═══════════════════════════════════
-//  RENDER
-// ═══════════════════════════════════
-let timers = [[],[],[]];
-
-function colorFor(c) {
-  return {blue:'rgba(96,165,250,0.3)',yellow:'rgba(251,191,36,0.3)',red:'rgba(239,68,68,0.3)'}[c];
-}
-function accentFor(c) {
-  return {blue:'#60a5fa',yellow:'#fbbf24',red:'#f87171'}[c];
+async function apiFetch(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, { headers:{'Content-Type':'application/json'}, ...opts });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  } catch { return { ok:false, status:0, data:null }; }
 }
 
-function buildScene(idx) {
-  const sc = SCENES[idx];
-  const wrap = document.getElementById('scene-'+idx);
-  wrap.innerHTML = `
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Left column -->
-    <div class="space-y-3">
-      <div class="card p-4" style="border-color:${colorFor(sc.color)}">
-        <h2 class="font-bold text-white text-sm mb-1">${sc.title}</h2>
-        <p class="text-xs text-slate-400 mb-3">${sc.sub}</p>
-        <div class="flex gap-2">
-          <button id="run-${idx}" onclick="runScene(${idx})"
-            class="run-btn flex-1 ${sc.btnClass} text-white text-sm font-semibold py-2 px-3 rounded-lg">▶ Run Demo</button>
-          <button onclick="resetScene(${idx})"
-            class="run-btn bg-white/5 hover:bg-white/10 text-slate-400 text-sm py-2 px-3 rounded-lg" title="Reset">↺</button>
-        </div>
-      </div>
-      <div id="tl-${idx}" class="space-y-0 pl-1"></div>
-    </div>
-    <!-- Right column -->
-    <div class="lg:col-span-2 space-y-4">
-      <div class="terminal">
-        <div class="terminal-header">
-          <div class="dot" style="background:#ff5f57"></div>
-          <div class="dot" style="background:#febc2e"></div>
-          <div class="dot" style="background:#28c840"></div>
-          <span class="text-slate-500 text-xs ml-2 mono">AgriSync Terminal — ${sc.title}</span>
-        </div>
-        <div id="term-${idx}" class="p-4 space-y-0.5 min-h-56 max-h-[420px] overflow-y-auto"></div>
-      </div>
-      <div id="ev-${idx}" class="card p-4 hidden" style="border-color:${colorFor(sc.color)}">
-        <h3 class="font-semibold mb-3 flex items-center gap-2 text-sm" style="color:${accentFor(sc.color)}">
-          <span>${{blue:'✅',yellow:'🛡️',red:'🚨'}[sc.color]}</span> 驗收證據 (Acceptance Evidence)
-        </h3>
-        <div id="ev-items-${idx}" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
-      </div>
-    </div>
-  </div>`;
-  buildTimeline(idx);
+async function checkHealth() {
+  const { ok } = await apiFetch('/health');
+  document.getElementById('status-dot').className = 'status-dot ' + (ok ? 'online' : 'offline');
+  document.getElementById('status-text').textContent = ok ? 'API online :8000' : 'API offline (mock)';
 }
 
-function buildTimeline(idx) {
-  const sc = SCENES[idx];
-  const wrap = document.getElementById('tl-'+idx);
-  wrap.innerHTML = sc.steps.map((s,i) => `
-    <div class="timeline-step">
-      <div class="tdot pending" id="td-${idx}-${i}">${s.icon}</div>
-      <div class="text-xs text-slate-500 leading-tight pt-2 pl-0" id="tl-label-${idx}-${i}">${s.label}</div>
-    </div>`).join('');
+function toast(msg, type = 'success', dur = 4500) {
+  const el = Object.assign(document.createElement('div'), { className:`toast t-${type}`, textContent:msg });
+  document.getElementById('toast-ct').appendChild(el);
+  setTimeout(() => el.remove(), dur);
 }
 
-function setDot(idx, si, state) {
-  const d = document.getElementById(`td-${idx}-${si}`);
-  const l = document.getElementById(`tl-label-${idx}-${si}`);
-  if (!d) return;
-  d.className = 'tdot ' + state;
-  const col = {done:'#4ade80',active:'#60a5fa',err:'#f87171',pending:'#64748b'}[state];
-  l.style.color = col;
+function hl(obj) {
+  return JSON.stringify(obj, null, 2)
+    .replace(/("[\w_-]+")(?=\s*:)/g, '<span class="j-key">$1</span>')
+    .replace(/:\s*(".*?")/g, (_, v) => `: <span class="j-str">${v}</span>`)
+    .replace(/:\s*(\d+(?:\.\d+)?)/g, (_, v) => `: <span class="j-num">${v}</span>`)
+    .replace(/:\s*(true|false)/g, (_, v) => `: <span class="j-bool">${v}</span>`)
+    .replace(/:\s*(null)/g, `: <span class="j-null">null</span>`);
 }
 
-function fmtJSON(o, depth) {
-  const p = '  '.repeat(depth);
-  const lines = Object.entries(o).map(([k,v]) => {
-    let val;
-    if (Array.isArray(v)) {
-      if (!v.length) val = `<span style="color:#f2cc60">[]</span>`;
-      else if (typeof v[0]==='object') val = `[\n${v.map(x=>`${p}  ${fmtJSON(x,depth+1)}`).join(',\n')}\n${p}]`;
-      else val = `[${v.map(x=>typeof x==='string'?`<span style="color:#a5d6ff">"${x}"</span>`:`<span style="color:#f2cc60">${x}</span>`).join(', ')}]`;
-    } else if (v===null) val=`<span style="color:#ff7b72">null</span>`;
-    else if (typeof v==='boolean') val=`<span style="color:#ff7b72">${v}</span>`;
-    else if (typeof v==='number') val=`<span style="color:#f2cc60">${v}</span>`;
-    else if (typeof v==='object') val=fmtJSON(v,depth+1);
-    else val=`<span style="color:#a5d6ff">"${v}"</span>`;
-    return `${p}<span style="color:#79c0ff">"${k}"</span>: ${val}`;
-  });
-  return `{<br>${lines.join(',<br>')}<br>${'  '.repeat(depth-1)}}`;
+function badge(s) {
+  const m = {
+    CONFIRMED:'green', SHIPPED:'blue', INVOICED:'green', CANCELLED:'gray', PICKED:'blue', PENDING:'gray',
+    available:'green', qc_passed:'green', QUARANTINED:'red', pending_qc:'amber',
+    OPEN:'amber', RESOLVED:'green', CRITICAL:'red', MAJOR:'amber',
+  };
+  return `<span class="badge badge-${m[s]||'gray'}"><span class="badge-dot"></span>${s}</span>`;
 }
 
-function appendLine(idx, lineData) {
-  const term = document.getElementById('term-'+idx);
-  const d = document.createElement('div');
-  const {t,s,method,url,label,body,ok,ms} = lineData;
-  d.className = 'tline';
-  if (t==='blk') { d.innerHTML = '&nbsp;'; }
-  else if (t==='cmt') { d.innerHTML = `<span style="color:#8b949e">${s}</span>`; }
-  else if (t==='inf') { d.innerHTML = `<span style="color:#58a6ff">${s}</span>`; d.className='tline active'; }
-  else if (t==='wrn') { d.innerHTML = `<span style="color:#e3b341">⚠ ${s}</span>`; d.className='tline warn'; }
-  else if (t==='err') { d.innerHTML = `<span style="color:#f85149">✖ ${s}</span>`; d.className='tline err'; }
-  else if (t==='ok')  { d.innerHTML = `<span style="color:#3fb950;font-weight:600">${s}</span>`; d.className='tline done'; }
-  else if (t==='gate') {
-    const c = ok ? '#3fb950' : '#f85149';
-    d.innerHTML = `<span style="color:${c}">  ${s}</span>`;
-    d.className = ok ? 'tline done' : 'tline err';
+function fmt(iso) { return iso ? iso.substring(0,16).replace('T',' ') : '—'; }
+
+function setBtn(id, loading) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.disabled = loading;
+  b.classList.toggle('btn-loading', loading);
+}
+
+function nav(panel, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+  document.querySelectorAll('.sb-nav a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const [mod, pg] = PANELS[panel] || ['AgriSync', panel];
+  document.getElementById('tb-mod').textContent = mod;
+  document.getElementById('tb-pg').textContent = pg;
+  if (panel === 'orders')    loadOrders();
+  if (panel === 'warehouse') loadLots();
+  if (panel === 'exceptions') loadExc();
+  return false;
+}
+
+let _orders = [];
+
+async function loadOrders() {
+  const { ok, data } = await apiFetch('/orders');
+  _orders = ok ? data : [];
+  renderOrders(_orders);
+  renderDashOrders(_orders);
+  document.getElementById('kpi-orders').textContent = _orders.length;
+}
+
+function renderOrders(list) {
+  const tb = document.getElementById('ord-body');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">No orders — press New Order</td></tr>'; return; }
+  tb.innerHTML = list.map(o => `<tr>
+    <td class="mono-id">${o.id}</td><td>${CUST[o.customer_id]||o.customer_id}</td>
+    <td>${PROD[o.product_code]||o.product_code}</td><td>${o.quantity_kg}</td>
+    <td>NT$${o.unit_price}</td><td>NT$${Number(o.total_amount).toLocaleString()}</td>
+    <td>${o.delivery_date}</td><td>${badge(o.status)}</td>
+    <td style="color:var(--muted);font-size:12px">${fmt(o.created_at)}</td>
+  </tr>`).join('');
+}
+
+function filterOrders() {
+  const q = document.getElementById('ord-search').value.toLowerCase();
+  const s = document.getElementById('ord-status').value;
+  renderOrders(_orders.filter(o =>
+    (!q || o.id.toLowerCase().includes(q) || (CUST[o.customer_id]||'').toLowerCase().includes(q)) &&
+    (!s || o.status === s)
+  ));
+}
+
+function renderDashOrders(list) {
+  const tb = document.getElementById('dash-ord');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px">No orders yet</td></tr>'; return; }
+  tb.innerHTML = [...list].reverse().slice(0,5).map(o => `<tr>
+    <td class="mono-id">${o.id}</td><td>${CUST[o.customer_id]||o.customer_id}</td>
+    <td>${PROD[o.product_code]||o.product_code}</td><td>${badge(o.status)}</td>
+  </tr>`).join('');
+}
+
+async function submitOrder() {
+  setBtn('btn-ord', true);
+  const body = {
+    customer_id: document.getElementById('o-cust').value,
+    product_code: document.getElementById('o-prod').value,
+    quantity_kg: parseFloat(document.getElementById('o-qty').value),
+    unit_price: parseFloat(document.getElementById('o-price').value),
+    delivery_date: document.getElementById('o-date').value,
+    line_message_raw: document.getElementById('o-line').value || null,
+  };
+  const { ok, status, data } = await apiFetch('/orders', { method:'POST', body:JSON.stringify(body) });
+  setBtn('btn-ord', false);
+  if (ok) { toast(`Order ${data.order_id} confirmed`, 'success'); closeModal('modal-order'); }
+  else if (status === 409) {
+    toast(`EX-OD-001: Duplicate blocked — ${data.detail?.message||'duplicate order'}`, 'error', 7000);
+    document.getElementById('banner-od').style.display = 'flex';
+    closeModal('modal-order');
+  } else { toast(`Error ${status}: ${JSON.stringify(data.detail||data)}`, 'error'); }
+  await loadOrders();
+  await loadExc();
+}
+
+let _lots = [];
+
+async function loadLots() {
+  const { ok, data } = await apiFetch('/lots');
+  _lots = ok ? data : [];
+  renderLots(_lots);
+  document.getElementById('kpi-lots').textContent = _lots.filter(l => ['available','qc_passed'].includes(l.status)).length;
+}
+
+function renderLots(list) {
+  const tb = document.getElementById('lots-body');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No lots</td></tr>'; return; }
+  tb.innerHTML = list.map(l => `<tr>
+    <td class="mono-id">${l.id}</td><td>${PROD[l.product_code]||l.product_code}</td><td>${l.weight_kg}</td>
+    <td style="font-family:var(--mono);font-size:12px">${l.pesticide_ppm!=null?l.pesticide_ppm:'—'}</td>
+    <td style="font-family:var(--mono);font-size:12px">0.5</td><td>${badge(l.status)}</td>
+    <td style="color:var(--muted);font-size:12px">${fmt(l.created_at)}</td>
+  </tr>`).join('');
+}
+
+async function submitQC() {
+  setBtn('btn-qc', true);
+  const lotId = document.getElementById('qc-lot').value;
+  const body = { lot_id:lotId, pesticide_ppm:parseFloat(document.getElementById('qc-ppm').value), weight_kg:parseFloat(document.getElementById('qc-wt').value), inspector_id:document.getElementById('qc-insp').value };
+  const { ok, data } = await apiFetch(`/lots/${lotId}/quality-checks`, { method:'POST', body:JSON.stringify(body) });
+  setBtn('btn-qc', false);
+  closeModal('modal-qc');
+  if (ok && data.qc_result === 'PASS') { toast(`QC PASS — Lot ${lotId} cleared (${body.pesticide_ppm} ppm)`, 'success'); }
+  else if (ok && data.qc_result === 'FAIL') {
+    toast(`P0 ALARM — EX-WH-002: Lot ${lotId} QUARANTINED!`, 'error', 8000);
+    document.getElementById('banner-wh').style.display = 'flex';
+    document.getElementById('wh-alarm-txt').textContent = `Lot ${lotId}: ${body.pesticide_ppm} ppm > 0.5 ppm limit. SLA: 15 min from ${new Date().toLocaleTimeString()}.`;
+    document.getElementById('banner-exc').style.display = 'flex';
   }
-  else if (t==='req') {
-    const mc = {GET:'#79c0ff',POST:'#3fb950',PATCH:'#e3b341',DELETE:'#f85149'}[method]||'#79c0ff';
-    let h = `<span style="color:${mc};font-weight:600">${method}</span> <span style="color:#a5d6ff">${url}</span>`;
-    if (label) h += ` <span style="color:#8b949e">// ${label}</span>`;
-    if (body)  h += `<br>${fmtJSON(body,1)}`;
-    d.innerHTML = h; d.className='tline active'; d.style.marginBottom='3px';
+  await loadLots();
+  await loadExc();
+}
+
+let _excs = [];
+
+async function loadExc() {
+  const { ok, data } = await apiFetch('/exceptions');
+  _excs = ok ? data : [];
+  renderExc(_excs);
+  renderDashExc(_excs);
+  document.getElementById('kpi-exc').textContent = _excs.filter(e => e.status==='OPEN').length;
+  if (_excs.some(e => e.severity==='CRITICAL' && e.status==='OPEN'))
+    document.getElementById('banner-exc').style.display = 'flex';
+}
+
+function renderExc(list) {
+  const tb = document.getElementById('exc-body');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No exceptions logged</td></tr>'; return; }
+  tb.innerHTML = list.map(e => `<tr>
+    <td class="mono-id">${e.id}</td><td class="mono-id">${e.code}</td><td>${badge(e.severity)}</td>
+    <td style="font-size:12px;max-width:260px">${e.description}</td><td>${badge(e.status)}</td>
+    <td style="color:var(--muted);font-size:12px">${fmt(e.created_at)}</td>
+    <td>${e.status==='OPEN'?`<button class="btn btn-outline btn-sm" onclick="resolveExc('${e.id}')">Resolve</button>`:'—'}</td>
+  </tr>`).join('');
+}
+
+function filterExc() {
+  const sv = document.getElementById('exc-sev').value;
+  const st = document.getElementById('exc-st').value;
+  renderExc(_excs.filter(e => (!sv||e.severity===sv) && (!st||e.status===st)));
+}
+
+async function resolveExc(id) {
+  const { ok } = await apiFetch(`/exceptions/${id}/resolve`, { method:'POST', body:JSON.stringify({ resolved_by:'DEMO_USER', resolution_note:'Resolved via ERP demo UI' }) });
+  toast(ok ? `Exception ${id} resolved` : 'Resolve failed', ok ? 'success' : 'error');
+  await loadExc();
+}
+
+function renderDashExc(list) {
+  const tb = document.getElementById('dash-exc');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px">No exceptions yet</td></tr>'; return; }
+  tb.innerHTML = [...list].reverse().slice(0,5).map(e => `<tr>
+    <td class="mono-id">${e.id}</td><td class="mono-id">${e.code}</td>
+    <td>${badge(e.severity)}</td><td>${badge(e.status)}</td>
+  </tr>`).join('');
+}
+
+async function runParse() {
+  const msg = document.getElementById('ai-msg').value.trim();
+  if (!msg) { toast('Enter a LINE message', 'warn'); return; }
+  setBtn('btn-parse', true);
+  const { ok, data } = await apiFetch('/ai/parse-line', { method:'POST', body:JSON.stringify({ raw_message:msg, customer_id:document.getElementById('ai-cust').value }) });
+  setBtn('btn-parse', false);
+  if (!ok) { toast('AI parse failed', 'error'); return; }
+  document.getElementById('ai-empty').style.display = 'none';
+  document.getElementById('ai-result').style.display = 'block';
+  const conf = data.confidence || 0;
+  const pct = Math.round(conf * 100);
+  document.getElementById('conf-pct').textContent = `${pct}%`;
+  const fill = document.getElementById('conf-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'conf-fill ' + (conf >= 0.90 ? 'cf-high' : conf >= 0.70 ? 'cf-mid' : 'cf-low');
+  document.getElementById('conf-flag').innerHTML = data.needs_human_review
+    ? `<span class="badge badge-amber"><span class="badge-dot"></span>Needs human review (confidence below 0.90)</span>`
+    : `<span class="badge badge-green"><span class="badge-dot"></span>Auto-route eligible (confidence ≥ 0.90)</span>`;
+  document.getElementById('ai-fields').innerHTML = hl(data.parsed_order || {});
+  document.getElementById('ai-raw').innerHTML = hl(data);
+  document.getElementById('kpi-ai').textContent = parseInt(document.getElementById('kpi-ai').textContent||'0') + 1;
+}
+
+async function runDraft() {
+  const orderId = document.getElementById('draft-id').value.trim();
+  if (!orderId) { toast('Enter an order ID', 'warn'); return; }
+  const { ok, data } = await apiFetch('/ai/draft-notification', { method:'POST', body:JSON.stringify({ order_id:orderId, draft_type:document.getElementById('draft-type').value }) });
+  const el = document.getElementById('draft-out');
+  if (ok) { el.style.cssText = 'white-space:pre-wrap;font-size:13px;line-height:1.6;color:var(--text);background:#F8FAFC;padding:12px;border-radius:6px;border:1px solid var(--border)'; el.textContent = data.draft_text; }
+  else { el.textContent = 'Error: ' + JSON.stringify(data); el.style.color = 'var(--danger)'; }
+}
+
+const SC1 = { customer_id:'C-001', product_code:'LA1', quantity_kg:100, unit_price:45, delivery_date:'2026-12-20', line_message_raw:'我要訂美生菜 100公斤，12/20 交貨' };
+const SC2 = { customer_id:'C-001', product_code:'LA1', quantity_kg:50,  unit_price:45, delivery_date:'2026-12-22', line_message_raw:'SC2 dedup test' };
+
+async function sc1Parse() {
+  const v = document.getElementById('res-sc1');
+  v.textContent = '⟳ calling /ai/parse-line…';
+  const { ok, data } = await apiFetch('/ai/parse-line', { method:'POST', body:JSON.stringify({ raw_message:SC1.line_message_raw, customer_id:SC1.customer_id }) });
+  v.innerHTML = ok ? hl(data) : 'Error: ' + JSON.stringify(data);
+  if (ok) toast(`Parse confidence: ${Math.round((data.confidence||0)*100)}%`, data.confidence >= 0.90 ? 'success' : 'warn');
+}
+
+async function sc1Order() {
+  const v = document.getElementById('res-sc1');
+  v.textContent = '⟳ calling POST /orders…';
+  const { ok, status, data } = await apiFetch('/orders', { method:'POST', body:JSON.stringify(SC1) });
+  v.innerHTML = hl(data);
+  if (ok) { toast(`SC1 OK — Order ${data.order_id} CONFIRMED`, 'success'); await loadOrders(); }
+  else toast(`SC1 error ${status}`, 'error');
+}
+
+async function sc2(which) {
+  const v = document.getElementById('res-sc2');
+  v.textContent = `⟳ calling POST /orders (${which} call)…`;
+  const { ok, status, data } = await apiFetch('/orders', { method:'POST', body:JSON.stringify(SC2) });
+  v.innerHTML = hl(data);
+  if (which === 'second' && status === 409) { toast('SC2 — EX-OD-001: Duplicate blocked (HTTP 409)', 'warn', 6000); document.getElementById('banner-od').style.display = 'flex'; }
+  else if (ok) toast(`SC2 — 1st call OK: ${data.order_id}`, 'success');
+  await loadOrders();
+  await loadExc();
+}
+
+async function sc3() {
+  const t0 = performance.now();
+  const v = document.getElementById('res-sc3');
+  v.textContent = '⟳ calling POST /lots/L-2026-1207-001/quality-checks…';
+  const body = { lot_id:'L-2026-1207-001', pesticide_ppm:0.8, weight_kg:498, inspector_id:'QC-01' };
+  const { ok, data } = await apiFetch('/lots/L-2026-1207-001/quality-checks', { method:'POST', body:JSON.stringify(body) });
+  const ms = Math.round(performance.now() - t0);
+  v.innerHTML = hl({ ...data, _response_time_ms:ms });
+  if (ok && data.qc_result === 'FAIL') {
+    toast(`SC3 — EX-WH-002: QUARANTINED in ${ms}ms (< 1000ms target)`, 'error', 8000);
+    document.getElementById('banner-wh').style.display = 'flex';
+    document.getElementById('wh-alarm-txt').textContent = `Lot L-2026-1207-001: 0.8 ppm > 0.5 ppm. Response: ${ms}ms. SLA: 15 min.`;
+    document.getElementById('banner-exc').style.display = 'flex';
   }
-  else if (t==='res') {
-    let h = `<span style="color:#3fb950">◀ ${label}</span>`;
-    if (body) h += `<br>${fmtJSON(body,1)}`;
-    d.innerHTML = h; d.className='tline done'; d.style.marginBottom='3px';
-  }
-  term.appendChild(d);
-  term.scrollTop = term.scrollHeight;
+  await loadLots();
+  await loadExc();
 }
 
-function runScene(idx) {
-  const sc = SCENES[idx];
-  const btn = document.getElementById('run-'+idx);
-  btn.disabled = true;
-  document.getElementById('term-'+idx).innerHTML = '';
-  document.getElementById('ev-'+idx).classList.add('hidden');
-  buildTimeline(idx);
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-ov').forEach(m => m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); }));
 
-  const st = document.getElementById('global-status');
-  st.style.cssText = 'background:#1e3a5f;border-color:#60a5fa;color:#60a5fa;';
-  st.innerHTML = '<span class="pulse-dot" style="background:#60a5fa;animation:blink 1s infinite;"></span> Running…';
-
-  const stepAt = new Set(sc.stepAt);
-  let stepCursor = 0;
-
-  sc.lines.forEach((line, li) => {
-    const delay = (line.ms || 0);
-    const tid = setTimeout(() => {
-      appendLine(idx, line);
-
-      if (sc.stepAt[stepCursor] === li) {
-        if (stepCursor > 0) setDot(idx, stepCursor-1, 'done');
-        const isErr = (line.t==='err' && li > 3);
-        setDot(idx, stepCursor, isErr ? 'err' : 'active');
-        stepCursor++;
-      }
-
-      if (li === sc.lines.length - 1) {
-        sc.steps.forEach((_,si) => {
-          const d = document.getElementById(`td-${idx}-${si}`);
-          if (d && !d.classList.contains('err')) setDot(idx,si,'done');
-        });
-        showEvidence(idx);
-        btn.disabled = false;
-        st.style.cssText = 'background:#14432a;border-color:#4ade80;color:#4ade80;';
-        st.innerHTML = '<span class="pulse-dot" style="background:#4ade80;"></span> Complete';
-      }
-    }, delay);
-    timers[idx].push(tid);
-  });
+async function init() {
+  await checkHealth();
+  await Promise.all([loadLots(), loadOrders(), loadExc()]);
 }
-
-function showEvidence(idx) {
-  const sc = SCENES[idx];
-  const panel = document.getElementById('ev-'+idx);
-  const cont  = document.getElementById('ev-items-'+idx);
-  cont.innerHTML = '';
-  panel.classList.remove('hidden');
-  sc.evidence.forEach((item,i) => {
-    const d = document.createElement('div');
-    d.className = 'evidence-item flex items-start gap-2 bg-black/30 rounded p-2';
-    d.innerHTML = `<span>${item.icon}</span><div><div class="text-white text-xs font-medium">${item.label}</div><div class="text-slate-500 text-xs mono">${item.detail}</div></div>`;
-    cont.appendChild(d);
-    setTimeout(() => d.classList.add('show'), 100 + i*70);
-  });
-}
-
-function resetScene(idx) {
-  timers[idx].forEach(clearTimeout);
-  timers[idx] = [];
-  document.getElementById('term-'+idx).innerHTML = '';
-  document.getElementById('ev-'+idx).classList.add('hidden');
-  document.getElementById('ev-items-'+idx).innerHTML = '';
-  document.getElementById('run-'+idx).disabled = false;
-  buildTimeline(idx);
-  const st = document.getElementById('global-status');
-  st.style.cssText = 'background:#1e293b;border-color:#334155;color:#64748b;';
-  st.innerHTML = '<span class="pulse-dot" style="background:#64748b;"></span> Ready';
-}
-
-function switchScene(idx, btn) {
-  document.querySelectorAll('[id^="scene-"]').forEach(p => p.classList.add('hidden'));
-  document.querySelectorAll('.scenario-tab').forEach(b => { b.classList.remove('active'); b.classList.add('text-slate-400'); });
-  document.getElementById('scene-'+idx).classList.remove('hidden');
-  btn.classList.add('active'); btn.classList.remove('text-slate-400');
-}
-
-// Init
-[0,1,2].forEach(buildScene);
+init();
 </script>
 </body>
 </html>
