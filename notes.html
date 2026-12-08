@@ -218,6 +218,23 @@
       (3) Updated <code class="mono bg-black/30 px-1">index.html</code> — added SDD Report full-width feature card linking to sdd.html.</div>
   </div>
 
+  <!-- Prompt 13 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #13</span>
+      <span class="text-xs text-slate-500 mono">2026-12-09 · Session 5 · Industrial ERP Demo + SDD v1.1</span>
+      <span class="tag-red text-xs px-2 py-1 rounded-full">Final Project</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      "demo should be the real industrial system, like BOM, SAP, LMS, etc. /uiux-pro-max, /ecc, /spot-slop help me to create the demo backend again, adjust the code, plus, push to new repo and vercel as well" + "should we add recall? precision? and it is possible to use MQTT, k8s, grok bot, n8n? plus, add DB ER model into the report, and /open-diagram to draw the flow" + "and check if you put error code, retry mechanism, SIT design &amp; UAT verification design, etc."
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-red-400">Action taken:</strong>
+      (1) <code class="mono bg-black/30 px-1">demo.html</code> full rewrite — industrial ERP App Shell (uiux-pro-max Swiss Minimal, light mode, 5-panel sidebar with SVG icons, real API calls, toast/alarm banners, confidence bar, JSON viewer, performance.now() H3 timing).
+      (2) <code class="mono bg-black/30 px-1">backend/config.py</code> — ECC refactor, all magic numbers extracted (DEDUP_TTL_SECONDS, PESTICIDE_HARD_LIMIT_PPM, AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL, QC_P0_SLA_MINUTES).
+      (3) <code class="mono bg-black/30 px-1">backend/routes/ai.py</code> — added <code class="mono bg-black/30 px-1">_call_claude_with_retry()</code> (exponential backoff 1s→2s→4s, 3 attempts, fallback mock).
+      (4) <code class="mono bg-black/30 px-1">sdd.html</code> updated to v1.1 — §2.5 tech eval (MQTT/k8s/n8n recommended/Grok Bot); §4.3 Mermaid ER diagram (7 tables, PK/FK annotations); §5.5 expanded error codes (8 codes with client action column); §5.6 retry mechanism design (idempotency rules); §6.4 Precision/Recall/F1 metrics with measurement plan; §8.5 SIT (5 integration cases); §8.6 UAT (4 user scenarios with roles/pass criteria). Committed and pushed to GitHub → Vercel auto-deploy triggered.</div>
+  </div>
+
   <!-- Standing Instruction -->
   <div class="card p-5 border border-blue-500/30 bg-blue-900/10">
     <div class="flex items-center gap-2 mb-3">
@@ -615,6 +632,21 @@
       <div class="text-xs text-slate-500 mono">2026-12-09 · Session 4 — Site Updated</div>
       <div class="font-medium text-white mt-1">index.html updated — SDD Report full-width card added · Prompt #12 added to notes</div>
       <div class="text-sm text-slate-400">index.html: new SDD Report card (amber styling, md:col-span-2) linking to sdd.html. Badge updated to 12 Prompts. notes.html: Prompt #12 documented with full action summary.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 5 — ERP Demo Rewrite</div>
+      <div class="font-medium text-white mt-1">demo.html rewritten as industrial ERP App Shell (uiux-pro-max)</div>
+      <div class="text-sm text-slate-400">Light mode Swiss Minimal design, 5-panel sidebar (Dashboard/Orders/Warehouse/AI/Exceptions), real FastAPI API calls, toast notifications, P0 alarm banners, confidence bar, JSON syntax highlighting, performance.now() H3 timing. API base: http://localhost:8000.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 5 — Backend ECC Refactor + Retry</div>
+      <div class="font-medium text-white mt-1">config.py extracted · Claude retry backoff added · ECC magic number cleanup</div>
+      <div class="text-sm text-slate-400">backend/config.py: all constants in one file. routes/ai.py: _call_claude_with_retry() with exponential backoff (1s→2s→4s, max 3 attempts, fallback mock on failure). routes/lots.py + orders.py: import from config.</div>
+    </div>
+    <div class="timeline-item relative pl-6">
+      <div class="text-xs text-slate-500 mono">2026-12-09 · Session 5 — SDD v1.1</div>
+      <div class="font-medium text-white mt-1">sdd.html updated to v1.1 — 6 new sections added</div>
+      <div class="text-sm text-slate-400">§2.5 tech eval (MQTT/k8s/n8n/Grok Bot with Phase recommendations), §4.3 Mermaid ER diagram (7 tables), §5.5 expanded error codes (8 codes + client action), §5.6 retry mechanism design, §6.4 Precision/Recall/F1 metrics with test plan, §8.5 SIT (5 integration cases), §8.6 UAT (4 user scenarios). Version bumped to v1.1, date 2026-12-09.</div>
     </div>
   </div>
 </div>

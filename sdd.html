@@ -227,7 +227,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
     <tr><td class="td-h">AI Agent Service</td><td>LangGraph + Claude claude-sonnet-4-6</td><td>訂單解析、例外草稿、RAG 客服（SC-02）</td><td>M7</td><td><span class="b b-b">MOCK (fallback)</span></td></tr>
     <tr><td class="td-h">PostgreSQL (RDS)</td><td>PostgreSQL 15 + pgvector</td><td>主資料、訂單、Lot、例外、AI 日誌</td><td>M1–M6</td><td><span class="b b-b">MOCK (Python dict)</span></td></tr>
     <tr><td class="td-h">Redis (ElastiCache)</td><td>Redis 7</td><td>防重複 Hash、Session、佇列</td><td>M2, M6</td><td><span class="b b-b">MOCK (Python dict+TTL)</span></td></tr>
-    <tr><td class="td-h">Web Dashboard</td><td>React + Tailwind</td><td>業務、倉管、管理者操作介面</td><td>前端</td><td><span class="b b-y">DEFERRED</span></td></tr>
+    <tr><td class="td-h">Demo Web Dashboard</td><td>Vanilla JS + Tailwind CDN (demo.html)</td><td>業務、倉管、管理者操作介面（App Shell ERP）；生產版本升級為 React + Tailwind</td><td>前端</td><td><span class="b b-b">MOCK (demo.html)</span></td></tr>
   </tbody>
 </table>
 
@@ -247,7 +247,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 <table>
   <thead><tr><th>環境</th><th>部署方式</th><th>說明</th></tr></thead>
   <tbody>
-    <tr><td class="td-h">Demo（期末）</td><td>Local: <code>uvicorn main:app --reload</code><br>靜態: Vercel (demo.html)</td><td>單機執行，無需 Docker；demo.html 展示動畫流程，可選接 local API</td></tr>
+    <tr><td class="td-h">Demo（期末）</td><td>Local: <code>uvicorn main:app --reload --port 8000</code><br>靜態: Vercel (demo.html)</td><td>單機後端 + 靜態前端；demo.html 為 App Shell ERP 操作介面（Dashboard / 訂單 / 倉庫 / AI Agent / 例外），直接呼叫 localhost:8000 API</td></tr>
     <tr><td class="td-h">Production（Phase 2）</td><td>AWS ECS Fargate + RDS PostgreSQL + ElastiCache Redis</td><td>Containerized，auto-scaling，VPC private subnet，所有連線 SSL</td></tr>
   </tbody>
 </table>
@@ -865,7 +865,7 @@ erDiagram
     <tr><td class="td-h">Seed 資料</td><td>backend/state.py 內建</td><td>客戶 C-001（永安超市）、商品 LA1（高麗菜）、Lot L-2026-1207-001</td></tr>
     <tr><td class="td-h">AI 模式</td><td>Mock fallback</td><td>若無 ANTHROPIC_API_KEY 環境變數，返回預設解析結果（confidence=0.94）</td></tr>
     <tr><td class="td-h">Redis 模擬</td><td>Python dict + timestamp</td><td>相同 SHA256 演算法，TTL=60秒</td></tr>
-    <tr><td class="td-h">基礎 URL</td><td><code>http://localhost:8000</code></td><td>Demo.html 可選填寫此 URL 連接 real API</td></tr>
+    <tr><td class="td-h">前端 Demo</td><td>demo.html（Vercel 靜態託管）</td><td>App Shell ERP 介面；const API = 'http://localhost:8000'（需本地啟動後端）</td></tr>
   </tbody>
 </table>
 
