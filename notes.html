@@ -266,6 +266,32 @@
     <div class="text-xs text-slate-500 mt-2">→ <strong class="text-purple-400">Action taken:</strong> See session notes for architecture analysis. SQM→M4 extension, BOM→M1, LMS→Phase 2, Customer Complaint→M6, RabbitMQ recommended for Phase 2+, 8D/5C/CCM added to exception management design, MCP server design for LINE/email/alert, Vector DB (pgvector/Qdrant) for RAG FR-AI-01, Graph DB (Neo4j) for supply chain traceability. All findings pending SDD/SA integration.</div>
   </div>
 
+  <!-- Prompt 16 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #16</span>
+      <span class="text-xs text-slate-500 mono">2026-12-13 · Session 7 · Full Production Project Build</span>
+      <span class="tag-green text-xs px-2 py-1 rounded-full">Build</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      "could you based on current sa, sd, remake the backend-frontend-db, ai agent, line, finance(line) payment, using python, and industrial tech stack to develop the project in /Users/caipeishan/startupAPP/ArgiSync (use /src, /test, etc. project architecture...git every version, research online to find the suit for the topic front-end free bootstrap template...also integrate line, email, and line payment.), create in docker or anaconda"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-green-400">Action taken:</strong> Scaffolded full AgriSync v2.0 at /Users/caipeishan/startupAPP/ArgiSync. 52 files, git commit 2442203. Stack: FastAPI + SQLAlchemy async + PostgreSQL/pgvector + Redis + LangGraph N1-N6 (Claude Haiku) + LINE Bot SDK v3 (LIFF + chatbot) + LINE Pay v3 + SMTP email + Bootstrap 5 (custom AgriSync theme). Docker Compose: pgvector/pg16 + redis + backend + nginx. 5 frontend pages: dashboard, orders, lots/QC, exceptions, order-confirm (LIFF). To run: cp .env.example .env → fill keys → docker compose up.</div>
+  </div>
+
+  <!-- Prompt 17 -->
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="tag-blue text-xs px-2 py-1 rounded-full font-medium">PROMPT #17</span>
+      <span class="text-xs text-slate-500 mono">2026-12-13 · Session 7 · LINE Integration Decision</span>
+      <span class="tag-yellow text-xs px-2 py-1 rounded-full">Architecture</span>
+    </div>
+    <div class="prompt-block p-4 text-sm text-slate-300 leading-relaxed">
+      "I think maybe just make web, and I'll put it on LINE official account, so the customer can use web to order, or do you think related to SA mentioned, would it be hard to also having order in line chat, or is this possible to implement?"
+    </div>
+    <div class="text-xs text-slate-500 mt-2">→ <strong class="text-yellow-400">Decision:</strong> LIFF approach — same web frontend opens inside LINE chat via LIFF SDK. liff.getProfile() provides LINE user identity automatically. LINE Bot handles notifications only (order confirmation, QC alerts). Full chatbot NLP ordering (N1-N6 LangGraph) also implemented in order-confirm.html. LIFF ID registered in LINE Developers console → set in order-confirm.html JS.</div>
+  </div>
+
   <!-- Standing Instruction -->
   <div class="card p-5 border border-blue-500/30 bg-blue-900/10">
     <div class="flex items-center gap-2 mb-3">
