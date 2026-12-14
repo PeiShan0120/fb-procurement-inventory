@@ -71,6 +71,23 @@ def _build_prompt(customer_id: str, customer_name: str, message: str) -> str:
 }}"""
 
 
+def parse_message_core(customer_id: str, raw_message: str) -> dict:
+    """Shared parsing logic used by both /ai/parse-line and LINE webhook."""
+    customer = state.customers.get(customer_id)
+    customer_name = customer["name"] if customer else customer_id
+    key = _cache_key(customer_id, raw_message)
+    parsed = _cache_get(key)
+    if not parsed:
+        client = _get_client()
+        if client and settings.ANTHROPIC_API_KEY:
+            prompt = _build_prompt(customer_id, customer_name, raw_message)
+            parsed = _call_claude_with_retry(client, prompt, raw_message)
+        else:
+            parsed = _mock_parse(raw_message)
+        _cache_set(key, parsed)
+    return parsed
+
+
 @router.post("/parse-line")
 def parse_line_message(body: AIParseRequest):
     customer = state.customers.get(body.customer_id)
@@ -78,20 +95,9 @@ def parse_line_message(body: AIParseRequest):
         raise HTTPException(status_code=404, detail="Customer not found")
 
     log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
-    from_cache = False
-
-    key = _cache_key(body.customer_id, body.raw_message)
-    parsed = _cache_get(key)
-    if parsed:
-        from_cache = True
-    else:
-        client = _get_client()
-        if client and settings.ANTHROPIC_API_KEY:
-            prompt = _build_prompt(body.customer_id, customer["name"], body.raw_message)
-            parsed = _call_claude_with_retry(client, prompt, body.raw_message)
-        else:
-            parsed = _mock_parse(body.raw_message)
-        _cache_set(key, parsed)
+    cache_hit_before = _cache_get(_cache_key(body.customer_id, body.raw_message)) is not None
+    parsed = parse_message_core(body.customer_id, body.raw_message)
+    from_cache = cache_hit_before
 
     confidence = parsed.get("confidence", 0.0)
     needs_human = confidence < AI_CONFIDENCE_THRESHOLD

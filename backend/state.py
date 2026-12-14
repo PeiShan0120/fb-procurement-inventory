@@ -9,6 +9,7 @@ customers = {
         "credit_limit": 500000,
         "credit_used": 120000,
         "status": "active",
+        "line_user_id": None,  # Set to real LINE userId from Developer Console
     },
     "C-002": {
         "id": "C-002",
@@ -16,6 +17,7 @@ customers = {
         "credit_limit": 800000,
         "credit_used": 50000,
         "status": "active",
+        "line_user_id": None,
     },
     "C-003": {
         "id": "C-003",
@@ -23,6 +25,7 @@ customers = {
         "credit_limit": 300000,
         "credit_used": 80000,
         "status": "active",
+        "line_user_id": None,
     },
 }
 

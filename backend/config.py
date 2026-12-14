@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     # Set a strong random string in production — empty disables auth (dev only)
     API_KEY: str = ""
+    # LINE Messaging API — set in Railway env vars
+    LINE_CHANNEL_SECRET: str = ""
+    LINE_CHANNEL_ACCESS_TOKEN: str = ""
 
     model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 

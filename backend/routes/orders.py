@@ -143,6 +143,16 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
 
     db.persist_order(order)
 
+    # Push LINE notification if customer has a bound LINE user ID
+    customer = state.customers.get(order["customer_id"])
+    line_uid = customer.get("line_user_id") if customer else None
+    if line_uid:
+        from services.line_notify import notify_order_status
+        notify_order_status(
+            line_uid, order_id, body.status,
+            order["product_code"], order["quantity_kg"],
+        )
+
     return _envelope({
         "order_id": order_id,
         "status": body.status,

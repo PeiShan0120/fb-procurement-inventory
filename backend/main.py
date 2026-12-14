@@ -10,6 +10,7 @@ from routes.ai import router as ai_router
 from routes.exceptions import router as exceptions_router
 from routes.products import router as products_router
 from routes.mcp import router as mcp_router
+from routes.line_webhook import router as line_router
 import state
 import database as db
 
@@ -79,7 +80,7 @@ app.add_middleware(
 async def api_key_auth(request: Request, call_next):
     """Reject requests missing X-API-Key when API_KEY is configured."""
     if settings.API_KEY:
-        skip_paths = {"/health", "/", "/docs", "/openapi.json", "/redoc"}
+        skip_paths = {"/health", "/", "/docs", "/openapi.json", "/redoc", "/webhook/line"}
         if request.url.path not in skip_paths:
             key = request.headers.get("X-API-Key", "")
             if key != settings.API_KEY:
@@ -107,6 +108,7 @@ app.include_router(ai_router)
 app.include_router(exceptions_router)
 app.include_router(products_router)
 app.include_router(mcp_router)
+app.include_router(line_router)
 
 
 @app.get("/health")
@@ -147,6 +149,7 @@ def root():
             "exceptions": "GET /exceptions  GET /exceptions/{id}  POST /exceptions/{id}/resolve  POST /exceptions/{id}/8d-report  GET /exceptions/{id}/8d-report",
             "products": "GET /products  GET /products/{code}  GET /products/{code}/bom  GET /products/suppliers/scores  GET /products/suppliers/{id}/score",
             "mcp": "GET /mcp/tools/list  POST /mcp/tools/call  GET /mcp/resources",
+            "line": "POST /webhook/line  (LINE Messaging API webhook — no auth required)",
         },
     }
 

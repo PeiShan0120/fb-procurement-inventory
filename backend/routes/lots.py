@@ -52,6 +52,20 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
         state.exceptions[exc_id] = exc
         db.persist_lot(lot)
         db.persist_exception(exc)
+
+        # Notify affected customers via LINE
+        from services.line_notify import notify_qc_fail
+        notified_customers = set()
+        for oid in affected_orders:
+            order = state.orders.get(oid)
+            if not order:
+                continue
+            customer = state.customers.get(order["customer_id"])
+            line_uid = customer.get("line_user_id") if customer else None
+            if line_uid and order["customer_id"] not in notified_customers:
+                notify_qc_fail(line_uid, oid, body.pesticide_ppm)
+                notified_customers.add(order["customer_id"])
+
         return _envelope({
             "lot_id": lot_id,
             "qc_result": "FAIL",
