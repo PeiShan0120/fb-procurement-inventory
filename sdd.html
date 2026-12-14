@@ -8,45 +8,47 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 <script>window.addEventListener('DOMContentLoaded',function(){mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#dbeafe',primaryTextColor:'#1a1a2e',primaryBorderColor:'#1a365d',lineColor:'#1a365d',secondaryColor:'#f0fdf4',tertiaryColor:'#f7fafc',edgeLabelBackground:'#ffffff',fontFamily:"'Noto Sans TC',sans-serif",fontSize:'11px'}});});</script>
 <style>
-@page { size: A4; margin: 25mm 22mm 22mm 25mm; }
+@page { size: A4; margin: 18mm 16mm 18mm 18mm; }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Noto Serif TC','Times New Roman','宋體',serif;font-size:10pt;color:#1a1a2e;line-height:1.8;background:#fff;max-width:900px;margin:0 auto;padding:20px 32px;}
+body{font-family:'Noto Serif TC','Times New Roman','宋體',serif;font-size:9.5pt;color:#1a1a2e;line-height:1.7;background:#fff;max-width:900px;margin:0 auto;padding:16px 24px;}
 h1{font-family:'Noto Sans TC',sans-serif;font-size:26pt;font-weight:700;color:#1a365d;line-height:1.3;}
-h2{font-family:'Noto Sans TC',sans-serif;font-size:14pt;font-weight:700;color:#1a365d;border-bottom:2.5px solid #1a365d;padding-bottom:5px;margin:2em 0 0.8em 0;page-break-after:avoid;}
-h3{font-family:'Noto Sans TC',sans-serif;font-size:11.5pt;font-weight:600;color:#1a365d;margin:1.4em 0 0.5em 0;page-break-after:avoid;}
-h4{font-family:'Noto Sans TC',sans-serif;font-size:10.5pt;font-weight:600;color:#2d4a7a;margin:1em 0 0.3em 0;}
-p{margin:0.5em 0;}
-ul,ol{margin:0.4em 0 0.4em 1.6em;}
-li{margin:0.2em 0;}
+h2{font-family:'Noto Sans TC',sans-serif;font-size:13.5pt;font-weight:700;color:#1a365d;border-bottom:2.5px solid #1a365d;padding-bottom:4px;margin:1.5em 0 0.5em 0;page-break-after:avoid;}
+h3{font-family:'Noto Sans TC',sans-serif;font-size:11pt;font-weight:600;color:#1a365d;margin:1.1em 0 0.35em 0;page-break-after:avoid;}
+h4{font-family:'Noto Sans TC',sans-serif;font-size:10pt;font-weight:600;color:#2d4a7a;margin:0.8em 0 0.2em 0;break-after:avoid;page-break-after:avoid;}
+p{margin:0.3em 0;}
+ul,ol{margin:0.3em 0 0.3em 1.4em;}
+li{margin:0.1em 0;}
 /* Cover */
-.cover{text-align:center;padding:60px 0 50px 0;page-break-after:always;border-bottom:1px solid #e2e8f0;margin-bottom:0;}
-.cover-tag{font-family:'Noto Sans TC',sans-serif;font-size:11pt;color:#718096;letter-spacing:2px;margin-bottom:16px;}
-.cover-line{width:60px;height:3px;background:#1a365d;margin:24px auto;}
-.cover-subtitle{font-size:13pt;color:#4a5568;margin-bottom:8px;}
-.cover-desc{font-size:9.5pt;color:#718096;max-width:400px;margin:0 auto 32px;}
-.cover-meta{font-family:'Noto Sans TC',sans-serif;font-size:9.5pt;color:#4a5568;line-height:2.2;}
+.cover{text-align:center;padding:36px 0 24px 0;border-bottom:1px solid #e2e8f0;margin-bottom:0;}
+.cover-tag{font-family:'Noto Sans TC',sans-serif;font-size:10.5pt;color:#718096;letter-spacing:2px;margin-bottom:12px;}
+.cover-line{width:60px;height:3px;background:#1a365d;margin:16px auto;}
+.cover-subtitle{font-size:12.5pt;color:#4a5568;margin-bottom:6px;}
+.cover-desc{font-size:9pt;color:#718096;max-width:400px;margin:0 auto 18px;}
+.cover-meta{font-family:'Noto Sans TC',sans-serif;font-size:9pt;color:#4a5568;line-height:1.9;}
 /* Doc meta table */
-.doc-meta{border:1px solid #cbd5e0;margin:1.5em 0;page-break-inside:avoid;}
+.doc-meta{border:1px solid #cbd5e0;margin:1em 0;page-break-inside:avoid;}
 .doc-meta table{width:100%;border-collapse:collapse;}
-.doc-meta .lbl{background:#1a365d;color:#fff;font-family:'Noto Sans TC',sans-serif;font-size:8.5pt;font-weight:600;padding:6px 10px;width:30%;}
-.doc-meta td{border:1px solid #cbd5e0;padding:6px 10px;font-size:9pt;}
+.doc-meta .lbl{background:#1a365d;color:#fff;font-family:'Noto Sans TC',sans-serif;font-size:8pt;font-weight:600;padding:5px 8px;width:28%;}
+.doc-meta td{border:1px solid #cbd5e0;padding:5px 8px;font-size:8.5pt;}
 /* Tables */
-table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:0.8em 0;page-break-inside:avoid;}
-thead th{background:#1a365d;color:#fff;padding:6px 8px;text-align:left;font-family:'Noto Sans TC',sans-serif;font-weight:600;font-size:8pt;}
-td{border:1px solid #e2e8f0;padding:5px 8px;vertical-align:top;line-height:1.6;}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:0.8em 0;}
+thead{display:table-header-group;}
+tr{break-inside:avoid;page-break-inside:avoid;}
+thead th{background:#1a365d;color:#fff;padding:5px 7px;text-align:left;font-family:'Noto Sans TC',sans-serif;font-weight:600;font-size:7.5pt;}
+td{border:1px solid #e2e8f0;padding:4px 7px;vertical-align:top;line-height:1.55;}
 tr:nth-child(even) td{background:#f8fafc;}
 .td-h{background:#edf2f7;font-weight:600;font-family:'Noto Sans TC',sans-serif;font-size:8pt;color:#2d3748;}
 /* Callouts */
-.hyp{background:#ebf4ff;border-left:4px solid #3182ce;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.hyp{background:#ebf4ff;border-left:4px solid #3182ce;padding:8px 11px;margin:7px 0;font-size:9pt;break-inside:avoid;page-break-inside:avoid;}
 .hyp strong{color:#2b6cb0;font-family:'Noto Sans TC',sans-serif;}
-.evd{background:#f0fff4;border-left:4px solid #38a169;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
+.evd{background:#f0fff4;border-left:4px solid #38a169;padding:8px 11px;margin:7px 0;font-size:9pt;break-inside:avoid;page-break-inside:avoid;}
 .evd strong{color:#276749;font-family:'Noto Sans TC',sans-serif;}
-.warn{background:#fffbeb;border-left:4px solid #d69e2e;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
-.crit{background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;margin:10px 0;font-size:9.5pt;page-break-inside:avoid;}
-.scope{background:#f7fafc;border:1px solid #cbd5e0;padding:10px 14px;margin:10px 0;font-size:9.5pt;}
+.warn{background:#fffbeb;border-left:4px solid #d69e2e;padding:8px 11px;margin:7px 0;font-size:9pt;break-inside:avoid;page-break-inside:avoid;}
+.crit{background:#fff5f5;border-left:4px solid #e53e3e;padding:8px 11px;margin:7px 0;font-size:9pt;break-inside:avoid;page-break-inside:avoid;}
+.scope{background:#f7fafc;border:1px solid #cbd5e0;padding:8px 11px;margin:7px 0;font-size:9pt;break-inside:avoid;page-break-inside:avoid;}
 /* Code */
 code{font-family:'JetBrains Mono','Courier New',monospace;font-size:7.5pt;background:#f0f4f8;border:1px solid #e2e8f0;padding:1px 4px;border-radius:2px;}
-pre{background:#1a202c;color:#e2e8f0;border:1px solid #2d3748;padding:12px 14px;font-size:7.5pt;font-family:'JetBrains Mono',monospace;line-height:1.6;page-break-inside:avoid;overflow-x:auto;margin:0.8em 0;}
+pre{background:#1a202c;color:#e2e8f0;border:1px solid #2d3748;padding:9px 12px;font-size:7.5pt;font-family:'JetBrains Mono',monospace;line-height:1.55;break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid;overflow-x:auto;margin:0.5em 0;}
 pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{color:#fbd38d;}
 /* Traceability */
 .trace{font-size:8pt;color:#718096;margin-top:5px;font-family:'Noto Sans TC',sans-serif;font-style:italic;}
@@ -56,14 +58,16 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 .b-g{background:#c6f6d5;color:#22543d;} .b-b{background:#bee3f8;color:#1a365d;}
 .b-y{background:#fefcbf;color:#744210;} .b-r{background:#fed7d7;color:#742a2a;}
 .b-gr{background:#e2e8f0;color:#4a5568;}
+/* Mermaid diagram */
+.mermaid{break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid;}
 /* Page breaks */
 .pb{page-break-before:always;}
 .section{margin-bottom:1em;}
 /* FR blocks */
-.fr-block{border:1px solid #e2e8f0;border-left:4px solid #3182ce;padding:12px 14px;margin:12px 0;page-break-inside:avoid;}
+.fr-block{border:1px solid #e2e8f0;border-left:4px solid #3182ce;padding:10px 12px;margin:8px 0;break-inside:avoid;page-break-inside:avoid;}
 .fr-block h4{color:#1a365d;margin:0 0 6px 0;}
 /* TOC */
-.toc-entry{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd5e0;font-size:9.5pt;}
+.toc-entry{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dotted #cbd5e0;font-size:9pt;}
 .toc-h2{font-weight:700;font-family:'Noto Sans TC',sans-serif;margin-top:8px;}
 .toc-h3{padding-left:20px;color:#4a5568;}
 /* No-print toolbar */
@@ -73,9 +77,12 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 @media print{
   .toolbar{display:none!important;}
   body{padding:0;}
-  .cover{padding:30mm 0 25mm 0;}
-  h2{page-break-after:avoid;}
-  .fr-block,.hyp,.evd,.warn,.crit{page-break-inside:avoid;}
+  .cover{padding:10mm 0 8mm 0;}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid;}
+  .fr-block,.hyp,.evd,.warn,.crit,.scope{break-inside:avoid;page-break-inside:avoid;}
+  .mermaid,pre{break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid;}
+  tr{break-inside:avoid;page-break-inside:avoid;}
+  thead{display:table-header-group;}
 }
 </style>
 </head>
@@ -93,18 +100,18 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <div class="cover-subtitle">系統設計規格書 (SDD)</div>
   <div class="cover-desc">B2B 接單、收貨、品質、分裝、庫存、出貨與輕量結算<br>AI 工作流程 · 異常處理 · 測試設計 · 需求追溯</div>
   <div class="cover-meta">
-    文件編號：SD-C14-SDD<br>
-    版本：1.3　｜　日期：2026-12-09<br>
+    課程：生成式 AI 系統設計與實務<br>
     基於：期中作業 Case14_SA_v1.0<br>
-    撰寫者：蔡佩珊、楊淩瀚、洪翰文、彭甫詔<br>
-    課程：生成式 AI 系統設計與實務
+    文件編號：SD-C14-SDD<br>
+    版本：1.4　｜　日期：2026-12-13<br>
+    撰寫者：(I 組) 蔡佩珊、楊淩瀚、洪翰文、彭甫詔
   </div>
 </div>
 
 <!-- ========= DOC META ========= -->
 <div class="doc-meta">
   <table>
-    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.1</td></tr>
+    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.4</td></tr>
     <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-09</td></tr>
     <tr><td class="lbl">狀態碼說明</td><td colspan="3"><span class="b b-g">DESIGNED</span> 已設計可實作　<span class="b b-b">MOCK</span> Demo 以模擬資料呈現　<span class="b b-y">DEFERRED</span> 延後至 Phase 2　<span class="b b-r">OUT-OF-SCOPE</span> 本案排除</td></tr>
     <tr><td class="lbl">追溯方式</td><td colspan="3">FR / BN / UC / AC 編號沿用 SA-C14-SRS §5–§9。設計決策以 ADR-NN 標記。測試案例以 TC-NN 標記。</td></tr>
@@ -112,35 +119,79 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 </div>
 
 <!-- ========= TOC ========= -->
+<div class="pb"></div>
 <h2>目錄</h2>
 <div>
-  <div class="toc-entry toc-h2"><span>1　MVP 範圍界定與設計假設</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>1.1 範圍裁減</span></div>
-  <div class="toc-entry toc-h3"><span>1.2 設計假設 H1–H3</span></div>
-  <div class="toc-entry toc-h3"><span>1.3 交付可行性聲明</span></div>
-  <div class="toc-entry toc-h2"><span>2　系統架構設計</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>2.1 C4 Level 1 Context</span></div>
-  <div class="toc-entry toc-h3"><span>2.2 C4 Level 2 Container</span></div>
-  <div class="toc-entry toc-h3"><span>2.3 技術選型決策 (ADR)</span></div>
-  <div class="toc-entry toc-h3"><span>2.4 部署架構</span></div>
-  <div class="toc-entry toc-h3"><span>2.5 延伸技術評估 (MQTT / k8s / n8n / Grok Bot)</span></div>
-  <div class="toc-entry toc-h2"><span>3　模組詳細設計</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>3.1 M2 接單模組</span></div>
-  <div class="toc-entry toc-h3"><span>3.2 M4 收貨品質模組</span></div>
-  <div class="toc-entry toc-h3"><span>3.3 M6 例外處理模組</span></div>
-  <div class="toc-entry toc-h3"><span>3.4 M7 AI 服務模組</span></div>
-  <div class="toc-entry toc-h2"><span>4　資料庫設計</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>4.3 ER 實體關聯圖</span></div>
-  <div class="toc-entry toc-h2"><span>5　API 設計規格</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>5.6 重試機制設計</span></div>
-  <div class="toc-entry toc-h2"><span>6　AI 工作流程設計</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>6.4 AI 解析精準度指標 (Precision / Recall)</span></div>
-  <div class="toc-entry toc-h2"><span>7　異常處理設計</span><span>—</span></div>
-  <div class="toc-entry toc-h2"><span>8　測試設計</span><span>—</span></div>
-  <div class="toc-entry toc-h3"><span>8.5 SIT 系統整合測試設計</span></div>
-  <div class="toc-entry toc-h3"><span>8.6 UAT 使用者驗收測試設計</span></div>
-  <div class="toc-entry toc-h2"><span>9　驗收標準彙整</span><span>—</span></div>
-  <div class="toc-entry toc-h2"><span>10　需求追溯矩陣</span><span>—</span></div>
+  <div class="toc-entry toc-h2"><span>1　MVP 範圍界定與設計假設</span></div>
+  <div class="toc-entry toc-h3"><span>1.1　範圍裁減</span></div>
+  <div class="toc-entry toc-h3"><span>1.2　設計假設 H1–H3</span></div>
+  <div class="toc-entry toc-h3"><span>1.3　交付可行性聲明</span></div>
+  <div class="toc-entry toc-h2"><span>2　系統架構設計</span></div>
+  <div class="toc-entry toc-h3"><span>2.1　C4 Level 1 — System Context</span></div>
+  <div class="toc-entry toc-h3"><span>2.2　C4 Level 2 — Container Diagram</span></div>
+  <div class="toc-entry toc-h3"><span>2.3　技術選型決策 (ADR)</span></div>
+  <div class="toc-entry toc-h3"><span>2.4　部署架構</span></div>
+  <div class="toc-entry toc-h3"><span>2.5　延伸技術評估 (MQTT / k8s / n8n / Grok Bot)</span></div>
+  <div class="toc-entry toc-h2"><span>3　模組詳細設計</span></div>
+  <div class="toc-entry toc-h3"><span>3.1　M2 接單模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.2　M4 收貨品質模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.3　M6 例外處理模組</span></div>
+  <div class="toc-entry toc-h3"><span>3.4　M7 AI 服務模組（LangGraph）</span></div>
+  <div class="toc-entry toc-h2"><span>4　資料庫設計</span></div>
+  <div class="toc-entry toc-h3"><span>4.1　主要資料表設計</span></div>
+  <div class="toc-entry toc-h3"><span>4.2　索引策略</span></div>
+  <div class="toc-entry toc-h3"><span>4.3　ER 實體關聯圖</span></div>
+  <div class="toc-entry toc-h2"><span>5　API 設計規格</span></div>
+  <div class="toc-entry toc-h3"><span>5.1　設計原則</span></div>
+  <div class="toc-entry toc-h3"><span>5.2　接單模組 API（M2）</span></div>
+  <div class="toc-entry toc-h3"><span>5.3　收貨品質 API（M4）</span></div>
+  <div class="toc-entry toc-h3"><span>5.4　例外與 AI API</span></div>
+  <div class="toc-entry toc-h3"><span>5.5　標準錯誤碼</span></div>
+  <div class="toc-entry toc-h3"><span>5.6　重試機制設計</span></div>
+  <div class="toc-entry toc-h2"><span>6　AI 工作流程設計</span></div>
+  <div class="toc-entry toc-h3"><span>6.1　LangGraph 訂單解析流程</span></div>
+  <div class="toc-entry toc-h3"><span>6.2　訂單解析 Prompt 範本</span></div>
+  <div class="toc-entry toc-h3"><span>6.3　Confidence Score 計算說明</span></div>
+  <div class="toc-entry toc-h3"><span>6.4　AI 解析精準度指標 (Precision / Recall)</span></div>
+  <div class="toc-entry toc-h2"><span>7　異常處理設計</span></div>
+  <div class="toc-entry toc-h3"><span>7.1　EX-OD-001 重複訂單處理</span></div>
+  <div class="toc-entry toc-h3"><span>7.2　EX-WH-002 食安品檢失敗</span></div>
+  <div class="toc-entry toc-h2"><span>8　測試設計</span></div>
+  <div class="toc-entry toc-h3"><span>8.1　測試環境設定</span></div>
+  <div class="toc-entry toc-h3"><span>8.2　TC-01 正常業務流程</span></div>
+  <div class="toc-entry toc-h3"><span>8.3　TC-02 EX-OD-001 重複訂單偵測</span></div>
+  <div class="toc-entry toc-h3"><span>8.4　TC-03 EX-WH-002 食安隔離流程</span></div>
+  <div class="toc-entry toc-h3"><span>8.5　SIT — 系統整合測試設計</span></div>
+  <div class="toc-entry toc-h3"><span>8.6　UAT — 使用者驗收測試設計</span></div>
+  <div class="toc-entry toc-h2"><span>9　驗收標準彙整</span></div>
+  <div class="toc-entry toc-h3"><span>9.1　MVP 簽核關卡</span></div>
+  <div class="toc-entry toc-h2"><span>10　需求追溯矩陣</span></div>
+  <div class="toc-entry toc-h3"><span>10.1　非功能需求設計對應</span></div>
+  <div class="toc-entry toc-h2"><span>11　國際法規遵循與 KPI 框架</span></div>
+  <div class="toc-entry toc-h3"><span>11.1　食品安全與追溯法規</span></div>
+  <div class="toc-entry toc-h3"><span>11.2　進出口法規</span></div>
+  <div class="toc-entry toc-h3"><span>11.3　AI 治理法規</span></div>
+  <div class="toc-entry toc-h3"><span>11.4　ESG 報告框架</span></div>
+  <div class="toc-entry toc-h3"><span>11.5　智慧製造與冷鏈法規</span></div>
+  <div class="toc-entry toc-h3"><span>11.6　AI 代理與業務流程 KPI 框架</span></div>
+  <div class="toc-entry toc-h3"><span>11.7　合規摘要與執行時程</span></div>
+  <div class="toc-entry toc-h2"><span>12　MCP 整合架構（Model Context Protocol）</span></div>
+  <div class="toc-entry toc-h3"><span>12.1　MCP 伺服器架構</span></div>
+  <div class="toc-entry toc-h3"><span>12.2　MCP 工具清單（v1.3）</span></div>
+  <div class="toc-entry toc-h3"><span>12.3　MCP 資源端點</span></div>
+  <div class="toc-entry toc-h3"><span>12.4　MCP 通知流程（LINE / Email / Alert）</span></div>
+  <div class="toc-entry toc-h3"><span>12.5　Phase 路線圖</span></div>
+  <div class="toc-entry toc-h2"><span>13　架構決策記錄（ADR-06 ~ ADR-08）</span></div>
+  <div class="toc-entry toc-h2"><span>14　品質改善工具、BOM 與 SQM 模組設計</span></div>
+  <div class="toc-entry toc-h3"><span>14.1　食品品質問題解決方法論（8D / 5 Whys / CCM）</span></div>
+  <div class="toc-entry toc-h3"><span>14.2　BOM 模組設計（Bill of Materials）</span></div>
+  <div class="toc-entry toc-h3"><span>14.3　SQM 模組設計（Supplier Quality Management）</span></div>
+  <div class="toc-entry toc-h2"><span>15　系統版本控制（GitHub + CI/CD）</span></div>
+  <div class="toc-entry toc-h3"><span>15.1　Repository 資訊</span></div>
+  <div class="toc-entry toc-h3"><span>15.2　文件版本歷程</span></div>
+  <div class="toc-entry toc-h3"><span>15.3　Branching 與 CI/CD 流程</span></div>
+  <div class="toc-entry toc-h3"><span>15.4　Conventional Commits 規範</span></div>
+  <div class="toc-entry toc-h3"><span>15.5　後端 API 版本策略</span></div>
 </div>
 
 <!-- ========= CHAPTER 1 ========= -->
@@ -499,6 +550,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   </tbody>
 </table>
 
+<div class="pb"></div>
 <h3>4.3　ER 實體關聯圖</h3>
 <p>以下 ERD 呈現 SC-01 核心資料表的主外鍵關係，<code>ai_logs</code> 為審計日誌（無外鍵約束，以 input_hash 追溯來源訂單）。</p>
 <div class="mermaid" style="background:#f7fafc;border:1px solid #e2e8f0;padding:16px;font-size:9pt;overflow-x:auto;margin:0.8em 0;">
@@ -1142,93 +1194,6 @@ erDiagram
   </tbody>
 </table>
 
-<!-- ========= CHAPTER 12 — MCP ========= -->
-<h2 id="ch12">12　MCP 整合架構（Model Context Protocol）</h2>
-<p>AgriSync 實作 Anthropic MCP 協定，讓 Claude 以標準化工具介面讀取系統資料並驅動 LINE/Email/Alert 通知——所有輸出仍為 DRAFT，須人工確認後才能執行，確保 AI guardrail 貫穿 MCP 層。</p>
-
-<h3>12.1　MCP 伺服器架構</h3>
-<pre><span class="c">┌─────────────────────────────────────────────────────────────┐
-│                    Claude AI Agent                          │
-│  Uses MCP tools to read data + draft actions                │
-└────────────────────┬────────────────────────────────────────┘
-                     │  MCP Protocol (HTTP JSON-RPC)
-                     ▼
-┌─────────────────────────────────────────────────────────────┐
-│          AgriSync MCP Server  GET /mcp/tools/list           │
-│                               POST /mcp/tools/call          │
-│                               GET /mcp/resources            │
-├─────────────────┬───────────────────┬───────────────────────┤
-│  agrisync.*     │  line.*           │  email.*  alert.*     │
-│  Read tools     │  LINE Bot DRAFT   │  Email/Alert DRAFT    │
-│  (no approval)  │  (human approval) │  (human approval)     │
-└────────┬────────┴─────────┬─────────┴───────────┬───────────┘
-         │                  │                      │
-         ▼                  ▼                      ▼
-   FastAPI State      LINE Bot API           SMTP/SendGrid
-   (orders/lots/      (Phase 2: real         (Phase 2: real
-    exceptions)        dispatch)              dispatch)
-</span></pre>
-
-<h3>12.2　MCP 工具清單（v1.3）</h3>
-<table>
-  <thead><tr><th>工具名稱</th><th>分類</th><th>說明</th><th>需人工確認</th></tr></thead>
-  <tbody>
-    <tr><td class="td-h"><code>agrisync.get_order</code></td><td>Read</td><td>依 order_id 取得訂單詳情（狀態、品項、數量、交期）</td><td>否</td></tr>
-    <tr><td class="td-h"><code>agrisync.list_exceptions</code></td><td>Read</td><td>列出例外清單，可依嚴重度篩選（CRITICAL/HIGH/MEDIUM）</td><td>否</td></tr>
-    <tr><td class="td-h"><code>agrisync.get_lot</code></td><td>Read</td><td>取得批次詳情（農藥 PPM、重量、QC 狀態、供應商）</td><td>否</td></tr>
-    <tr><td class="td-h"><code>agrisync.get_supplier_score</code></td><td>Read</td><td>取得 SQM 供應商品質計分卡（QC 合格率、MRL 合規率、交貨準確率）</td><td>否</td></tr>
-    <tr><td class="td-h"><code>line.send_message</code></td><td>Action</td><td>DRAFT：向客戶發送 LINE 訊息（確認/拒絕/召回/警報）</td><td><b>是</b></td></tr>
-    <tr><td class="td-h"><code>email.send</code></td><td>Action</td><td>DRAFT：發送 Email 通知（訂單確認/QC報告/召回通知/TFDA月報）</td><td><b>是</b></td></tr>
-    <tr><td class="td-h"><code>alert.dispatch</code></td><td>Action</td><td>DRAFT：觸發 P0/P1/P2 警報鏈（ERP橫幅 + LINE + Email）</td><td><b>是</b></td></tr>
-  </tbody>
-</table>
-
-<h3>12.3　MCP 資源端點</h3>
-<table>
-  <thead><tr><th>URI</th><th>名稱</th><th>說明</th></tr></thead>
-  <tbody>
-    <tr><td><code>agrisync://orders</code></td><td>Orders</td><td>所有訂單（含狀態）</td></tr>
-    <tr><td><code>agrisync://lots</code></td><td>Lots</td><td>庫存批次（含 QC 狀態）</td></tr>
-    <tr><td><code>agrisync://exceptions</code></td><td>Exceptions</td><td>開放例外案件</td></tr>
-    <tr><td><code>agrisync://ai/logs</code></td><td>AI Logs</td><td>AI 決策稽核軌跡</td></tr>
-    <tr><td><code>agrisync://suppliers/scores</code></td><td>SQM Scores</td><td>供應商品質計分卡</td></tr>
-  </tbody>
-</table>
-
-<h3>12.4　MCP 通知流程（LINE / Email / Alert）</h3>
-<pre><span class="c">客戶 LINE 訊息
-      │
-      ▼ N1-N6 AI 解析流程
-  訂單建立 / 例外觸發
-      │
-      ▼ Claude 透過 MCP 工具
-  line.send_message (DRAFT)
-      │
-      ▼ ERP 人工確認
-  人工點擊「核准發送」
-      │
-      ▼ Phase 2: LINE Bot API
-  實際訊息發送至客戶 LINE
-</span>
-<span class="n">EX-WH-002 P0 食安警報</span>
-      │
-      ▼ alert.dispatch (DRAFT)
-  channels: ["erp", "line", "email"]
-      │
-      ├──▶ ERP 橫幅警報（即時）
-      ├──▶ LINE: 客戶召回通知（人工確認）
-      └──▶ Email: QC 報告 + TFDA 月報（人工確認）</pre>
-
-<h3>12.5　Phase 路線圖</h3>
-<table>
-  <thead><tr><th>Phase</th><th>MCP 實作範圍</th></tr></thead>
-  <tbody>
-    <tr><td class="td-h">MVP（現行）</td><td>MCP 工具定義完整；Read 工具實際運作；Action 工具回傳 DRAFT（無真實 API 呼叫）</td></tr>
-    <tr><td class="td-h">Phase 2</td><td>LINE Bot SDK 整合（<code>line.send_message</code> 實際呼叫）；SendGrid SMTP（<code>email.send</code>）；Alert 鏈接 Redis Pub/Sub</td></tr>
-    <tr><td class="td-h">Phase 3</td><td>電話警報（Twilio Voice API）；ESG 月報自動產生並發送（<code>email.template = monthly_tfda</code>）</td></tr>
-  </tbody>
-</table>
-
 <!-- ========= CHAPTER 11 ========= -->
 <h2 id="ch11">11　國際法規遵循與 KPI 框架</h2>
 <p>本章整合國際食品安全、AI 治理、ESG、智慧製造及物流冷鏈等七大法規領域，建立 AgriSync 系統之合規基線與績效量測框架。研究來源涵蓋 Taiwan TFDA、US FDA FSMA 204、EU AI Act、ISO 42001、GRI 13、SCOR v11.0、WHO TRS 961 等。</p>
@@ -1377,6 +1342,93 @@ erDiagram
     <tr><td class="td-h">智慧製造</td><td>IoT 感測整合；CCP 監控；HACCP 文件化</td><td>現行（ISO 22000 持續）</td><td>認證喪失；稽核缺失；召回連帶責任</td></tr>
     <tr><td class="td-h">冷鏈物流</td><td>±0.5°C 容許差；連續記錄；感測年度校驗；偏差 SLA</td><td>現行（持續）</td><td>溫度超標調查；產品損失；賠償責任</td></tr>
     <tr><td class="td-h">US FDA FSMA 204</td><td>FTL 生鮮蔬果 CTE 記錄；24小時電子記錄提取</td><td>2028-07-20</td><td>FDA 執法；進口拒絕；產品召回</td></tr>
+  </tbody>
+</table>
+
+<!-- ========= CHAPTER 12 — MCP ========= -->
+<h2 id="ch12">12　MCP 整合架構（Model Context Protocol）</h2>
+<p>AgriSync 實作 Anthropic MCP 協定，讓 Claude 以標準化工具介面讀取系統資料並驅動 LINE/Email/Alert 通知——所有輸出仍為 DRAFT，須人工確認後才能執行，確保 AI guardrail 貫穿 MCP 層。</p>
+
+<h3>12.1　MCP 伺服器架構</h3>
+<pre><span class="c">┌─────────────────────────────────────────────────────────────┐
+│                    Claude AI Agent                          │
+│  Uses MCP tools to read data + draft actions                │
+└────────────────────┬────────────────────────────────────────┘
+                     │  MCP Protocol (HTTP JSON-RPC)
+                     ▼
+┌─────────────────────────────────────────────────────────────┐
+│          AgriSync MCP Server  GET /mcp/tools/list           │
+│                               POST /mcp/tools/call          │
+│                               GET /mcp/resources            │
+├─────────────────┬───────────────────┬───────────────────────┤
+│  agrisync.*     │  line.*           │  email.*  alert.*     │
+│  Read tools     │  LINE Bot DRAFT   │  Email/Alert DRAFT    │
+│  (no approval)  │  (human approval) │  (human approval)     │
+└────────┬────────┴─────────┬─────────┴───────────┬───────────┘
+         │                  │                      │
+         ▼                  ▼                      ▼
+   FastAPI State      LINE Bot API           SMTP/SendGrid
+   (orders/lots/      (Phase 2: real         (Phase 2: real
+    exceptions)        dispatch)              dispatch)
+</span></pre>
+
+<h3>12.2　MCP 工具清單（v1.3）</h3>
+<table>
+  <thead><tr><th>工具名稱</th><th>分類</th><th>說明</th><th>需人工確認</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h"><code>agrisync.get_order</code></td><td>Read</td><td>依 order_id 取得訂單詳情（狀態、品項、數量、交期）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.list_exceptions</code></td><td>Read</td><td>列出例外清單，可依嚴重度篩選（CRITICAL/HIGH/MEDIUM）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.get_lot</code></td><td>Read</td><td>取得批次詳情（農藥 PPM、重量、QC 狀態、供應商）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>agrisync.get_supplier_score</code></td><td>Read</td><td>取得 SQM 供應商品質計分卡（QC 合格率、MRL 合規率、交貨準確率）</td><td>否</td></tr>
+    <tr><td class="td-h"><code>line.send_message</code></td><td>Action</td><td>DRAFT：向客戶發送 LINE 訊息（確認/拒絕/召回/警報）</td><td><b>是</b></td></tr>
+    <tr><td class="td-h"><code>email.send</code></td><td>Action</td><td>DRAFT：發送 Email 通知（訂單確認/QC報告/召回通知/TFDA月報）</td><td><b>是</b></td></tr>
+    <tr><td class="td-h"><code>alert.dispatch</code></td><td>Action</td><td>DRAFT：觸發 P0/P1/P2 警報鏈（ERP橫幅 + LINE + Email）</td><td><b>是</b></td></tr>
+  </tbody>
+</table>
+
+<h3>12.3　MCP 資源端點</h3>
+<table>
+  <thead><tr><th>URI</th><th>名稱</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td><code>agrisync://orders</code></td><td>Orders</td><td>所有訂單（含狀態）</td></tr>
+    <tr><td><code>agrisync://lots</code></td><td>Lots</td><td>庫存批次（含 QC 狀態）</td></tr>
+    <tr><td><code>agrisync://exceptions</code></td><td>Exceptions</td><td>開放例外案件</td></tr>
+    <tr><td><code>agrisync://ai/logs</code></td><td>AI Logs</td><td>AI 決策稽核軌跡</td></tr>
+    <tr><td><code>agrisync://suppliers/scores</code></td><td>SQM Scores</td><td>供應商品質計分卡</td></tr>
+  </tbody>
+</table>
+
+<h3>12.4　MCP 通知流程（LINE / Email / Alert）</h3>
+<pre><span class="c">客戶 LINE 訊息
+      │
+      ▼ N1-N6 AI 解析流程
+  訂單建立 / 例外觸發
+      │
+      ▼ Claude 透過 MCP 工具
+  line.send_message (DRAFT)
+      │
+      ▼ ERP 人工確認
+  人工點擊「核准發送」
+      │
+      ▼ Phase 2: LINE Bot API
+  實際訊息發送至客戶 LINE
+</span>
+<span class="n">EX-WH-002 P0 食安警報</span>
+      │
+      ▼ alert.dispatch (DRAFT)
+  channels: ["erp", "line", "email"]
+      │
+      ├──▶ ERP 橫幅警報（即時）
+      ├──▶ LINE: 客戶召回通知（人工確認）
+      └──▶ Email: QC 報告 + TFDA 月報（人工確認）</pre>
+
+<h3>12.5　Phase 路線圖</h3>
+<table>
+  <thead><tr><th>Phase</th><th>MCP 實作範圍</th></tr></thead>
+  <tbody>
+    <tr><td class="td-h">MVP（現行）</td><td>MCP 工具定義完整；Read 工具實際運作；Action 工具回傳 DRAFT（無真實 API 呼叫）</td></tr>
+    <tr><td class="td-h">Phase 2</td><td>LINE Bot SDK 整合（<code>line.send_message</code> 實際呼叫）；SendGrid SMTP（<code>email.send</code>）；Alert 鏈接 Redis Pub/Sub</td></tr>
+    <tr><td class="td-h">Phase 3</td><td>電話警報（Twilio Voice API）；ESG 月報自動產生並發送（<code>email.template = monthly_tfda</code>）</td></tr>
   </tbody>
 </table>
 

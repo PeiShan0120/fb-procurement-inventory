@@ -1,4 +1,5 @@
 import time
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,11 +11,43 @@ from routes.exceptions import router as exceptions_router
 from routes.products import router as products_router
 from routes.mcp import router as mcp_router
 import state
+import database as db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # --- Startup: init DB, load persisted state ---
+    db.init_db()
+    persisted = db.load_all()
+    if persisted["orders"]:
+        state.orders.update(persisted["orders"])
+    if persisted["lots"]:
+        # Merge: DB lots override seed lots; keep seed lots not yet in DB
+        for lid, lot in persisted["lots"].items():
+            state.lots[lid] = lot
+    if persisted["exceptions"]:
+        state.exceptions.update(persisted["exceptions"])
+    if persisted["ai_logs"]:
+        state.ai_logs.extend(persisted["ai_logs"])
+    # Restore sequence counters so IDs don't collide
+    oc, ec = db.max_counters(state.orders, state.exceptions)
+    if oc > state._order_counter:
+        state._order_counter = oc
+    if ec > state._exception_counter:
+        state._exception_counter = ec
+    # Persist seed lots that aren't in DB yet
+    for lot in state.lots.values():
+        db.persist_lot(lot)
+    print(f"[AgriSync] DB loaded: {len(state.orders)} orders, {len(state.lots)} lots, {len(state.exceptions)} exceptions")
+    yield
+    # Shutdown: nothing needed — write-through means DB is already up to date
+
 
 app = FastAPI(
     title="AgriSync API",
-    description="農產品批發採購與庫存管理系統 — Demo Backend (SD-C14-SDD v1.1)",
-    version="1.1.0",
+    description="農產品批發採購與庫存管理系統 — Demo Backend (SD-C14-SDD v1.4)",
+    version="1.2.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -64,6 +97,11 @@ def health():
             "open_p0_alarms": open_p0,
         },
     }
+
+
+@app.get("/db/status")
+def db_status():
+    return db.db_stats()
 
 
 @app.get("/")

@@ -2,6 +2,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from models import ExceptionResolveRequest, EightDReportRequest
 import state
+import database as db
 
 router = APIRouter(prefix="/exceptions", tags=["exceptions"])
 
@@ -41,6 +42,7 @@ def resolve_exception(exception_id: str, body: ExceptionResolveRequest):
     exc["resolved_by"] = body.resolved_by
     exc["resolution_note"] = body.resolution_note
     exc["resolved_at"] = now
+    db.persist_exception(exc)
 
     return _envelope({
         "exception_id": exception_id,

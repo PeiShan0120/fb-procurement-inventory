@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException
 from models import QualityCheckRequest
 import state
+import database as db
 from config import PESTICIDE_HARD_LIMIT_PPM, QC_P0_SLA_MINUTES
 
 router = APIRouter(prefix="/lots", tags=["lots"])
@@ -35,7 +36,7 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
         ]
 
         exc_id = state.next_exception_id("P0")
-        state.exceptions[exc_id] = {
+        exc = {
             "id": exc_id,
             "code": "EX-WH-002",
             "severity": "P0",
@@ -48,6 +49,9 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
             "created_at": now,
             "sla_deadline": _add_minutes(now, QC_P0_SLA_MINUTES),
         }
+        state.exceptions[exc_id] = exc
+        db.persist_lot(lot)
+        db.persist_exception(exc)
         return _envelope({
             "lot_id": lot_id,
             "qc_result": "FAIL",
@@ -64,6 +68,7 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
         })
 
     lot["status"] = "qc_passed"
+    db.persist_lot(lot)
     return _envelope({
         "lot_id": lot_id,
         "qc_result": "PASS",

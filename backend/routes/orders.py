@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException
 from models import OrderCreate, OrderStatusUpdate
 import state
+import database as db
 from config import DEDUP_TTL_SECONDS, VALID_ORDER_STATUSES
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -47,7 +48,7 @@ def create_order(body: OrderCreate):
     existing = state.dedup_cache.get(dedup_hash)
     if existing and not _dedup_expired(existing):
         exc_id = state.next_exception_id("P1")
-        state.exceptions[exc_id] = {
+        exc = {
             "id": exc_id,
             "code": "EX-OD-001",
             "severity": "P1",
@@ -57,6 +58,8 @@ def create_order(body: OrderCreate):
             "status": "OPEN",
             "created_at": datetime.utcnow().isoformat(),
         }
+        state.exceptions[exc_id] = exc
+        db.persist_exception(exc)
         raise HTTPException(
             status_code=409,
             detail={
@@ -95,6 +98,7 @@ def create_order(body: OrderCreate):
         "updated_at": now,
     }
     state.orders[order_id] = order
+    db.persist_order(order)
 
     state.customers[body.customer_id]["credit_used"] += order_total
     state.dedup_cache[dedup_hash] = {"order_id": order_id, "created_at": datetime.utcnow()}
@@ -136,6 +140,8 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
 
     if body.note:
         order["status_note"] = body.note
+
+    db.persist_order(order)
 
     return _envelope({
         "order_id": order_id,

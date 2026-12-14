@@ -63,3 +63,8 @@ class BOMComponentCreate(BaseModel):
 
 class SupplierScoreQuery(BaseModel):
     supplier_id: str
+
+
+class AIQueryRequest(BaseModel):
+    question: str
+    top_k: Optional[int] = 5

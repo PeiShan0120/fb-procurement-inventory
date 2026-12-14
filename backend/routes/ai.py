@@ -4,8 +4,9 @@ import re
 import time
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
-from models import AIParseRequest, AIDraftRequest
+from models import AIParseRequest, AIDraftRequest, AIQueryRequest
 import state
+import database as db
 from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL, settings
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -107,6 +108,7 @@ def parse_line_message(body: AIParseRequest):
         "created_at": datetime.utcnow().isoformat(),
     }
     state.ai_logs.append(log_entry)
+    db.persist_ai_log(log_entry)
 
     return {
         "log_id": log_id,
@@ -153,20 +155,148 @@ def draft_notification(body: AIDraftRequest):
     draft_text = templates.get(body.draft_type, templates["confirmation"])
     log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
 
-    state.ai_logs.append({
+    draft_log = {
         "id": log_id,
         "type": "draft_notification",
         "order_id": body.order_id,
         "draft_type": body.draft_type,
         "draft_text": draft_text,
         "created_at": datetime.utcnow().isoformat(),
-    })
+    }
+    state.ai_logs.append(draft_log)
+    db.persist_ai_log(draft_log)
 
     return {
         "log_id": log_id,
         "draft_type": body.draft_type,
         "draft_text": draft_text,
         "ai_guardrail": "DRAFT only — human must approve before sending",
+    }
+
+
+@router.post("/query")
+def rag_query(body: AIQueryRequest):
+    """RAG: Retrieve relevant business data, then answer with Claude."""
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="question is required")
+
+    # --- Retrieve relevant data (keyword-based retrieval over in-memory state) ---
+    keywords = set(question.lower().split())
+    stop_words = {"的", "有", "請", "幫我", "我", "要", "是", "嗎", "嗎?", "什麼", "how", "many", "what", "is", "are", "the", "a", "an"}
+    keywords -= stop_words
+
+    def _score(text: str) -> int:
+        t = text.lower()
+        return sum(1 for k in keywords if k in t)
+
+    # Score orders
+    scored_orders = []
+    for o in list(state.orders.values()):
+        txt = f"{o.get('id','')} {o.get('customer_id','')} {o.get('product_code','')} {o.get('status','')} {o.get('delivery_date','')}"
+        s = _score(txt)
+        if s > 0 or len(state.orders) <= 3:
+            scored_orders.append((s, o))
+    scored_orders.sort(key=lambda x: -x[0])
+    top_orders = [o for _, o in scored_orders[:body.top_k]]
+
+    # Score lots
+    scored_lots = []
+    for l in list(state.lots.values()):
+        txt = f"{l.get('id','')} {l.get('product_code','')} {l.get('status','')} ppm:{l.get('pesticide_ppm','')}"
+        s = _score(txt)
+        if s > 0 or len(state.lots) <= 3:
+            scored_lots.append((s, l))
+    scored_lots.sort(key=lambda x: -x[0])
+    top_lots = [l for _, l in scored_lots[:body.top_k]]
+
+    # Score exceptions
+    scored_excs = []
+    for e in list(state.exceptions.values()):
+        txt = f"{e.get('id','')} {e.get('code','')} {e.get('severity','')} {e.get('status','')} {e.get('description','')}"
+        s = _score(txt)
+        if s > 0 or len(state.exceptions) <= 3:
+            scored_excs.append((s, e))
+    scored_excs.sort(key=lambda x: -x[0])
+    top_excs = [e for _, e in scored_excs[:body.top_k]]
+
+    # --- Build context string ---
+    ctx_parts = []
+    if top_orders:
+        ctx_parts.append("【訂單資料】\n" + "\n".join(
+            f"- {o['id']}: {o.get('customer_id')} / {o.get('product_code')} {o.get('quantity_kg')}kg "
+            f"/ 狀態:{o.get('status')} / 交期:{o.get('delivery_date')} / 金額:NT${o.get('total_amount',0):,.0f}"
+            for o in top_orders
+        ))
+    if top_lots:
+        ctx_parts.append("【批次庫存】\n" + "\n".join(
+            f"- {l['id']}: {l.get('product_code')} {l.get('weight_kg')}kg / 狀態:{l.get('status')} "
+            f"/ 農藥:{l.get('pesticide_ppm','未檢')}ppm"
+            for l in top_lots
+        ))
+    if top_excs:
+        ctx_parts.append("【異常記錄】\n" + "\n".join(
+            f"- {e['id']}: [{e.get('severity')}] {e.get('description')} / 狀態:{e.get('status')}"
+            for e in top_excs
+        ))
+
+    summary_stats = (
+        f"系統概況：訂單 {len(state.orders)} 筆，"
+        f"批次 {len(state.lots)} 筆，"
+        f"開放異常 {sum(1 for e in state.exceptions.values() if e.get('status')=='OPEN')} 件"
+    )
+
+    context_text = summary_stats + "\n\n" + "\n\n".join(ctx_parts) if ctx_parts else summary_stats
+
+    rag_prompt = f"""你是 AgriSync 農產批發管理系統的 AI 知識助理。
+根據以下系統資料回答使用者問題，回答請簡潔、直接、使用繁體中文。
+如果資料不足以回答，請直接說明。
+
+{context_text}
+
+使用者問題：{question}"""
+
+    # --- Call Claude or mock ---
+    log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
+    client = _get_client()
+    if client and settings.ANTHROPIC_API_KEY:
+        try:
+            response = client.messages.create(
+                model=CLAUDE_MODEL,
+                max_tokens=1024,
+                messages=[{"role": "user", "content": rag_prompt}],
+            )
+            answer = response.content[0].text.strip()
+        except Exception as e:
+            answer = f"AI 暫時無法回應：{str(e)[:100]}"
+    else:
+        answer = f"（模擬回答）根據系統資料：{context_text[:200]}… 如需完整分析，請設定 ANTHROPIC_API_KEY。"
+
+    rag_log = {
+        "id": log_id,
+        "type": "rag_query",
+        "question": question,
+        "answer": answer,
+        "sources": {
+            "orders_count": len(top_orders),
+            "lots_count": len(top_lots),
+            "exceptions_count": len(top_excs),
+        },
+        "created_at": datetime.utcnow().isoformat(),
+    }
+    state.ai_logs.append(rag_log)
+    db.persist_ai_log(rag_log)
+
+    return {
+        "log_id": log_id,
+        "question": question,
+        "answer": answer,
+        "sources": {
+            "orders": [o["id"] for o in top_orders],
+            "lots": [l["id"] for l in top_lots],
+            "exceptions": [e["id"] for e in top_excs],
+        },
+        "context_used": context_text,
     }
 
 
