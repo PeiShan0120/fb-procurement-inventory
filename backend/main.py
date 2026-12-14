@@ -50,7 +50,7 @@ app.include_router(mcp_router)
 def health():
     open_p0 = sum(
         1 for e in state.exceptions.values()
-        if e.get("severity") == "CRITICAL" and e.get("status") == "OPEN"
+        if e.get("severity") == "P0" and e.get("status") == "OPEN"
     )
     return {
         "status": "ok",

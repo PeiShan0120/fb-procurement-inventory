@@ -6,6 +6,10 @@ import state
 router = APIRouter(prefix="/exceptions", tags=["exceptions"])
 
 
+def _envelope(data, meta=None):
+    return {"data": data, "error": None, "meta": meta or {}}
+
+
 @router.get("")
 def list_exceptions(severity: str = None, status: str = None):
     result = list(state.exceptions.values())
@@ -13,7 +17,7 @@ def list_exceptions(severity: str = None, status: str = None):
         result = [e for e in result if e.get("severity") == severity.upper()]
     if status:
         result = [e for e in result if e.get("status") == status.upper()]
-    return result
+    return _envelope(result, {"total": len(result)})
 
 
 @router.get("/{exception_id}")
@@ -21,7 +25,7 @@ def get_exception(exception_id: str):
     exc = state.exceptions.get(exception_id)
     if not exc:
         raise HTTPException(status_code=404, detail="Exception not found")
-    return exc
+    return _envelope(exc)
 
 
 @router.post("/{exception_id}/resolve")
@@ -38,12 +42,12 @@ def resolve_exception(exception_id: str, body: ExceptionResolveRequest):
     exc["resolution_note"] = body.resolution_note
     exc["resolved_at"] = now
 
-    return {
+    return _envelope({
         "exception_id": exception_id,
         "status": "RESOLVED",
         "resolved_by": body.resolved_by,
         "resolved_at": now,
-    }
+    })
 
 
 @router.post("/{exception_id}/8d-report")
@@ -72,7 +76,7 @@ def submit_8d_report(exception_id: str, body: EightDReportRequest):
     exc["eight_d_report"] = True
     exc["eight_d_status"] = "IN_PROGRESS"
 
-    return report
+    return _envelope(report)
 
 
 @router.get("/{exception_id}/8d-report")
@@ -80,4 +84,4 @@ def get_8d_report(exception_id: str):
     report = state.eight_d_reports.get(exception_id)
     if not report:
         raise HTTPException(status_code=404, detail="8D report not found for this exception")
-    return report
+    return _envelope(report)

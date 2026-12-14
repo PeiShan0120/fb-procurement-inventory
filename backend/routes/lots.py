@@ -1,10 +1,14 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException
 from models import QualityCheckRequest
 import state
 from config import PESTICIDE_HARD_LIMIT_PPM, QC_P0_SLA_MINUTES
 
 router = APIRouter(prefix="/lots", tags=["lots"])
+
+
+def _envelope(data, meta=None):
+    return {"data": data, "error": None, "meta": meta or {}}
 
 
 @router.post("/{lot_id}/quality-checks", status_code=200)
@@ -22,20 +26,29 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
     # HARD RULE — no LLM involved, Rule Engine decision
     if body.pesticide_ppm > PESTICIDE_HARD_LIMIT_PPM:
         lot["status"] = "QUARANTINED"
-        exc_id = state.next_exception_id()
+
+        # Find orders affected by this lot's product that haven't shipped yet
+        pre_ship = {"DRAFT", "PENDING", "CONFIRMED", "PICKED"}
+        affected_orders = [
+            o["id"] for o in state.orders.values()
+            if o["product_code"] == lot["product_code"] and o["status"] in pre_ship
+        ]
+
+        exc_id = state.next_exception_id("P0")
         state.exceptions[exc_id] = {
             "id": exc_id,
             "code": "EX-WH-002",
-            "severity": "CRITICAL",
+            "severity": "P0",
             "description": f"Food safety QC fail: pesticide {body.pesticide_ppm} ppm exceeds limit {PESTICIDE_HARD_LIMIT_PPM} ppm",
             "lot_id": lot_id,
             "pesticide_ppm": body.pesticide_ppm,
             "hard_limit_ppm": PESTICIDE_HARD_LIMIT_PPM,
+            "affected_orders": affected_orders,
             "status": "OPEN",
             "created_at": now,
             "sla_deadline": _add_minutes(now, QC_P0_SLA_MINUTES),
         }
-        return {
+        return _envelope({
             "lot_id": lot_id,
             "qc_result": "FAIL",
             "lot_status": "QUARANTINED",
@@ -43,14 +56,15 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
             "exception_id": exc_id,
             "pesticide_ppm": body.pesticide_ppm,
             "hard_limit_ppm": PESTICIDE_HARD_LIMIT_PPM,
+            "affected_orders": affected_orders,
             "decision_engine": "RuleEngine",
             "p0_alarm": True,
             "sla_minutes": QC_P0_SLA_MINUTES,
             "message": f"QUARANTINED — P0 alarm triggered, human review required within {QC_P0_SLA_MINUTES} minutes",
-        }
+        })
 
     lot["status"] = "qc_passed"
-    return {
+    return _envelope({
         "lot_id": lot_id,
         "qc_result": "PASS",
         "lot_status": "qc_passed",
@@ -59,7 +73,7 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
         "decision_engine": "RuleEngine",
         "p0_alarm": False,
         "message": "QC passed — lot available for picking",
-    }
+    })
 
 
 @router.get("/{lot_id}")
@@ -67,15 +81,14 @@ def get_lot(lot_id: str):
     lot = state.lots.get(lot_id)
     if not lot:
         raise HTTPException(status_code=404, detail="Lot not found")
-    return lot
+    return _envelope(lot)
 
 
 @router.get("")
 def list_lots():
-    return list(state.lots.values())
+    return _envelope(list(state.lots.values()), {"total": len(state.lots)})
 
 
 def _add_minutes(iso_str: str, minutes: int) -> str:
     dt = datetime.fromisoformat(iso_str)
-    from datetime import timedelta
     return (dt + timedelta(minutes=minutes)).isoformat()

@@ -10,6 +10,7 @@ class OrderCreate(BaseModel):
     unit_price: float
     delivery_date: str
     line_message_raw: Optional[str] = None
+    ai_confidence: Optional[float] = None
 
 
 class OrderStatusUpdate(BaseModel):

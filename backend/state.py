@@ -108,8 +108,9 @@ def next_order_id() -> str:
     return oid
 
 
-def next_exception_id() -> str:
+def next_exception_id(severity: str = "P0") -> str:
     global _exception_counter
-    eid = f"EX-{_exception_counter:05d}"
+    date_str = datetime.now().strftime('%Y%m%d')
+    eid = f"EX-{date_str}-{severity}-{_exception_counter:03d}"
     _exception_counter += 1
     return eid
