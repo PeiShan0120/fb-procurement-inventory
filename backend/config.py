@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     CLAUDE_MODEL: str = "claude-sonnet-4-6"
     QC_P0_SLA_MINUTES: int = 15
     ANTHROPIC_API_KEY: str = ""
+    # Set a strong random string in production — empty disables auth (dev only)
+    API_KEY: str = ""
 
     model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 

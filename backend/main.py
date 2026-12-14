@@ -59,6 +59,19 @@ app.add_middleware(
 
 
 @app.middleware("http")
+async def api_key_auth(request: Request, call_next):
+    """Reject requests missing X-API-Key when API_KEY is configured."""
+    if settings.API_KEY:
+        skip_paths = {"/health", "/", "/docs", "/openapi.json", "/redoc"}
+        if request.url.path not in skip_paths:
+            key = request.headers.get("X-API-Key", "")
+            if key != settings.API_KEY:
+                from fastapi.responses import JSONResponse
+                return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.time()
     response = await call_next(request)
