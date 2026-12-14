@@ -38,6 +38,23 @@ async def lifespan(app: FastAPI):
     # Persist seed lots that aren't in DB yet
     for lot in state.lots.values():
         db.persist_lot(lot)
+    # Auto-seed demo orders and exceptions if DB is sparse (fresh deploy)
+    if len(state.orders) < 8:
+        for oid, order in state._SEED_ORDERS.items():
+            if oid not in state.orders:
+                state.orders[oid] = order
+                db.persist_order(order)
+    if len(state.exceptions) < 4:
+        for eid, exc in state._SEED_EXCEPTIONS.items():
+            if eid not in state.exceptions:
+                state.exceptions[eid] = exc
+                db.persist_exception(exc)
+    # Recompute counters after seeding
+    oc, ec = db.max_counters(state.orders, state.exceptions)
+    if oc > state._order_counter:
+        state._order_counter = oc
+    if ec > state._exception_counter:
+        state._exception_counter = ec
     print(f"[AgriSync] DB loaded: {len(state.orders)} orders, {len(state.lots)} lots, {len(state.exceptions)} exceptions")
     yield
     # Shutdown: nothing needed — write-through means DB is already up to date
