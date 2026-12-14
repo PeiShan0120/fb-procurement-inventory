@@ -22,6 +22,7 @@ from sqlalchemy import (
 
 # ── Database location ──────────────────────────────────────────────────────────
 DB_PATH = Path(os.environ.get("AGRISYNC_DB_PATH", "./agrisync.db"))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 engine = create_engine(f"sqlite:///{DB_PATH}", echo=False, future=True)
 metadata = MetaData()
 
