@@ -85,7 +85,7 @@ async def api_key_auth(request: Request, call_next):
     """Reject requests missing X-API-Key when API_KEY is configured."""
     if settings.API_KEY:
         skip_paths = {"/health", "/", "/docs", "/openapi.json", "/redoc", "/webhook/line"}
-        if request.url.path not in skip_paths:
+        if request.method != "OPTIONS" and request.url.path not in skip_paths:
             key = request.headers.get("X-API-Key", "")
             if key != settings.API_KEY:
                 from fastapi.responses import JSONResponse
