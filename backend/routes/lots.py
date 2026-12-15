@@ -5,7 +5,7 @@ import state
 import database as db
 from config import PESTICIDE_HARD_LIMIT_PPM, QC_P0_SLA_MINUTES
 
-router = APIRouter(prefix="/lots", tags=["lots"])
+router = APIRouter(prefix="/api/v1/lots", tags=["lots"])
 
 
 def _envelope(data, meta=None):

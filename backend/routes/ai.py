@@ -10,7 +10,11 @@ from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL, settings
 from services.ai_agent import run_parse_pipeline
 
 log = structlog.get_logger()
-router = APIRouter(prefix="/ai", tags=["ai"])
+router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
+
+
+def _envelope(data, meta=None):
+    return {"data": data, "error": None, "meta": meta or {}}
 
 
 @router.post("/parse-line")
@@ -40,17 +44,27 @@ async def parse_line_message(body: AIParseRequest):
     db.persist_ai_log(log_entry)
     log.info("parse_line", customer=body.customer_id, gate=gate, confidence=confidence)
 
-    return {
+    raw = result.get("parsed") or {}
+    parsed_order = {
+        "product_code": raw.get("product_code"),
+        "product_name": raw.get("product_name"),
+        "quantity_kg": raw.get("quantity_kg"),
+        "delivery_date": raw.get("delivery_date"),
+        "confidence": raw.get("confidence", confidence),
+        "parse_notes": raw.get("notes") or raw.get("parse_notes"),
+    }
+    return _envelope({
         "log_id": log_id,
-        "parsed_order": result.get("parsed"),
+        "parsed_order": parsed_order,
         "draft_order": result.get("draft_order"),
         "gate": gate,
         "gate_errors": result["gate_errors"],
         "confidence": confidence,
         "confidence_threshold": AI_CONFIDENCE_THRESHOLD,
         "needs_human_review": gate != "PASS",
+        "from_cache": False,
         "ai_guardrail": "DRAFT only — human must confirm before order creation",
-    }
+    })
 
 
 @router.post("/draft-notification")
@@ -94,8 +108,8 @@ def draft_notification(body: AIDraftRequest):
     state.ai_logs.append(draft_log)
     db.persist_ai_log(draft_log)
 
-    return {"log_id": log_id, "draft_type": body.draft_type, "draft_text": draft_text,
-            "ai_guardrail": "DRAFT only — human must approve before sending"}
+    return _envelope({"log_id": log_id, "draft_type": body.draft_type, "draft_text": draft_text,
+                      "ai_guardrail": "DRAFT only — human must approve before sending"})
 
 
 @router.post("/query")
@@ -169,14 +183,14 @@ async def rag_query(body: AIQueryRequest):
     db.persist_ai_log(rag_log)
     log.info("rag_query", question=question[:60])
 
-    return {
+    return _envelope({
         "log_id": log_id, "question": question, "answer": answer,
         "sources": {"orders": [o["id"] for o in top_orders], "lots": [l["id"] for l in top_lots],
                     "exceptions": [e["id"] for e in top_excs]},
         "context_used": context_text,
-    }
+    })
 
 
 @router.get("/logs")
 def get_ai_logs():
-    return state.ai_logs
+    return _envelope(list(state.ai_logs), {"total": len(state.ai_logs)})

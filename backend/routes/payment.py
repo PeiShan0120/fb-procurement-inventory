@@ -21,7 +21,7 @@ from config import settings
 from services.payment_service import confirm_payment, create_payment_request
 
 log = structlog.get_logger()
-router = APIRouter(prefix="/payment", tags=["payment"])
+router = APIRouter(prefix="/api/v1/payment", tags=["payment"])
 
 
 class LinePayRequestBody(BaseModel):

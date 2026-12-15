@@ -6,7 +6,7 @@ import state
 import database as db
 from config import DEDUP_TTL_SECONDS, VALID_ORDER_STATUSES
 
-router = APIRouter(prefix="/orders", tags=["orders"])
+router = APIRouter(prefix="/api/v1/orders", tags=["orders"])
 
 
 def _envelope(data, meta=None):

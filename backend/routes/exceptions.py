@@ -4,7 +4,7 @@ from models import ExceptionResolveRequest, EightDReportRequest
 import state
 import database as db
 
-router = APIRouter(prefix="/exceptions", tags=["exceptions"])
+router = APIRouter(prefix="/api/v1/exceptions", tags=["exceptions"])
 
 
 def _envelope(data, meta=None):

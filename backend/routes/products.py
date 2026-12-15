@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 import state
 
-router = APIRouter(prefix="/products", tags=["products"])
+router = APIRouter(prefix="/api/v1/products", tags=["products"])
 
 
 @router.get("")

@@ -155,14 +155,14 @@ def root():
         "docs": "/docs",
         "health": "/health",
         "endpoints": {
-            "orders": "POST /orders  GET /orders  GET /orders/{id}  PATCH /orders/{id}/status",
-            "lots": "POST /lots/{id}/quality-checks  GET /lots/{id}  GET /lots",
-            "ai": "POST /ai/parse-line  POST /ai/draft-notification  GET /ai/logs",
-            "exceptions": "GET /exceptions  GET /exceptions/{id}  POST /exceptions/{id}/resolve  POST /exceptions/{id}/8d-report  GET /exceptions/{id}/8d-report",
-            "products": "GET /products  GET /products/{code}  GET /products/{code}/bom  GET /products/suppliers/scores  GET /products/suppliers/{id}/score",
+            "orders": "POST /api/v1/orders  GET /api/v1/orders  GET /api/v1/orders/{id}  PATCH /api/v1/orders/{id}/status",
+            "lots": "POST /api/v1/lots/{id}/quality-checks  GET /api/v1/lots/{id}  GET /api/v1/lots",
+            "ai": "POST /api/v1/ai/parse-line  POST /api/v1/ai/draft-notification  GET /api/v1/ai/logs  POST /api/v1/ai/query",
+            "exceptions": "GET /api/v1/exceptions  GET /api/v1/exceptions/{id}  POST /api/v1/exceptions/{id}/resolve",
+            "products": "GET /api/v1/products  GET /api/v1/products/{code}/bom  GET /api/v1/products/suppliers/scores",
             "mcp": "GET /mcp/tools/list  POST /mcp/tools/call  GET /mcp/resources",
             "line": "POST /webhook/line  (LINE Messaging API webhook — no auth required)",
-            "payment": "POST /payment/line-pay/request  GET /payment/line-pay/confirm",
+            "payment": "POST /api/v1/payment/line-pay/request  GET /api/v1/payment/line-pay/confirm",
         },
     }
 
