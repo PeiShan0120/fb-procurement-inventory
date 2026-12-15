@@ -14,6 +14,7 @@ from typing import Optional
 from typing import TypedDict
 
 import anthropic
+from openai import AsyncOpenAI
 import structlog
 
 import state as app_state
@@ -73,27 +74,47 @@ async def n1_input_validate(state: PipelineState) -> PipelineState:
 async def n2_clause_parse(state: PipelineState) -> PipelineState:
     if state["gate"] != "PENDING":
         return state
-    if not settings.ANTHROPIC_API_KEY:
+
+    if not settings.GROQ_API_KEY and not settings.ANTHROPIC_API_KEY:
         return {**state, "parsed": None, "confidence": 0.0,
-                "gate": "LOW_CONFIDENCE", "gate_errors": ["ANTHROPIC_API_KEY not configured"]}
+                "gate": "LOW_CONFIDENCE", "gate_errors": ["No AI API key configured (GROQ_API_KEY or ANTHROPIC_API_KEY)"]}
+
     try:
-        client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
-        msg = await client.messages.create(
-            model=settings.CLAUDE_MODEL,
-            max_tokens=256,
-            system=_SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": state["raw_text"]}],
-        )
-        parsed = json.loads(msg.content[0].text.strip())
+        if settings.GROQ_API_KEY:
+            client = AsyncOpenAI(
+                base_url="https://api.groq.com/openai/v1",
+                api_key=settings.GROQ_API_KEY,
+            )
+            resp = await client.chat.completions.create(
+                model=settings.GROQ_MODEL,
+                max_tokens=256,
+                temperature=0,
+                messages=[
+                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "user", "content": state["raw_text"]},
+                ],
+            )
+            raw_text = resp.choices[0].message.content.strip()
+        else:
+            ac = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+            msg = await ac.messages.create(
+                model=settings.CLAUDE_MODEL,
+                max_tokens=256,
+                system=_SYSTEM_PROMPT,
+                messages=[{"role": "user", "content": state["raw_text"]}],
+            )
+            raw_text = msg.content[0].text.strip()
+
+        parsed = json.loads(raw_text)
         return {**state, "parsed": parsed, "confidence": float(parsed.get("confidence", 0.0))}
     except (json.JSONDecodeError, KeyError, IndexError) as e:
         log.warning("n2_parse_failed", error=str(e))
         return {**state, "parsed": None, "confidence": 0.0,
-                "gate": "LOW_CONFIDENCE", "gate_errors": [f"Claude response unparseable: {e}"]}
+                "gate": "LOW_CONFIDENCE", "gate_errors": [f"AI response unparseable: {e}"]}
     except Exception as e:
-        log.error("n2_claude_error", error=str(e))
+        log.error("n2_ai_error", error=str(e))
         return {**state, "parsed": None, "confidence": 0.0,
-                "gate": "LOW_CONFIDENCE", "gate_errors": [f"Claude API error: {str(e)[:80]}"]}
+                "gate": "LOW_CONFIDENCE", "gate_errors": [f"AI API error: {str(e)[:80]}"]}
 
 
 # ── N3: ConfidenceGate ─────────────────────────────────────────────────────────

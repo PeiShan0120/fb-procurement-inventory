@@ -1,0 +1,14 @@
+# Exclude local SQLite DB — Railway keeps its own persistent copy.
+# Uploading the local DB overwrites production data on every deploy.
+agrisync.db
+agrisync.db-shm
+agrisync.db-wal
+
+# Local env / test artifacts
+.env
+.env.local
+__pycache__/
+*.pyc
+.pytest_cache/
+htmlcov/
+.coverage

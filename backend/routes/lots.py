@@ -46,6 +46,9 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
             "hard_limit_ppm": PESTICIDE_HARD_LIMIT_PPM,
             "affected_orders": affected_orders,
             "status": "OPEN",
+            "resolved_by": None,
+            "resolved_at": None,
+            "resolution_note": None,
             "created_at": now,
             "sla_deadline": _add_minutes(now, QC_P0_SLA_MINUTES),
         }

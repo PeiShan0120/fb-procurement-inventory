@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     CLAUDE_MODEL: str = "claude-sonnet-4-6"
     QC_P0_SLA_MINUTES: int = 15
     ANTHROPIC_API_KEY: str = ""
+    # Groq API — OpenAI-compatible, used for order parsing and RAG when configured
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
     # Set a strong random string in production — empty disables auth (dev only)
     API_KEY: str = ""
     # LINE Messaging API — set in Railway env vars

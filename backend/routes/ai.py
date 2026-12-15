@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 import structlog
 
 import anthropic as _anthropic
+from openai import AsyncOpenAI
 from models import AIParseRequest, AIDraftRequest, AIQueryRequest
 import state
 import database as db
@@ -160,7 +161,21 @@ async def rag_query(body: AIQueryRequest):
                   f"{context_text}\n\n使用者問題：{question}")
 
     log_id = f"AI-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}"
-    if settings.ANTHROPIC_API_KEY:
+    if settings.GROQ_API_KEY:
+        try:
+            groq = AsyncOpenAI(
+                base_url="https://api.groq.com/openai/v1",
+                api_key=settings.GROQ_API_KEY,
+            )
+            resp = await groq.chat.completions.create(
+                model=settings.GROQ_MODEL, max_tokens=1024,
+                messages=[{"role": "user", "content": rag_prompt}],
+            )
+            answer = resp.choices[0].message.content.strip()
+        except Exception as e:
+            log.error("rag_groq_error", error=str(e))
+            answer = f"AI 暫時無法回應：{str(e)[:100]}"
+    elif settings.ANTHROPIC_API_KEY:
         try:
             client = _anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
             response = await client.messages.create(
@@ -169,7 +184,7 @@ async def rag_query(body: AIQueryRequest):
             )
             answer = response.content[0].text.strip()
         except Exception as e:
-            log.error("rag_error", error=str(e))
+            log.error("rag_anthropic_error", error=str(e))
             answer = f"AI 暫時無法回應：{str(e)[:100]}"
     else:
         answer = f"（模擬回答）{context_text[:200]}…"
