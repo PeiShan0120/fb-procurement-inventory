@@ -83,6 +83,16 @@ ai_logs_table = Table(
     Column("created_at", String(30), nullable=False),
 )
 
+customers_table = Table(
+    "customers", metadata,
+    Column("id",           String(20),  primary_key=True),
+    Column("name",         String(100), nullable=False),
+    Column("credit_limit", Float,       nullable=False),
+    Column("credit_used",  Float,       nullable=False, default=0),
+    Column("status",       String(20),  nullable=False, default="active"),
+    Column("line_user_id", String(100)),
+)
+
 
 def init_db():
     """Create tables if they don't exist. Safe to call multiple times."""
@@ -92,8 +102,8 @@ def init_db():
 # ── Load from DB into state dicts ─────────────────────────────────────────────
 
 def load_all() -> dict:
-    """Return {orders, lots, exceptions, ai_logs} loaded from SQLite."""
-    result: dict = {"orders": {}, "lots": {}, "exceptions": {}, "ai_logs": []}
+    """Return {orders, lots, exceptions, ai_logs, customers} loaded from SQLite."""
+    result: dict = {"orders": {}, "lots": {}, "exceptions": {}, "ai_logs": [], "customers": {}}
     with engine.connect() as conn:
         for row in conn.execute(orders_table.select()):
             d = dict(row._mapping)
@@ -112,6 +122,9 @@ def load_all() -> dict:
             ai_logs_table.select().order_by(ai_logs_table.c.created_at)
         ):
             result["ai_logs"].append(json.loads(row._mapping["payload"]))
+
+        for row in conn.execute(customers_table.select()):
+            result["customers"][row._mapping["id"]] = dict(row._mapping)
 
     return result
 
@@ -164,6 +177,13 @@ def persist_exception(exc: dict):
     row["affected_orders"] = json.dumps(row.get("affected_orders", []))
     with engine.begin() as conn:
         _upsert(conn, exceptions_table, exceptions_table.c.id, row)
+
+
+def persist_customer(customer: dict):
+    row = {k: customer[k] for k in ("id", "name", "credit_limit", "credit_used", "status", "line_user_id")
+           if k in customer}
+    with engine.begin() as conn:
+        _upsert(conn, customers_table, customers_table.c.id, row)
 
 
 def persist_ai_log(log_entry: dict):

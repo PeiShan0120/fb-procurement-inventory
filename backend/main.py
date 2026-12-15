@@ -35,6 +35,13 @@ async def lifespan(app: FastAPI):
         state.exceptions.update(persisted["exceptions"])
     if persisted["ai_logs"]:
         state.ai_logs.extend(persisted["ai_logs"])
+    # Restore persisted customer LINE bindings (overrides seed defaults)
+    for cid, cdata in persisted.get("customers", {}).items():
+        if cid in state.customers:
+            state.customers[cid]["line_user_id"] = cdata.get("line_user_id")
+    # Persist seed customers that aren't in DB yet
+    for customer in state.customers.values():
+        db.persist_customer(customer)
     # Restore sequence counters so IDs don't collide
     oc, ec = db.max_counters(state.orders, state.exceptions)
     if oc > state._order_counter:

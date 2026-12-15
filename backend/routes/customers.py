@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from models import LineBindRequest
 import state
+import database as db
 
 router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
 
@@ -39,6 +40,7 @@ def bind_line_user(customer_id: str, body: LineBindRequest):
         )
 
     state.customers[customer_id]["line_user_id"] = body.line_user_id
+    db.persist_customer(state.customers[customer_id])
 
     # Remove from unbound list
     state.unbound_line_ids[:] = [
@@ -58,4 +60,5 @@ def unbind_line_user(customer_id: str):
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
     state.customers[customer_id]["line_user_id"] = None
+    db.persist_customer(state.customers[customer_id])
     return _envelope({"customer_id": customer_id, "status": "unbound"})
