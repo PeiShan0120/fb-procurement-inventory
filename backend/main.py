@@ -2,6 +2,7 @@ import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+import structlog
 
 from config import settings
 from routes.orders import router as orders_router
@@ -11,8 +12,11 @@ from routes.exceptions import router as exceptions_router
 from routes.products import router as products_router
 from routes.mcp import router as mcp_router
 from routes.line_webhook import router as line_router
+from routes.payment import router as payment_router
 import state
 import database as db
+
+log = structlog.get_logger()
 
 
 @asynccontextmanager
@@ -56,7 +60,7 @@ async def lifespan(app: FastAPI):
         state._order_counter = oc
     if ec > state._exception_counter:
         state._exception_counter = ec
-    print(f"[AgriSync] DB loaded: {len(state.orders)} orders, {len(state.lots)} lots, {len(state.exceptions)} exceptions")
+    log.info("startup_complete", orders=len(state.orders), lots=len(state.lots), exceptions=len(state.exceptions))
     yield
     # Shutdown: nothing needed — write-through means DB is already up to date
 
@@ -98,7 +102,8 @@ async def log_requests(request: Request, call_next):
     is_slow = duration_ms > 500
     is_error = response.status_code >= 400
     if is_mutating or is_slow or is_error:
-        print(f"[{response.status_code}] {request.method} {request.url.path} {duration_ms}ms")
+        log.info("request", status=response.status_code, method=request.method,
+                 path=request.url.path, ms=duration_ms)
     return response
 
 
@@ -109,6 +114,7 @@ app.include_router(exceptions_router)
 app.include_router(products_router)
 app.include_router(mcp_router)
 app.include_router(line_router)
+app.include_router(payment_router)
 
 
 @app.get("/auth/validate")
@@ -156,6 +162,7 @@ def root():
             "products": "GET /products  GET /products/{code}  GET /products/{code}/bom  GET /products/suppliers/scores  GET /products/suppliers/{id}/score",
             "mcp": "GET /mcp/tools/list  POST /mcp/tools/call  GET /mcp/resources",
             "line": "POST /webhook/line  (LINE Messaging API webhook — no auth required)",
+            "payment": "POST /payment/line-pay/request  GET /payment/line-pay/confirm",
         },
     }
 

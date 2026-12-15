@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     # LINE Messaging API — set in Railway env vars
     LINE_CHANNEL_SECRET: str = ""
     LINE_CHANNEL_ACCESS_TOKEN: str = ""
+    # LINE Pay — sandbox by default; set LINE_PAY_SANDBOX=false for production
+    LINE_PAY_CHANNEL_ID: str = ""
+    LINE_PAY_CHANNEL_SECRET: str = ""
+    LINE_PAY_SANDBOX: bool = True
+    # App
+    APP_ENV: str = "production"
+    FRONTEND_URL: str = "https://bessbear.com"
 
     model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 
