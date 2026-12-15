@@ -5,6 +5,7 @@ TestClient wraps the FastAPI app. The lifespan context manager normally inits
 SQLite; here we patch db.init_db() and db.load_all() so tests run in-memory
 without hitting the filesystem.
 """
+import os
 import pytest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
@@ -26,7 +27,7 @@ def client():
             yield c
 
 
-API_KEY = "agrisync2026"
+API_KEY = os.getenv("API_KEY", "agrisync2026")
 
 
 def auth(extra: dict | None = None) -> dict:
