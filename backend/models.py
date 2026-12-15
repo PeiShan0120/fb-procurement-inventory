@@ -68,3 +68,7 @@ class SupplierScoreQuery(BaseModel):
 class AIQueryRequest(BaseModel):
     question: str
     top_k: Optional[int] = 5
+
+
+class LineBindRequest(BaseModel):
+    line_user_id: str

@@ -515,6 +515,9 @@ supplier_scores: dict = {
     },
 }
 
+# LINE user IDs that messaged the OA but aren't bound to any customer yet
+unbound_line_ids: list = []  # [{"line_user_id": str, "seen_at": str, "last_message": str}]
+
 _order_counter = 1
 _exception_counter = 1
 

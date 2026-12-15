@@ -10,6 +10,7 @@ from routes.lots import router as lots_router
 from routes.ai import router as ai_router
 from routes.exceptions import router as exceptions_router
 from routes.products import router as products_router
+from routes.customers import router as customers_router
 from routes.mcp import router as mcp_router
 from routes.line_webhook import router as line_router
 from routes.payment import router as payment_router
@@ -118,6 +119,7 @@ app.include_router(lots_router)
 app.include_router(ai_router)
 app.include_router(exceptions_router)
 app.include_router(products_router)
+app.include_router(customers_router)
 app.include_router(mcp_router)
 app.include_router(line_router)
 app.include_router(payment_router)

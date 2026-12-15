@@ -17,7 +17,11 @@ import structlog
 import state
 import database as db
 from config import settings, DEDUP_TTL_SECONDS
-from services.line_notify import verify_signature, reply_text
+from services.line_notify import (
+    verify_signature, reply_text, reply_flex,
+    build_order_confirm_flex, build_human_review_flex,
+    build_duplicate_flex, build_error_flex, build_unbound_flex,
+)
 from services.ai_agent import run_parse_pipeline
 
 log = structlog.get_logger()
@@ -64,10 +68,19 @@ async def _handle_event(event: dict) -> None:
     )
 
     if not customer:
-        await reply_text(
-            reply_token,
-            "您好！\n您的 LINE 帳號尚未綁定系統客戶資料。\n請聯繫業務人員完成帳號綁定後即可直接下單。",
-        )
+        # Record this LINE ID so admin can bind it via the web UI
+        existing = next((u for u in state.unbound_line_ids if u["line_user_id"] == user_id), None)
+        if existing:
+            existing["last_message"] = text
+            existing["seen_at"] = datetime.utcnow().isoformat()
+        else:
+            state.unbound_line_ids.append({
+                "line_user_id": user_id,
+                "seen_at": datetime.utcnow().isoformat(),
+                "last_message": text,
+            })
+        log.info("line_unbound_user", line_user_id=user_id)
+        await reply_flex(reply_token, "帳號綁定提醒 — AgriSync", build_unbound_flex())
         return
 
     result = await run_parse_pipeline(text, line_user_id=user_id)
@@ -92,27 +105,32 @@ async def _handle_event(event: dict) -> None:
     log.info("line_webhook_parsed", customer=customer["id"], gate=gate, confidence=confidence)
 
     if gate == "PASS":
-        order_id, reply_msg = await _create_draft_order(customer, parsed, text, confidence)
-        await reply_text(reply_token, reply_msg)
+        order_id, flex = await _create_draft_order(customer, parsed, text, confidence)
+        alt = f"訂單已建立 {order_id} ✅" if order_id else "AgriSync 訂單通知"
+        await reply_flex(reply_token, alt, flex)
     elif gate == "DUPLICATE":
-        await reply_text(
-            reply_token,
-            "【AgriSync 訂單通知】\n系統偵測到重複訂單，請稍候 60 秒後再重新傳送。",
+        orig_id = next(
+            (e for e in result.get("gate_errors", []) if isinstance(e, str) and "ORD-" in e), ""
         )
+        await reply_flex(reply_token, "⚠️ 重複訂單攔截 — AgriSync", build_duplicate_flex(orig_id))
     else:
-        await reply_text(
+        await reply_flex(
             reply_token,
-            f"【AgriSync 收到訊息】\n"
-            f"您好 {customer['name']}，\n"
-            f"系統無法自動識別此訊息（信心指數：{confidence:.0%}）。\n"
-            f"業務人員將盡快與您確認。",
+            "⚠️ 需要業務確認 — AgriSync",
+            build_human_review_flex(
+                customer_name=customer["name"],
+                product_code=parsed.get("product_code") or "",
+                quantity_kg=parsed.get("quantity_kg"),
+                delivery_date=parsed.get("delivery_date") or "",
+                confidence=confidence,
+            ),
         )
 
 
 async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confidence: float):
     """
     Auto-create a DRAFT order from a successfully parsed LINE message.
-    Returns (order_id_or_None, reply_message).
+    Returns (order_id_or_None, flex_content_dict).
     DRAFT status means staff must confirm in the web UI before it becomes CONFIRMED.
     """
     product_code = parsed.get("product_code")
@@ -122,11 +140,10 @@ async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confi
 
     product = state.products.get(product_code) if product_code else None
     if not (product_code and quantity_kg and delivery_date and product):
-        return None, (
-            f"【AgriSync 訂單收到】\n"
-            f"您好 {customer['name']}，\n"
-            f"訊息已收到，但系統無法取得完整訂單資訊。\n"
-            f"業務人員將盡快與您確認。"
+        return None, build_error_flex(
+            title="❌  訂單資訊不完整",
+            message=f"您好 {customer['name']}，訊息已收到，但系統無法取得完整訂單資訊。",
+            hint="業務人員將盡快與您確認。",
         )
 
     unit_price = product["current_price"]
@@ -140,11 +157,10 @@ async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confi
     )
     if not available_lot:
         log.warning("line_order_no_inventory", product=product_code, qty=quantity_kg)
-        return None, (
-            f"【AgriSync 訂單通知】\n"
-            f"您好 {customer['name']}，\n"
-            f"抱歉，{product_name} 目前庫存不足（需求 {quantity_kg}kg）。\n"
-            f"業務人員將盡快確認替代方案並聯繫您。"
+        return None, build_error_flex(
+            title="❌  庫存不足",
+            message=f"抱歉，{product_name} 目前庫存不足（需求 {quantity_kg}kg）。",
+            hint="業務人員將盡快確認替代方案並聯繫您。",
         )
 
     # Gate: dedup (same hash logic as orders.py)
@@ -152,19 +168,15 @@ async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confi
     dedup_hash = hashlib.sha256(dedup_raw.encode()).hexdigest()
     existing = state.dedup_cache.get(dedup_hash)
     if existing and datetime.utcnow() - existing["created_at"] < timedelta(seconds=DEDUP_TTL_SECONDS):
-        return None, (
-            "【AgriSync 訂單通知】\n"
-            f"系統偵測到重複訂單（{existing['order_id']}），\n"
-            "請稍候 60 秒後再重新傳送。"
-        )
+        return None, build_duplicate_flex(existing["order_id"])
 
     # Gate: credit limit
+    remaining = customer["credit_limit"] - customer["credit_used"]
     if customer["credit_used"] + order_total > customer["credit_limit"]:
-        return None, (
-            f"【AgriSync 訂單通知】\n"
-            f"您好 {customer['name']}，\n"
-            f"信用額度不足（尚餘 NT${customer['credit_limit'] - customer['credit_used']:,.0f}），\n"
-            f"請聯繫業務人員調整額度。"
+        return None, build_error_flex(
+            title="❌  信用額度不足",
+            message=f"您好 {customer['name']}，信用額度不足（尚餘 NT${remaining:,.0f}）。",
+            hint="請聯繫業務人員調整額度。",
         )
 
     # Create DRAFT order
@@ -195,13 +207,12 @@ async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confi
     log.info("line_order_auto_created", order_id=order_id, customer=customer["id"],
              product=product_code, qty=quantity_kg)
 
-    reply = (
-        f"【AgriSync 訂單已建立 ✅】\n"
-        f"訂單號：{order_id}\n"
-        f"商品：{product_name} {quantity_kg}kg\n"
-        f"金額：NT${order_total:,.0f}\n"
-        f"交期：{delivery_date}\n"
-        f"狀態：待確認（DRAFT）\n\n"
-        f"業務人員確認後將正式出貨並通知您，感謝訂購！"
+    return order_id, build_order_confirm_flex(
+        order_id=order_id,
+        product_name=str(product_name),
+        product_code=product_code,
+        quantity_kg=quantity_kg,
+        total_amount=order_total,
+        delivery_date=delivery_date,
+        confidence=confidence,
     )
-    return order_id, reply

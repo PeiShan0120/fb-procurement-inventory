@@ -46,6 +46,209 @@ async def reply_text(reply_token: str, text: str) -> bool:
         return False
 
 
+async def reply_flex(reply_token: str, alt_text: str, flex_content: dict) -> bool:
+    """Send a Flex Message reply to LINE."""
+    if not settings.LINE_CHANNEL_ACCESS_TOKEN or not reply_token:
+        return False
+    payload = {
+        "replyToken": reply_token,
+        "messages": [{"type": "flex", "altText": alt_text, "contents": flex_content}],
+    }
+    try:
+        async with httpx.AsyncClient() as client:
+            r = await client.post(_LINE_REPLY_URL, json=payload, headers=_auth_headers(), timeout=5)
+        if r.status_code != 200:
+            log.warning("line_flex_reply_failed", status=r.status_code, body=r.text[:200])
+        return r.status_code == 200
+    except Exception as e:
+        log.error("line_reply_flex_error", error=str(e))
+        return False
+
+
+# ── Flex Message Builders ─────────────────────────────────────────────────────
+
+def _flex_row(label: str, value: str, val_color: str = "#111827", val_weight: str = "regular") -> dict:
+    return {
+        "type": "box",
+        "layout": "horizontal",
+        "contents": [
+            {"type": "text", "text": label, "color": "#6B7280", "size": "sm", "flex": 2},
+            {
+                "type": "text", "text": str(value), "color": val_color, "weight": val_weight,
+                "size": "sm", "align": "end", "flex": 3, "wrap": True,
+            },
+        ],
+    }
+
+
+def build_order_confirm_flex(
+    order_id: str, product_name: str, product_code: str,
+    quantity_kg: float, total_amount: float, delivery_date: str, confidence: float,
+) -> dict:
+    conf_pct = f"{confidence * 100:.0f}%"
+    conf_color = "#22C55E" if confidence >= 0.9 else "#F59E0B"
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#06C755",
+            "contents": [
+                {"type": "text", "text": "✅  訂單已建立", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {
+                    "type": "box", "layout": "horizontal", "margin": "none",
+                    "contents": [
+                        {"type": "text", "text": "AI 信心指數", "color": "#9CA3AF", "size": "xs", "flex": 2},
+                        {"type": "text", "text": conf_pct, "color": conf_color, "size": "xs",
+                         "weight": "bold", "align": "end", "flex": 1},
+                    ],
+                },
+                {"type": "separator", "margin": "sm"},
+                _flex_row("訂單編號", order_id, val_weight="bold"),
+                _flex_row("品項", f"{product_name} ({product_code})"),
+                _flex_row("數量", f"{quantity_kg} kg"),
+                _flex_row("交貨日", delivery_date),
+                _flex_row("金額", f"NT$ {total_amount:,.0f}", val_color="#065F38", val_weight="bold"),
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "spacing": "xs", "paddingAll": "12px",
+            "backgroundColor": "#F0FDF4",
+            "contents": [
+                {"type": "text", "text": "狀態：待業務確認（DRAFT）", "size": "xs", "color": "#166534", "align": "center"},
+                {"type": "text", "text": "確認後將再次通知您，感謝訂購！", "size": "xs", "color": "#4ADE80", "align": "center"},
+            ],
+        },
+    }
+
+
+def build_human_review_flex(
+    customer_name: str, product_code: str,
+    quantity_kg: float | None, delivery_date: str, confidence: float,
+) -> dict:
+    conf_pct = f"{confidence * 100:.0f}%"
+    rows: list = [
+        {"type": "text", "text": f"您好，{customer_name}", "size": "sm", "color": "#374151"},
+        {"type": "separator", "margin": "sm"},
+        {
+            "type": "box", "layout": "horizontal", "margin": "sm",
+            "contents": [
+                {"type": "text", "text": "AI 信心指數", "color": "#9CA3AF", "size": "xs", "flex": 2},
+                {"type": "text", "text": conf_pct, "color": "#F59E0B", "size": "xs",
+                 "weight": "bold", "align": "end", "flex": 1},
+            ],
+        },
+    ]
+    if product_code:
+        rows.append(_flex_row("解析品項", product_code))
+    if quantity_kg is not None:
+        rows.append(_flex_row("解析數量", f"{quantity_kg} kg"))
+    if delivery_date:
+        rows.append(_flex_row("解析交期", delivery_date))
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#F59E0B",
+            "contents": [
+                {"type": "text", "text": "⚠️  需要業務確認", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {"type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px", "contents": rows},
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px", "backgroundColor": "#FFFBEB",
+            "contents": [
+                {"type": "text", "text": "業務人員將於 24 小時內確認並回覆", "size": "xs",
+                 "color": "#92400E", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
+def build_duplicate_flex(original_order_id: str) -> dict:
+    body_rows: list = [
+        {"type": "text", "text": "60 秒內偵測到相同訂單", "size": "sm", "color": "#374151", "wrap": True},
+    ]
+    if original_order_id:
+        body_rows.append(_flex_row("原始訂單", original_order_id))
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#F97316",
+            "contents": [
+                {"type": "text", "text": "⚠️  重複訂單攔截", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {"type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px", "contents": body_rows},
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px", "backgroundColor": "#FFF7ED",
+            "contents": [
+                {"type": "text", "text": "請稍候 60 秒後再試，或修改訂單內容",
+                 "size": "xs", "color": "#9A3412", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
+def build_error_flex(title: str, message: str, hint: str = "", header_color: str = "#EF4444") -> dict:
+    body_contents: list = [
+        {"type": "text", "text": message, "size": "sm", "color": "#374151", "wrap": True}
+    ]
+    if hint:
+        body_contents.append({"type": "text", "text": hint, "size": "xs", "color": "#9CA3AF",
+                               "wrap": True, "margin": "sm"})
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": header_color,
+            "contents": [
+                {"type": "text", "text": title, "weight": "bold", "color": "#ffffff", "size": "lg", "wrap": True}
+            ],
+        },
+        "body": {"type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px", "contents": body_contents},
+    }
+
+
+def build_unbound_flex() -> dict:
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#3B82F6",
+            "contents": [
+                {"type": "text", "text": "👋  帳號綁定提醒", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {"type": "text", "text": "您的 LINE 帳號尚未綁定系統客戶資料", "size": "sm",
+                 "color": "#374151", "wrap": True},
+                {"type": "text", "text": "請聯繫業務人員完成帳號綁定後即可直接下單",
+                 "size": "xs", "color": "#9CA3AF", "wrap": True, "margin": "sm"},
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px", "backgroundColor": "#EFF6FF",
+            "contents": [
+                {"type": "text", "text": "您的 LINE ID 已記錄，業務人員將主動聯繫您",
+                 "size": "xs", "color": "#1D4ED8", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
 async def push_text(to: str, text: str) -> bool:
     """Push a proactive message to a LINE userId or groupId."""
     if not settings.LINE_CHANNEL_ACCESS_TOKEN or not to:
