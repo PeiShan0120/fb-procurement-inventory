@@ -10,6 +10,7 @@ Uses state.dedup_cache (in-memory dict) instead of Redis.
 import hashlib
 import json
 import time
+from datetime import datetime, timedelta
 from typing import Optional
 from typing import TypedDict
 
@@ -22,24 +23,37 @@ from config import settings, DEDUP_TTL_SECONDS, AI_CONFIDENCE_THRESHOLD
 
 log = structlog.get_logger()
 
-_SYSTEM_PROMPT = """You are an order parser for an agricultural wholesale system (AgriSync).
+def _build_system_prompt() -> str:
+    now = datetime.utcnow()
+    today = now.strftime("%Y-%m-%d")
+    tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    day_after = (now + timedelta(days=2)).strftime("%Y-%m-%d")
+    days_to_monday = (7 - now.weekday()) % 7 or 7
+    next_monday = (now + timedelta(days=days_to_monday)).strftime("%Y-%m-%d")
+    return f"""You are an order parser for an agricultural wholesale system (AgriSync).
 Extract order details from the user's message and return ONLY valid JSON.
 
+Today's date is {today} (UTC+8 Taiwan time). Use this to resolve relative dates:
+- "明天" = {tomorrow}
+- "後天" = {day_after}
+- "下週" / "下禮拜" = {next_monday}
+
 JSON schema:
-{
+{{
   "product_code": string or null,
   "product_name": string,
   "quantity_kg": number,
   "delivery_date": "YYYY-MM-DD" or null,
   "confidence": float between 0 and 1,
   "notes": string or null
-}
+}}
 
 Known product codes: LA1=美生菜, LD1=大白菜, LB1=青花菜.
 
 Rules:
 - confidence reflects how complete and unambiguous the order is (0.0–1.0)
 - If quantity is missing or unclear, set confidence below 0.5
+- Always resolve relative date expressions to YYYY-MM-DD using today's date above
 - Output ONLY the JSON object, no other text"""
 
 
@@ -90,7 +104,7 @@ async def n2_clause_parse(state: PipelineState) -> PipelineState:
                 max_tokens=256,
                 temperature=0,
                 messages=[
-                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "system", "content": _build_system_prompt()},
                     {"role": "user", "content": state["raw_text"]},
                 ],
             )
@@ -100,7 +114,7 @@ async def n2_clause_parse(state: PipelineState) -> PipelineState:
             msg = await ac.messages.create(
                 model=settings.CLAUDE_MODEL,
                 max_tokens=256,
-                system=_SYSTEM_PROMPT,
+                system=_build_system_prompt(),
                 messages=[{"role": "user", "content": state["raw_text"]}],
             )
             raw_text = msg.content[0].text.strip()
