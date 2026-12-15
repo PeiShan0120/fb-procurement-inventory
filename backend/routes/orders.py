@@ -52,10 +52,16 @@ def create_order(body: OrderCreate):
             "id": exc_id,
             "code": "EX-OD-001",
             "severity": "P1",
-            "description": "Duplicate order blocked by Redis SHA256 dedup",
+            "description": f"Duplicate order blocked: same customer/product/qty/date within 60s (original: {existing['order_id']})",
+            "lot_id": None,
+            "affected_orders": [existing["order_id"]],
             "original_order_id": existing["order_id"],
             "dedup_hash": dedup_hash,
             "status": "OPEN",
+            "sla_deadline": None,
+            "resolved_by": None,
+            "resolved_at": None,
+            "resolution_note": None,
             "created_at": datetime.utcnow().isoformat(),
         }
         state.exceptions[exc_id] = exc
