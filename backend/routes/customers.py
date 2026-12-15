@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from models import LineBindRequest
+from models import LineBindRequest, CustomerCreate
 import state
 import database as db
 
@@ -13,6 +13,33 @@ def _envelope(data, meta=None):
 @router.get("")
 def list_customers():
     return _envelope(list(state.customers.values()), {"total": len(state.customers)})
+
+
+@router.post("")
+def create_customer(body: CustomerCreate):
+    nums = []
+    for cid in state.customers:
+        try:
+            nums.append(int(cid.split("-")[-1]))
+        except (ValueError, IndexError):
+            pass
+    next_num = max(nums, default=0) + 1
+    customer_id = f"C-{next_num:03d}"
+
+    if customer_id in state.customers:
+        raise HTTPException(status_code=409, detail=f"Customer ID {customer_id} already exists")
+
+    customer = {
+        "id": customer_id,
+        "name": body.name,
+        "credit_limit": body.credit_limit,
+        "credit_used": body.credit_used,
+        "status": body.status,
+        "line_user_id": None,
+    }
+    state.customers[customer_id] = customer
+    db.persist_customer(customer)
+    return _envelope(customer)
 
 
 @router.get("/line/pending")

@@ -72,3 +72,10 @@ class AIQueryRequest(BaseModel):
 
 class LineBindRequest(BaseModel):
     line_user_id: str
+
+
+class CustomerCreate(BaseModel):
+    name: str
+    credit_limit: float
+    credit_used: float = 0.0
+    status: str = "active"
