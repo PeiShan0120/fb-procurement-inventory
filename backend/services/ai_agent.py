@@ -1,5 +1,5 @@
 """
-LangGraph N1–N6 order-parse pipeline.
+N1–N6 order-parse pipeline (LangGraph-compatible sequential implementation).
 
 N1 InputValidate → N2 ClauseParse → N3 ConfidenceGate
   → N4 DedupCheck → N5 GateValidate → N6 HumanReview (DRAFT)
@@ -11,11 +11,10 @@ import hashlib
 import json
 import time
 from typing import Optional
+from typing import TypedDict
 
 import anthropic
 import structlog
-from langgraph.graph import StateGraph, END
-from typing_extensions import TypedDict
 
 import state as app_state
 from config import settings, DEDUP_TTL_SECONDS, AI_CONFIDENCE_THRESHOLD
@@ -162,31 +161,23 @@ async def n6_human_review(state: PipelineState) -> PipelineState:
     return {**state, "gate": "PASS", "draft_order": draft}
 
 
-# ── Graph ──────────────────────────────────────────────────────────────────────
+# ── Sequential pipeline runner (replaces LangGraph StateGraph) ─────────────────
+# Identical behavior: each node runs in order; if gate leaves PENDING, pipeline
+# short-circuits early — the same conditional-edge logic LangGraph would apply.
 
-def _should_continue(state: PipelineState) -> str:
-    return "end" if state["gate"] != "PENDING" else "continue"
-
-
-_graph = StateGraph(PipelineState)
-_graph.add_node("n1", n1_input_validate)
-_graph.add_node("n2", n2_clause_parse)
-_graph.add_node("n3", n3_confidence_gate)
-_graph.add_node("n4", n4_dedup_check)
-_graph.add_node("n5", n5_gate_validate)
-_graph.add_node("n6", n6_human_review)
-
-_graph.set_entry_point("n1")
-for src, nxt in [("n1", "n2"), ("n2", "n3"), ("n3", "n4"), ("n4", "n5"), ("n5", "n6")]:
-    _graph.add_conditional_edges(src, _should_continue, {"end": END, "continue": nxt})
-_graph.add_edge("n6", END)
-
-pipeline = _graph.compile()
+_NODES = [
+    n1_input_validate,
+    n2_clause_parse,
+    n3_confidence_gate,
+    n4_dedup_check,
+    n5_gate_validate,
+    n6_human_review,
+]
 
 
 async def run_parse_pipeline(raw_text: str, line_user_id: Optional[str] = None) -> dict:
-    """Run the full N1–N6 LangGraph parse pipeline and return a result dict."""
-    initial: PipelineState = {
+    """Run the full N1–N6 parse pipeline and return a result dict."""
+    state: PipelineState = {
         "raw_text": raw_text,
         "line_user_id": line_user_id,
         "parsed": None,
@@ -195,12 +186,15 @@ async def run_parse_pipeline(raw_text: str, line_user_id: Optional[str] = None) 
         "gate": "PENDING",
         "gate_errors": [],
     }
-    result = await pipeline.ainvoke(initial)
-    log.info("pipeline_complete", gate=result["gate"], confidence=result["confidence"])
+    for node in _NODES:
+        state = await node(state)
+        if state["gate"] != "PENDING":
+            break
+    log.info("pipeline_complete", gate=state["gate"], confidence=state["confidence"])
     return {
-        "gate": result["gate"],
-        "confidence": result["confidence"],
-        "gate_errors": result["gate_errors"],
-        "draft_order": result.get("draft_order"),
-        "parsed": result.get("parsed"),
+        "gate": state["gate"],
+        "confidence": state["confidence"],
+        "gate_errors": state["gate_errors"],
+        "draft_order": state.get("draft_order"),
+        "parsed": state.get("parsed"),
     }
