@@ -111,6 +111,12 @@ app.include_router(mcp_router)
 app.include_router(line_router)
 
 
+@app.get("/auth/validate")
+def auth_validate():
+    """Protected endpoint — used by the login page to verify the API key."""
+    return {"valid": True, "service": "AgriSync Demo API"}
+
+
 @app.get("/health")
 def health():
     open_p0 = sum(
