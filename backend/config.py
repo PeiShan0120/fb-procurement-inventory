@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     # Groq API — OpenAI-compatible, used for order parsing and RAG when configured
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
     # Set a strong random string in production — empty disables auth (dev only)
     API_KEY: str = ""
     # LINE Messaging API — set in Railway env vars
