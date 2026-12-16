@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SD-C14-SDD v1.2 — AgriSync 系統設計規格書</title>
+<title>SD-C14-SDD v1.5 — AgriSync 系統設計規格書</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 <script>window.addEventListener('DOMContentLoaded',function(){mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#dbeafe',primaryTextColor:'#1a1a2e',primaryBorderColor:'#1a365d',lineColor:'#1a365d',secondaryColor:'#f0fdf4',tertiaryColor:'#f7fafc',edgeLabelBackground:'#ffffff',fontFamily:"'Noto Sans TC',sans-serif",fontSize:'11px'}});});</script>
@@ -105,7 +105,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
     課程：生成式 AI 系統設計與實務<br>
     基於：期中作業 Case14_SA_v1.0<br>
     文件編號：SD-C14-SDD<br>
-    版本：1.4　｜　日期：2026-12-13<br>
+    版本：1.5　｜　日期：2026-12-17<br>
     撰寫者：(I 組) 蔡佩珊、楊淩瀚、洪翰文、彭甫詔
   </div>
 </div>
@@ -113,8 +113,8 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 <!-- ========= DOC META ========= -->
 <div class="doc-meta">
   <table>
-    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.4</td></tr>
-    <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-09</td></tr>
+    <tr><td class="lbl">文件編號</td><td>SD-C14-SDD</td><td class="lbl">版本</td><td>1.5</td></tr>
+    <tr><td class="lbl">基於文件</td><td>SA-C14-SRS v1.0</td><td class="lbl">日期</td><td>2026-12-17</td></tr>
     <tr><td class="lbl">狀態碼說明</td><td colspan="3"><span class="b b-g">DESIGNED</span> 已設計可實作　<span class="b b-b">MOCK</span> Demo 以模擬資料呈現　<span class="b b-y">DEFERRED</span> 延後至 Phase 2　<span class="b b-r">OUT-OF-SCOPE</span> 本案排除</td></tr>
     <tr><td class="lbl">追溯方式</td><td colspan="3">FR / BN / UC / AC 編號沿用 SA-C14-SRS §5–§9。設計決策以 ADR-NN 標記。測試案例以 TC-NN 標記。</td></tr>
   </table>
@@ -207,7 +207,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <thead><tr><th>範圍代碼</th><th>說明</th><th>本 SDD 狀態</th><th>理由</th></tr></thead>
   <tbody>
     <tr><td class="td-h">SC-01 首版核心</td><td>接單五關卡、防重複、收貨品檢、例外處理、AI 解析草稿</td><td><span class="b b-g">DESIGNED</span></td><td>三個 Demo 情境全數在此範圍內</td></tr>
-    <tr><td class="td-h">SC-02 首版盡量交付</td><td>應收應付、結算、RAG 商品客服、例外提醒中心</td><td><span class="b b-y">DEFERRED</span></td><td>財務模組需 ACID 保證，Demo 內以模擬金額呈現</td></tr>
+    <tr><td class="td-h">SC-02 首版盡量交付</td><td>應收應付、結算、RAG 商品客服、例外提醒中心；已實作：發票管理、結算報表（含 AR 老化）、客戶信用額度管理、RAG 知識助理、LINE 通知（客戶/供應商分流）</td><td><span class="b b-g">DESIGNED</span></td><td>財務模組已完整交付：SQLite 保證持久化；LINE Pay 付款流程整合；通知分流（客戶收軟通知、供應商收 P0 食安警報）</td></tr>
     <tr><td class="td-h">SC-03 延後</td><td>北農 037 自動擷取、OCR 傳真、雙層金額上限</td><td><span class="b b-y">DEFERRED</span></td><td>依賴外部 API，取得時程不確定</td></tr>
     <tr><td class="td-h">SC-04 排除</td><td>消費者零售、非蔬菜品項、AI 自動成立訂單</td><td><span class="b b-r">OUT-OF-SCOPE</span></td><td>超出本案業務範圍</td></tr>
   </tbody>
@@ -218,9 +218,9 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 
 <div class="hyp">
   <strong>H1 — AI 訂單解析信心度（FR-AI-01）</strong><br>
-  <strong>假設：</strong>使用 Claude claude-sonnet-4-6 解析結構化 LINE 訊息（含品名、數量、交貨日、客戶），信心度 ≥ 0.90 佔比可達 90% 以上。<br>
+  <strong>假設：</strong>使用 Groq llama-3.3-70b（primary）/ claude-sonnet-4-6（fallback）解析結構化 LINE 訊息（含品名、數量、交貨日、客戶），信心度 ≥ 0.80 佔比可達 90% 以上。<br>
   <strong>驗證方法：</strong>以 20 筆測試 LINE 訊息（seed data）批次送入 <code>POST /api/v1/ai/parse-line</code>，記錄 <code>confidence</code> 欄位。<br>
-  <strong>成功標準：</strong>≥ 18/20 筆訊息的 <code>confidence ≥ 0.90</code>；低信心度訂單自動路由至人工審核佇列（不進入 DRAFT 狀態）。<br>
+  <strong>成功標準：</strong>≥ 18/20 筆訊息的 <code>confidence ≥ 0.80</code>；低信心度訂單自動路由至人工審核佇列（不進入 DRAFT 狀態）。<br>
   <span class="trace"><strong>追溯：</strong>FR-AI-01 · BN-09 · UC-AI · AC-09 · NFR-08</span>
 </div>
 
@@ -248,7 +248,15 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
     <li><strong>TC-02 EX-OD-001 重複訂單</strong>：同訂單兩次提交 → Redis 攔截 → HTTP 409 → 銷售警示 → 原始訂單保留</li>
     <li><strong>TC-03 EX-WH-002 食安品檢失敗</strong>：QC 失敗（農藥超標）→ QUARANTINED &lt;1 秒 → P0 例外 → 追溯受影響訂單</li>
   </ul>
-  <strong>技術選型簡化（Demo 環境）</strong>：以 Python dict 模擬 Redis（相同演算法）；以 mock 資料模擬 LINE Bot 輸入；若無 ANTHROPIC_API_KEY 則使用預設解析結果（結構相同）。
+  <strong>已新增交付（SC-02 範圍）</strong>：
+  <ul>
+    <li>發票管理：UNPAID / PAID / OVERDUE / VOID 狀態機，支援 LINE Pay 付款</li>
+    <li>結算報表：AR 總覽、逾期老化分析（current / 30d / 60d / critical）</li>
+    <li>客戶信用額度管理：credit_limit / credit_used 即時追蹤，Dashboard 健康度顯示</li>
+    <li>RAG 知識助理：Groq llama-3.3-70b 回答系統問題，Anthropic fallback</li>
+    <li>LINE 通知分流：客戶收「出貨延後」軟通知；供應商收「P0 食安警報」硬通知</li>
+  </ul>
+  <strong>技術選型簡化（Production 環境）</strong>：以 Python dict + TTL 模擬 Redis（相同演算法）；SQLite 取代 PostgreSQL（同 SQL 介面，Railway 持久化）；LINE Bot Webhook 已連線真實 LINE Platform。
 </div>
 
 <!-- ========= CHAPTER 2 ========= -->
@@ -277,10 +285,10 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
     <tr><td class="td-h">Order API Service</td><td>FastAPI (Python 3.11)</td><td>訂單 CRUD、五關卡驗證、狀態機、防重複</td><td>M2</td><td><span class="b b-g">DESIGNED</span></td></tr>
     <tr><td class="td-h">Warehouse API Service</td><td>FastAPI</td><td>收貨實秤、品檢、Lot 管理、FEFO 分配</td><td>M4</td><td><span class="b b-g">DESIGNED</span></td></tr>
     <tr><td class="td-h">Exception Engine</td><td>FastAPI + Background Tasks</td><td>P0–P3 分級、SLA 計時、升級通知</td><td>M6</td><td><span class="b b-g">DESIGNED</span></td></tr>
-    <tr><td class="td-h">AI Agent Service</td><td>LangGraph + Claude claude-sonnet-4-6</td><td>訂單解析、例外草稿、RAG 客服（SC-02）</td><td>M7</td><td><span class="b b-b">MOCK (fallback)</span></td></tr>
-    <tr><td class="td-h">PostgreSQL (RDS)</td><td>PostgreSQL 15 + pgvector</td><td>主資料、訂單、Lot、例外、AI 日誌</td><td>M1–M6</td><td><span class="b b-b">MOCK (Python dict)</span></td></tr>
-    <tr><td class="td-h">Redis (ElastiCache)</td><td>Redis 7</td><td>防重複 Hash、Session、佇列</td><td>M2, M6</td><td><span class="b b-b">MOCK (Python dict+TTL)</span></td></tr>
-    <tr><td class="td-h">Demo Web Dashboard</td><td>Vanilla JS + Tailwind CDN (demo.html)</td><td>業務、倉管、管理者操作介面（App Shell ERP）；生產版本升級為 React + Tailwind</td><td>前端</td><td><span class="b b-b">MOCK (demo.html)</span></td></tr>
+    <tr><td class="td-h">AI Agent Service</td><td>FastAPI sequential pipeline（N1–N6）+ Groq llama-3.3-70b（primary）/ claude-sonnet-4-6（fallback）</td><td>訂單解析（6節點管道）、例外通知草稿、RAG 知識助理；含 UNKNOWN_PRODUCT 商品驗證節點</td><td>M7</td><td><span class="b b-g">DESIGNED</span></td></tr>
+    <tr><td class="td-h">SQLite（Railway）</td><td>SQLite 3（file-based，同 SQL 介面）</td><td>主資料、訂單、Lot、例外、AI 日誌；Railway volume 持久化</td><td>M1–M6</td><td><span class="b b-g">DESIGNED</span></td></tr>
+    <tr><td class="td-h">Redis（dedup cache）</td><td>Python dict + timestamp（相同 TTL 演算法）</td><td>防重複 Hash（60s 視窗）、LINE Bot 訂單 Session</td><td>M2, M6</td><td><span class="b b-b">MOCK (Python dict+TTL)</span></td></tr>
+    <tr><td class="td-h">Web Dashboard (ERP)</td><td>Next.js 16.5 App Router + Tailwind CSS v4（Vercel）</td><td>業務、倉管、管理者操作介面（App Shell ERP）；角色型路由中介層</td><td>前端</td><td><span class="b b-g">DESIGNED</span></td></tr>
   </tbody>
 </table>
 
@@ -290,7 +298,7 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <tbody>
     <tr><td class="td-h">ADR-01</td><td>FastAPI over Django</td><td>需支援 async LINE Webhook 與 Claude API 並發</td><td>原生 async/await，auto OpenAPI 文件；學習曲線較陡但 Demo 適用</td></tr>
     <tr><td class="td-h">ADR-02</td><td>Redis SHA256 for dedup（非 DB unique constraint）</td><td>需在 DB 寫入前 &lt;100ms 攔截重複</td><td>Redis TTL 60s，無 DB 鎖衝突；代價：TTL 後可重新下單（業務允許）</td></tr>
-    <tr><td class="td-h">ADR-03</td><td>claude-sonnet-4-6（非 claude-haiku）for order parsing</td><td>農產品訂單含口語縮寫、單位換算（斤/公斤）</td><td>準確率較高，費用約 $0.003/次；Demo 20 筆約 $0.06，可接受</td></tr>
+    <tr><td class="td-h">ADR-03</td><td>Groq llama-3.3-70b（primary）+ claude-sonnet-4-6（fallback）for order parsing</td><td>農產品訂單含口語縮寫、單位換算（斤/公斤）；需低延遲且具成本彈性</td><td>Groq 推論速度極快（&lt;1s），免費額度內無成本；Anthropic 為備援，費用約 $0.003/次；若 GROQ_API_KEY 存在優先使用 Groq</td></tr>
     <tr><td class="td-h">ADR-04</td><td>食安決策用 Rule Engine（非 LLM）</td><td>P0 食安隔離不可依賴 LLM 幻覺，需 100% 可重現</td><td>硬碼閾值 0.5 ppm（食藥署規定），LLM 僅用於生成通知草稿</td></tr>
     <tr><td class="td-h">ADR-05</td><td>Demo 用 in-memory state（非真實 DB/Redis）</td><td>期末 Demo 環境無 AWS 憑證</td><td>Python dict 模擬相同演算法；生產版換 DB/Redis 不改業務邏輯</td></tr>
   </tbody>
@@ -300,8 +308,8 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 <table>
   <thead><tr><th>環境</th><th>部署方式</th><th>說明</th></tr></thead>
   <tbody>
-    <tr><td class="td-h">Demo（期末）</td><td>Local: <code>uvicorn main:app --reload --port 8000</code><br>靜態: Vercel (demo.html)</td><td>單機後端 + 靜態前端；demo.html 為 App Shell ERP 操作介面（Dashboard / 訂單 / 倉庫 / AI Agent / 例外），直接呼叫 localhost:8000 API</td></tr>
-    <tr><td class="td-h">Production（Phase 2）</td><td>AWS ECS Fargate + RDS PostgreSQL + ElastiCache Redis</td><td>Containerized，auto-scaling，VPC private subnet，所有連線 SSL</td></tr>
+    <tr><td class="td-h">Production（已上線）</td><td>後端：Railway（FastAPI + SQLite）<br>前端：Vercel（Next.js 16.5 App Router）</td><td>後端 URL：<code>https://victorious-laughter-production-c1a4bdeb.up.railway.app</code><br>前端 URL：<code>https://agrisync.bessbear.com</code>（主域）<code>https://bessbear.com</code>（別名）<br>LINE Bot Webhook 已連線；API key 驗證；角色型中介層（業務 / 倉管 / 管理者）</td></tr>
+    <tr><td class="td-h">Phase 2（規劃中）</td><td>AWS ECS Fargate + RDS PostgreSQL + ElastiCache Redis</td><td>Containerized，auto-scaling，VPC private subnet，所有連線 SSL；SQLite → PostgreSQL 資料遷移</td></tr>
   </tbody>
 </table>
 
@@ -401,6 +409,13 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   </tbody>
 </table>
 
+<h4>部分品檢 — Lot 分割邏輯（Partial QC）</h4>
+<p>當品檢員送入的 <code>weight_kg</code> 小於原 Lot 重量時，系統自動將剩餘重量拆分為新 Lot（ID = 原 ID + <code>-R</code>，狀態設為 <code>pending_qc</code>），以支援逐批驗貨場景。</p>
+<pre><span class="c"># Partial QC lot splitting</span>
+remainder = original_weight - inspected_weight
+<span class="k">if</span> remainder &gt; <span class="n">0</span>:
+    new_lot = {<span class="s">"id"</span>: f<span class="s">"{lot_id}-R"</span>, <span class="s">"weight_kg"</span>: remainder, <span class="s">"status"</span>: <span class="s">"pending_qc"</span>}</pre>
+
 <h4>FEFO 分配邏輯（FR-WH-04）</h4>
 <p>揀貨時依到期日由近到遠排序 Lot（First Expired First Out），同一品項可跨 Lot 合併。若 Lot 已 QUARANTINED 則自動跳過，不可分配。</p>
 
@@ -421,11 +436,11 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
 <table>
   <thead><tr><th>節點</th><th>型別</th><th>輸入</th><th>輸出</th><th>失敗行為</th></tr></thead>
   <tbody>
-    <tr><td class="td-h">N1 — InputValidate</td><td>Rule</td><td>LINE 原文訊息</td><td>normalized_text</td><td>非結構化 → 建立 AI-UC-02 即時唸讀回覆</td></tr>
-    <tr><td class="td-h">N2 — ClauseParse</td><td>LLM (claude-sonnet-4-6)</td><td>normalized_text + prompt</td><td>{customer,product,qty,date,confidence}</td><td>API 逾時 → EX-AI-001，路由人工</td></tr>
-    <tr><td class="td-h">N3 — ConfidenceGate</td><td>Rule</td><td>confidence score</td><td>PASS / ROUTE_HUMAN</td><td>confidence &lt; 0.90 → 路由 N6</td></tr>
-    <tr><td class="td-h">N4 — DedupCheck</td><td>Rule (Redis)</td><td>parsed order fields</td><td>IS_DUP / UNIQUE</td><td>IS_DUP → HTTP 409，觸發 EX-OD-001</td></tr>
-    <tr><td class="td-h">N5 — GateValidate</td><td>Service call</td><td>parsed order</td><td>DRAFT order object</td><td>任一 Gate FAIL → 返回錯誤，建立例外</td></tr>
+    <tr><td class="td-h">N1 — InputValidate</td><td>Rule</td><td>LINE 原文訊息</td><td>normalized_text</td><td>非結構化 → 即時唸讀回覆；N1 動態載入 state.products 商品名稱關鍵字進行初步比對</td></tr>
+    <tr><td class="td-h">N2 — ClauseParse</td><td>LLM (Groq llama-3.3-70b / claude-sonnet-4-6 fallback)</td><td>normalized_text + System Prompt（含動態商品目錄）</td><td>{customer,product_code,product_name,qty,date,confidence}</td><td>API 逾時 → EX-AI-001，路由人工</td></tr>
+    <tr><td class="td-h">N3 — ConfidenceGate</td><td>Rule</td><td>confidence score</td><td>PASS / ROUTE_HUMAN</td><td>confidence &lt; threshold → 路由 N6（預設 0.80）</td></tr>
+    <tr><td class="td-h">N4 — DedupCheck</td><td>Rule (Python dict+TTL)</td><td>parsed order fields</td><td>IS_DUP / UNIQUE</td><td>IS_DUP → HTTP 409，觸發 EX-OD-001</td></tr>
+    <tr><td class="td-h">N5 — GateValidate</td><td>Service call</td><td>parsed order</td><td>DRAFT order object / gate state</td><td>商品不在 state.products → UNKNOWN_PRODUCT gate；傳送含完整商品目錄的 Flex Message；其他 Gate FAIL → 返回錯誤</td></tr>
     <tr><td class="td-h">N6 — HumanReview</td><td>Human-in-the-loop</td><td>parsed order (低信心)</td><td>業務審核後 CONFIRM/REJECT</td><td>24hr 未審核 → 訂單逾期取消</td></tr>
   </tbody>
 </table>
@@ -434,8 +449,9 @@ pre .c{color:#718096;} pre .s{color:#68d391;} pre .k{color:#76e4f7;} pre .n{colo
   <strong>AI 防護欄（Guardrails — 不可覆蓋）</strong><br>
   · AI <strong>不得</strong>直接建立訂單、修改庫存或核准付款<br>
   · 所有 AI 輸出均為 DRAFT 草稿，須人工確認後才生效<br>
-  · confidence &lt; 0.90 → 強制路由人工審核（N6），不進入訂單流程<br>
-  · 食安隔離決策由 Rule Engine 執行，Claude 僅生成通知草稿
+  · confidence &lt; threshold → 強制路由人工審核（N6），不進入訂單流程<br>
+  · 商品未在系統目錄 → UNKNOWN_PRODUCT gate，LINE Bot 推送完整商品目錄讓客戶重新下單<br>
+  · 食安隔離決策由 Rule Engine 執行，LLM 僅生成通知草稿；通知分流：客戶收軟通知、供應商收 P0 食安警報
   <span class="trace"><strong>追溯：</strong>NFR-08 · AI-UC-04 · FR-AI-01 · AC-09</span>
 </div>
 
@@ -767,27 +783,30 @@ erDiagram
 <pre>LINE 訊息輸入
      │
      ▼
-[N1] 格式驗證 ──→ 非結構化 ──→ 即時唸讀回覆（AI-UC-02），結束
+[N1] 格式驗證 + 商品關鍵字初步比對（動態載入 state.products）
+     ├──→ 非結構化 ──→ 即時唸讀回覆（AI-UC-02），結束
      │
      ▼
-[N2] Claude claude-sonnet-4-6 解析
-     │  System Prompt（見 6.2）
-     │  輸出：customer, product, quantity, delivery_date, confidence
+[N2] LLM 解析（Groq llama-3.3-70b / claude-sonnet-4-6 fallback）
+     │  System Prompt（含動態商品目錄，見 6.2）
+     │  輸出：customer, product_code, product_name, quantity, delivery_date, confidence
      │
      ├──→ API 錯誤 ──→ EX-AI-001，路由 [N6] 人工審核
      │
      ▼
-[N3] confidence ≥ 0.90？
-     ├── YES ──→ [N4] Redis 防重複檢查
+[N3] confidence ≥ threshold？
+     ├── YES ──→ [N4] 防重複檢查
      └── NO  ──→ [N6] 人工審核佇列（PENDING_AI_REVIEW），傳送 LINE 提醒業務
                    ▼
-[N4] Hash 存在於 Redis（60s 視窗）？
+[N4] Hash 存在於 dict cache（60s 視窗）？
      ├── YES ──→ HTTP 409 EX-OD-001，通知業務，結束
-     └── NO  ──→ [N5] 五關卡驗證
+     └── NO  ──→ [N5] 五關卡 + 商品驗證
                    ▼
-[N5] 五關卡全 PASS？
-     ├── YES ──→ 建立 DRAFT 訂單，返回 AI 草稿等待業務 CONFIRM
-     └── FAIL ──→ HTTP 422，返回失敗原因
+[N5] 商品在 state.products？
+     ├── NO  ──→ UNKNOWN_PRODUCT：LINE Bot 推送完整商品目錄 Flex Message，結束
+     └── YES ──→ 五關卡全 PASS？
+                   ├── YES ──→ 建立 DRAFT 訂單，返回 AI 草稿等待業務 CONFIRM
+                   └── FAIL ──→ HTTP 422，返回失敗原因
                    ▼
 [N6] 人工審核（Human-in-the-loop）
      業務查看草稿 → CONFIRM 進 N4 | REJECT 結束</pre>
