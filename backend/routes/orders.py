@@ -23,7 +23,7 @@ def _dedup_expired(entry: dict) -> bool:
 
 
 @router.post("", status_code=201)
-def create_order(body: OrderCreate):
+async def create_order(body: OrderCreate):
     # Gate 1 — customer auth
     customer = state.customers.get(body.customer_id)
     if not customer or customer["status"] != "active":
@@ -109,6 +109,19 @@ def create_order(body: OrderCreate):
     state.customers[body.customer_id]["credit_used"] += order_total
     state.dedup_cache[dedup_hash] = {"order_id": order_id, "created_at": datetime.utcnow()}
 
+    # Notify customer via LINE that order is received and pending confirmation
+    line_uid = customer.get("line_user_id") if customer else None
+    if line_uid:
+        from services.line_notify import push_text
+        await push_text(
+            line_uid,
+            f"【AgriSync 訂單已建立】\n"
+            f"訂單 {order_id} 已進入系統，狀態：待業務確認（DRAFT）\n"
+            f"品項：{body.product_code}  數量：{body.quantity_kg}kg\n"
+            f"金額：NT${order_total:,.0f}\n"
+            f"業務確認後將再次通知您，感謝訂購！",
+        )
+
     return _envelope({
         "order_id": order_id,
         "status": "DRAFT",
@@ -127,7 +140,7 @@ def get_order(order_id: str):
 
 
 @router.patch("/{order_id}/status")
-def update_order_status(order_id: str, body: OrderStatusUpdate):
+async def update_order_status(order_id: str, body: OrderStatusUpdate):
     order = state.orders.get(order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -181,7 +194,7 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
     line_uid = customer.get("line_user_id") if customer else None
     if line_uid:
         from services.line_notify import notify_order_status
-        notify_order_status(
+        await notify_order_status(
             line_uid, order_id, body.status,
             order["product_code"], order["quantity_kg"],
         )
