@@ -103,6 +103,10 @@ app = FastAPI(
 
 _ALLOWED_ORIGINS = [
     settings.FRONTEND_URL,
+    "https://bessbear.com",
+    "https://www.bessbear.com",
+    "https://agrisync.bessbear.com",
+    "https://agrisync-web.vercel.app",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
