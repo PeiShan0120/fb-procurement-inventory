@@ -14,6 +14,8 @@ from routes.customers import router as customers_router
 from routes.mcp import router as mcp_router
 from routes.line_webhook import router as line_router
 from routes.payment import router as payment_router
+from routes.invoices import router as invoices_router
+from routes.reports import router as reports_router
 import state
 import database as db
 
@@ -39,9 +41,28 @@ async def lifespan(app: FastAPI):
     for cid, cdata in persisted.get("customers", {}).items():
         if cid in state.customers:
             state.customers[cid]["line_user_id"] = cdata.get("line_user_id")
+        else:
+            state.customers[cid] = dict(cdata)
     # Persist seed customers that aren't in DB yet
     for customer in state.customers.values():
         db.persist_customer(customer)
+    # Load invoices
+    for iid, inv in persisted.get("invoices", {}).items():
+        state.invoices[iid] = inv
+    inv_max = 0
+    for iid in state.invoices:
+        try:
+            inv_max = max(inv_max, int(iid.split("-")[-1]))
+        except (ValueError, IndexError):
+            pass
+    if inv_max + 1 > state._invoice_counter:
+        state._invoice_counter = inv_max + 1
+    # Load 8D reports
+    for eid, report in persisted.get("eight_d_reports", {}).items():
+        state.eight_d_reports[eid] = report
+        if eid in state.exceptions:
+            state.exceptions[eid]["eight_d_report"] = True
+            state.exceptions[eid]["eight_d_status"] = report.get("status")
     # Restore sequence counters so IDs don't collide
     oc, ec = db.max_counters(state.orders, state.exceptions)
     if oc > state._order_counter:
@@ -130,6 +151,8 @@ app.include_router(customers_router)
 app.include_router(mcp_router)
 app.include_router(line_router)
 app.include_router(payment_router)
+app.include_router(invoices_router)
+app.include_router(reports_router)
 
 
 @app.get("/auth/validate")

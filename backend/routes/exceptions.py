@@ -74,6 +74,7 @@ def submit_8d_report(exception_id: str, body: EightDReportRequest):
         "status": "IN_PROGRESS",
     }
     state.eight_d_reports[exception_id] = report
+    db.persist_8d_report(report)
 
     exc["eight_d_report"] = True
     exc["eight_d_status"] = "IN_PROGRESS"

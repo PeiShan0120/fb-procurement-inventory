@@ -93,6 +93,37 @@ customers_table = Table(
     Column("line_user_id", String(100)),
 )
 
+invoices_table = Table(
+    "invoices", metadata,
+    Column("id",             String(60),  primary_key=True),
+    Column("order_id",       String(50),  nullable=False),
+    Column("customer_id",    String(20),  nullable=False),
+    Column("amount",         Float,       nullable=False),
+    Column("due_date",       String(20)),
+    Column("status",         String(20),  nullable=False),
+    Column("paid_at",        String(30)),
+    Column("transaction_id", String(100)),
+    Column("note",           Text),
+    Column("created_at",     String(30),  nullable=False),
+)
+
+eight_d_reports_table = Table(
+    "eight_d_reports", metadata,
+    Column("exception_id",          String(60), primary_key=True),
+    Column("report_type",           String(10), nullable=False),
+    Column("d1_team",               Text),
+    Column("d2_problem",            Text),
+    Column("d3_containment",        Text),
+    Column("d4_root_cause",         Text),
+    Column("d5_corrective_action",  Text),
+    Column("d6_validation",         Text),
+    Column("d7_prevention",         Text),
+    Column("d8_closure",            Text),
+    Column("submitted_by",          String(100)),
+    Column("submitted_at",          String(30)),
+    Column("status",                String(30)),
+)
+
 
 def init_db():
     """Create tables if they don't exist. Safe to call multiple times."""
@@ -103,7 +134,7 @@ def init_db():
 
 def load_all() -> dict:
     """Return {orders, lots, exceptions, ai_logs, customers} loaded from SQLite."""
-    result: dict = {"orders": {}, "lots": {}, "exceptions": {}, "ai_logs": [], "customers": {}}
+    result: dict = {"orders": {}, "lots": {}, "exceptions": {}, "ai_logs": [], "customers": {}, "invoices": {}, "eight_d_reports": {}}
     with engine.connect() as conn:
         for row in conn.execute(orders_table.select()):
             d = dict(row._mapping)
@@ -125,6 +156,12 @@ def load_all() -> dict:
 
         for row in conn.execute(customers_table.select()):
             result["customers"][row._mapping["id"]] = dict(row._mapping)
+
+        for row in conn.execute(invoices_table.select()):
+            result["invoices"][row._mapping["id"]] = dict(row._mapping)
+
+        for row in conn.execute(eight_d_reports_table.select()):
+            result["eight_d_reports"][row._mapping["exception_id"]] = dict(row._mapping)
 
     return result
 
@@ -186,6 +223,18 @@ def persist_customer(customer: dict):
         _upsert(conn, customers_table, customers_table.c.id, row)
 
 
+def persist_invoice(invoice: dict):
+    with engine.begin() as conn:
+        _upsert(conn, invoices_table, invoices_table.c.id, dict(invoice))
+
+
+def persist_8d_report(report: dict):
+    cols = {c.name for c in eight_d_reports_table.c}
+    filtered = {k: v for k, v in report.items() if k in cols}
+    with engine.begin() as conn:
+        _upsert(conn, eight_d_reports_table, eight_d_reports_table.c.exception_id, filtered)
+
+
 def persist_ai_log(log_entry: dict):
     with engine.begin() as conn:
         conn.execute(ai_logs_table.insert().values(
@@ -212,5 +261,6 @@ def db_stats() -> dict:
                 "lots":       count(lots_table),
                 "exceptions": count(exceptions_table),
                 "ai_logs":    count(ai_logs_table),
+                "invoices":   count(invoices_table),
             },
         }

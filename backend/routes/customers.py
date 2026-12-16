@@ -35,7 +35,7 @@ def create_customer(body: CustomerCreate):
         "credit_limit": body.credit_limit,
         "credit_used": body.credit_used,
         "status": body.status,
-        "line_user_id": None,
+        "line_user_id": body.line_user_id,
     }
     state.customers[customer_id] = customer
     db.persist_customer(customer)

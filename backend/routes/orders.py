@@ -134,6 +134,7 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
     if body.status not in VALID_ORDER_STATUSES:
         raise HTTPException(status_code=422, detail=f"Invalid status: {body.status}")
 
+    old_status = order["status"]
     now = datetime.utcnow().isoformat()
     order["status"] = body.status
     order["updated_at"] = now
@@ -148,6 +149,32 @@ def update_order_status(order_id: str, body: OrderStatusUpdate):
         order["status_note"] = body.note
 
     db.persist_order(order)
+
+    # Auto-create AR invoice on INVOICED (SC-02 應收應付)
+    if body.status == "INVOICED" and old_status != "INVOICED":
+        invoice_id = state.next_invoice_id()
+        due_date = (datetime.utcnow() + timedelta(days=30)).strftime("%Y-%m-%d")
+        invoice = {
+            "id": invoice_id,
+            "order_id": order_id,
+            "customer_id": order["customer_id"],
+            "amount": order["total_amount"],
+            "due_date": due_date,
+            "status": "UNPAID",
+            "paid_at": None,
+            "transaction_id": None,
+            "note": None,
+            "created_at": now,
+        }
+        state.invoices[invoice_id] = invoice
+        db.persist_invoice(invoice)
+
+    # Reverse credit on CANCELLED
+    if body.status == "CANCELLED" and old_status not in ("CANCELLED", "PAID"):
+        customer = state.customers.get(order["customer_id"])
+        if customer:
+            customer["credit_used"] = max(0.0, customer["credit_used"] - order["total_amount"])
+            db.persist_customer(customer)
 
     # Push LINE notification if customer has a bound LINE user ID
     customer = state.customers.get(order["customer_id"])

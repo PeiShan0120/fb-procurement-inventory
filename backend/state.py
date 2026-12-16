@@ -479,6 +479,7 @@ orders: dict = {}
 exceptions: dict = {}
 ai_logs: list = []
 eight_d_reports: dict = {}  # exception_id -> 8D report
+invoices: dict = {}         # invoice_id -> invoice
 
 # Redis dedup cache: sha256_hash -> order_id, TTL 60s simulated via timestamp
 dedup_cache: dict = {}  # hash -> {"order_id": str, "created_at": datetime}
@@ -520,6 +521,7 @@ unbound_line_ids: list = []  # [{"line_user_id": str, "seen_at": str, "last_mess
 
 _order_counter = 1
 _exception_counter = 1
+_invoice_counter = 1
 
 
 def next_order_id() -> str:
@@ -535,3 +537,10 @@ def next_exception_id(severity: str = "P0") -> str:
     eid = f"EX-{date_str}-{severity}-{_exception_counter:03d}"
     _exception_counter += 1
     return eid
+
+
+def next_invoice_id() -> str:
+    global _invoice_counter
+    iid = f"INV-{datetime.now().strftime('%Y%m%d')}-{_invoice_counter:04d}"
+    _invoice_counter += 1
+    return iid
