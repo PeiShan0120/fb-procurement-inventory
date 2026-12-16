@@ -170,7 +170,7 @@ def health():
     return {
         "status": "ok",
         "service": "AgriSync Demo API",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "ai_configured": bool(settings.ANTHROPIC_API_KEY),
         "stats": {
             "orders": len(state.orders),
