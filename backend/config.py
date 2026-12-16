@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     LINE_PAY_SANDBOX: bool = True
     # App
     APP_ENV: str = "production"
-    FRONTEND_URL: str = "https://bessbear.com"
+    FRONTEND_URL: str = "https://agrisync.bessbear.com"
 
     model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 
