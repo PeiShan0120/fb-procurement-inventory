@@ -22,11 +22,17 @@ from services.line_notify import (
     build_order_confirm_flex, build_human_review_flex,
     build_duplicate_flex, build_error_flex, build_unbound_flex,
     build_incomplete_order_hint_flex, build_needs_sales_escalation_flex,
+    build_price_list_flex, build_my_orders_flex, build_delivery_flex,
+    build_order_guide_flex, build_ai_guide_flex, build_contact_flex,
 )
 from services.ai_agent import run_parse_pipeline
 
 log = structlog.get_logger()
 router = APIRouter(prefix="/webhook", tags=["line"])
+
+_MENU_COMMANDS = {
+    "order", "price list", "my orders", "delivery", "ai assistant", "contact us",
+}
 
 
 @router.post("/line")
@@ -84,6 +90,10 @@ async def _handle_event(event: dict) -> None:
         await reply_flex(reply_token, "帳號綁定提醒 — AgriSync", build_unbound_flex())
         return
 
+    # Rich menu button interception — short-circuit before AI pipeline
+    if await _handle_menu_command(text, customer, reply_token):
+        return
+
     result = await run_parse_pipeline(text, line_user_id=user_id)
     gate = result["gate"]
     confidence = result["confidence"]
@@ -139,6 +149,44 @@ async def _handle_event(event: dict) -> None:
                     attempt=attempt,
                 ),
             )
+
+
+async def _handle_menu_command(text: str, customer: dict, reply_token: str) -> bool:
+    """Dispatch rich menu button presses. Returns True if handled."""
+    cmd = text.strip().lower()
+    if cmd not in _MENU_COMMANDS:
+        return False
+
+    name = customer["name"]
+    cid = customer["id"]
+
+    if cmd == "price list":
+        await reply_flex(reply_token, "💰 AgriSync 即時報價",
+                         build_price_list_flex(state.products))
+    elif cmd == "my orders":
+        orders = sorted(
+            [o for o in state.orders.values() if o["customer_id"] == cid],
+            key=lambda o: o["created_at"], reverse=True,
+        )
+        await reply_flex(reply_token, "📦 我的訂單 — AgriSync",
+                         build_my_orders_flex(orders, name))
+    elif cmd == "delivery":
+        orders = sorted(
+            [o for o in state.orders.values() if o["customer_id"] == cid],
+            key=lambda o: o["created_at"], reverse=True,
+        )
+        await reply_flex(reply_token, "🚚 出貨狀態 — AgriSync",
+                         build_delivery_flex(orders, name))
+    elif cmd == "order":
+        await reply_flex(reply_token, "📝 如何下訂單 — AgriSync",
+                         build_order_guide_flex())
+    elif cmd == "ai assistant":
+        await reply_flex(reply_token, "🤖 AI 助理 — AgriSync",
+                         build_ai_guide_flex())
+    elif cmd == "contact us":
+        await reply_flex(reply_token, "📞 聯絡我們 — AgriSync",
+                         build_contact_flex())
+    return True
 
 
 def _analyze_missing_fields(parsed: dict) -> list:

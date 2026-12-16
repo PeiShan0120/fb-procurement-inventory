@@ -249,6 +249,283 @@ def build_unbound_flex() -> dict:
     }
 
 
+def build_price_list_flex(products: dict) -> dict:
+    rows = []
+    for p in products.values():
+        rows.append({
+            "type": "box", "layout": "horizontal", "margin": "sm",
+            "contents": [
+                {"type": "text", "text": p["name"], "size": "sm", "flex": 3, "color": "#111827"},
+                {"type": "text", "text": p["code"], "size": "xs", "flex": 2,
+                 "color": "#9CA3AF", "align": "center"},
+                {"type": "text", "text": f"NT$ {p['current_price']:.0f}/{p['unit']}",
+                 "size": "sm", "flex": 3, "color": "#065F38", "weight": "bold", "align": "end"},
+            ],
+        })
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#16A34A",
+            "contents": [
+                {"type": "text", "text": "💰  即時報價", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {
+                    "type": "box", "layout": "horizontal",
+                    "contents": [
+                        {"type": "text", "text": "品項", "size": "xs", "color": "#9CA3AF", "flex": 3},
+                        {"type": "text", "text": "代碼", "size": "xs", "color": "#9CA3AF", "flex": 2, "align": "center"},
+                        {"type": "text", "text": "單價", "size": "xs", "color": "#9CA3AF", "flex": 3, "align": "end"},
+                    ],
+                },
+                {"type": "separator", "margin": "sm"},
+                *rows,
+                {"type": "text", "text": "價格每日更新，以業務確認為準",
+                 "size": "xxs", "color": "#9CA3AF", "margin": "md", "wrap": True},
+            ],
+        },
+    }
+
+
+def build_my_orders_flex(orders: list, customer_name: str) -> dict:
+    STATUS_LABEL = {
+        "DRAFT": "待確認", "CONFIRMED": "已確認", "PICKED": "備貨中",
+        "SHIPPED": "已出貨", "INVOICED": "已開發票", "CANCELLED": "已取消",
+    }
+    STATUS_COLOR = {
+        "DRAFT": "#9CA3AF", "CONFIRMED": "#2563EB", "PICKED": "#D97706",
+        "SHIPPED": "#16A34A", "INVOICED": "#7C3AED", "CANCELLED": "#EF4444",
+    }
+    if not orders:
+        body_contents: list = [
+            {"type": "text", "text": f"您好 {customer_name}，目前尚無訂單記錄。",
+             "size": "sm", "color": "#6B7280", "wrap": True}
+        ]
+    else:
+        body_contents = [
+            {"type": "text", "text": f"您好 {customer_name}，以下是您的近期訂單：",
+             "size": "sm", "color": "#374151", "wrap": True},
+            {"type": "separator", "margin": "sm"},
+        ]
+        for o in orders[:5]:
+            body_contents += [
+                {
+                    "type": "box", "layout": "vertical", "margin": "md",
+                    "contents": [
+                        {
+                            "type": "box", "layout": "horizontal",
+                            "contents": [
+                                {"type": "text", "text": o["id"], "size": "xs",
+                                 "color": "#6B7280", "flex": 3, "wrap": True},
+                                {"type": "text",
+                                 "text": STATUS_LABEL.get(o["status"], o["status"]),
+                                 "size": "xs", "weight": "bold", "flex": 2, "align": "end",
+                                 "color": STATUS_COLOR.get(o["status"], "#6B7280")},
+                            ],
+                        },
+                        {
+                            "type": "box", "layout": "horizontal", "margin": "xs",
+                            "contents": [
+                                {"type": "text",
+                                 "text": f"{o.get('product_code','')}  {o.get('quantity_kg',0):.0f}kg",
+                                 "size": "sm", "color": "#111827", "flex": 3},
+                                {"type": "text", "text": str(o.get("delivery_date", ""))[:10],
+                                 "size": "xs", "color": "#9CA3AF", "flex": 2, "align": "end"},
+                            ],
+                        },
+                    ],
+                },
+                {"type": "separator", "margin": "sm"},
+            ]
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#2563EB",
+            "contents": [
+                {"type": "text", "text": "📦  我的訂單", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {"type": "box", "layout": "vertical", "spacing": "none",
+                 "paddingAll": "16px", "contents": body_contents},
+    }
+
+
+def build_delivery_flex(orders: list, customer_name: str) -> dict:
+    STATUS_LABEL = {"CONFIRMED": "已確認", "PICKED": "備貨中", "SHIPPED": "已出貨"}
+    STATUS_COLOR = {"CONFIRMED": "#2563EB", "PICKED": "#D97706", "SHIPPED": "#16A34A"}
+    STATUS_ICON = {"CONFIRMED": "✅", "PICKED": "📦", "SHIPPED": "🚚"}
+    active = [o for o in orders if o.get("status") in STATUS_LABEL]
+    if not active:
+        body_contents: list = [
+            {"type": "text", "text": f"您好 {customer_name}，目前無進行中的出貨。",
+             "size": "sm", "color": "#6B7280", "wrap": True}
+        ]
+    else:
+        body_contents = [
+            {"type": "text", "text": f"您好 {customer_name}，出貨進度如下：",
+             "size": "sm", "color": "#374151"},
+            {"type": "separator", "margin": "sm"},
+        ]
+        for o in active[:5]:
+            body_contents += [
+                {
+                    "type": "box", "layout": "vertical", "margin": "md",
+                    "contents": [
+                        {
+                            "type": "box", "layout": "horizontal",
+                            "contents": [
+                                {"type": "text",
+                                 "text": f"{STATUS_ICON.get(o['status'],'')} {STATUS_LABEL.get(o['status'],'')}",
+                                 "size": "xs", "weight": "bold", "flex": 2,
+                                 "color": STATUS_COLOR.get(o["status"], "#6B7280")},
+                                {"type": "text", "text": o["id"], "size": "xs",
+                                 "color": "#9CA3AF", "flex": 3, "align": "end", "wrap": True},
+                            ],
+                        },
+                        {
+                            "type": "box", "layout": "horizontal", "margin": "xs",
+                            "contents": [
+                                {"type": "text",
+                                 "text": f"{o.get('product_code','')}  {o.get('quantity_kg',0):.0f}kg",
+                                 "size": "sm", "color": "#111827", "flex": 3},
+                                {"type": "text",
+                                 "text": f"預計 {str(o.get('delivery_date',''))[:10]}",
+                                 "size": "xs", "color": "#6B7280", "flex": 3, "align": "end"},
+                            ],
+                        },
+                    ],
+                },
+                {"type": "separator", "margin": "sm"},
+            ]
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#0D9488",
+            "contents": [
+                {"type": "text", "text": "🚚  出貨狀態", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {"type": "box", "layout": "vertical", "spacing": "none",
+                 "paddingAll": "16px", "contents": body_contents},
+    }
+
+
+def build_order_guide_flex() -> dict:
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#16483c",
+            "contents": [
+                {"type": "text", "text": "📝  如何下訂單", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {"type": "text", "text": "直接傳送訊息即可！格式範例：",
+                 "size": "sm", "color": "#374151", "wrap": True},
+                {"type": "separator", "margin": "sm"},
+                {
+                    "type": "box", "layout": "vertical", "margin": "md",
+                    "backgroundColor": "#F0FDF4", "cornerRadius": "8px", "paddingAll": "10px",
+                    "contents": [
+                        {"type": "text", "text": "✍️ 範例訊息",
+                         "size": "xs", "color": "#166534", "weight": "bold"},
+                        {"type": "text", "text": "「我要 100kg 大白菜，12/25 交貨」",
+                         "size": "sm", "color": "#111827", "margin": "sm", "wrap": True},
+                        {"type": "text", "text": "「美生菜 50kg，下週三到貨」",
+                         "size": "sm", "color": "#111827", "margin": "xs", "wrap": True},
+                    ],
+                },
+                {"type": "separator", "margin": "md"},
+                {"type": "text", "text": "必要資訊 ✅",
+                 "size": "xs", "color": "#6B7280", "margin": "md"},
+                *[{"type": "text", "text": t, "size": "sm", "color": "#374151", "margin": "xs"}
+                  for t in ["• 品項（美生菜 / 大白菜 / 青花菜）",
+                            "• 數量（公斤數）", "• 交貨日期"]],
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px",
+            "backgroundColor": "#F0FDF4",
+            "contents": [
+                {"type": "text", "text": "AI 自動解析，30 秒內完成建單",
+                 "size": "xs", "color": "#166534", "align": "center"},
+            ],
+        },
+    }
+
+
+def build_ai_guide_flex() -> dict:
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#7C3AED",
+            "contents": [
+                {"type": "text", "text": "🤖  AI 助理", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {"type": "text", "text": "AgriSync AI 可以幫您：",
+                 "size": "sm", "color": "#374151"},
+                {"type": "separator", "margin": "sm"},
+                *[{"type": "text", "text": t, "size": "sm", "color": "#374151",
+                   "margin": "sm", "wrap": True}
+                  for t in ["📋 自動解析訂單訊息並建單",
+                            "🔍 查詢農產品規格與知識（RAG）",
+                            "📊 訂單狀態分析與提醒"]],
+                {"type": "separator", "margin": "md"},
+                {"type": "text", "text": "💡 直接輸入問題或訂單即可使用",
+                 "size": "xs", "color": "#7C3AED", "margin": "md", "wrap": True},
+                {"type": "text", "text": "例如：「大白菜和美生菜哪個比較耐儲存？」",
+                 "size": "xs", "color": "#6B7280", "margin": "xs", "wrap": True},
+            ],
+        },
+    }
+
+
+def build_contact_flex() -> dict:
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#374151",
+            "contents": [
+                {"type": "text", "text": "📞  聯絡我們", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                _flex_row("客服專線", "02-XXXX-XXXX"),
+                _flex_row("Email", "service@agrisync.com"),
+                _flex_row("服務時間", "週一至週六 08:00–18:00"),
+                {"type": "separator", "margin": "sm"},
+                {"type": "text", "text": "緊急事項請直接來電，業務人員 24 小時待命",
+                 "size": "xs", "color": "#6B7280", "margin": "sm", "wrap": True},
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px",
+            "backgroundColor": "#F9FAFB",
+            "contents": [
+                {"type": "text", "text": "AgriSync 農產品智慧採購系統",
+                 "size": "xs", "color": "#9CA3AF", "align": "center"},
+            ],
+        },
+    }
+
+
 def build_incomplete_order_hint_flex(
     customer_name: str,
     parsed: dict,
