@@ -12,8 +12,13 @@ def _envelope(data, meta=None):
     return {"data": data, "error": None, "meta": meta or {}}
 
 
+def _enrich(lot: dict) -> dict:
+    supplier = state.supplier_scores.get(lot.get("supplier_id", ""), {})
+    return {**lot, "supplier_name": supplier.get("name", "")}
+
+
 @router.post("/{lot_id}/quality-checks", status_code=200)
-def quality_check(lot_id: str, body: QualityCheckRequest):
+async def quality_check(lot_id: str, body: QualityCheckRequest):
     lot = state.lots.get(lot_id)
     if not lot:
         raise HTTPException(status_code=404, detail="Lot not found")
@@ -66,7 +71,7 @@ def quality_check(lot_id: str, body: QualityCheckRequest):
             customer = state.customers.get(order["customer_id"])
             line_uid = customer.get("line_user_id") if customer else None
             if line_uid and order["customer_id"] not in notified_customers:
-                notify_qc_fail(line_uid, oid, body.pesticide_ppm)
+                await notify_qc_fail(line_uid, oid, body.pesticide_ppm)
                 notified_customers.add(order["customer_id"])
 
         return _envelope({
@@ -103,12 +108,13 @@ def get_lot(lot_id: str):
     lot = state.lots.get(lot_id)
     if not lot:
         raise HTTPException(status_code=404, detail="Lot not found")
-    return _envelope(lot)
+    return _envelope(_enrich(lot))
 
 
 @router.get("")
 def list_lots():
-    return _envelope(list(state.lots.values()), {"total": len(state.lots)})
+    enriched = [_enrich(l) for l in state.lots.values()]
+    return _envelope(enriched, {"total": len(state.lots)})
 
 
 def _add_minutes(iso_str: str, minutes: int) -> str:

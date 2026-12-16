@@ -522,6 +522,9 @@ unbound_line_ids: list = []  # [{"line_user_id": str, "seen_at": str, "last_mess
 # LINE order retry tracker: line_user_id -> {"count": int, "last_at": str}
 line_order_attempts: dict = {}
 
+# LINE guided ordering sessions: line_user_id -> {product_code, quantity_kg, delivery_date, step, attempt, started_at}
+line_order_sessions: dict = {}
+
 _order_counter = 1
 _exception_counter = 1
 _invoice_counter = 1

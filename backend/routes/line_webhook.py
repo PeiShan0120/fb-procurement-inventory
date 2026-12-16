@@ -90,6 +90,20 @@ async def _handle_event(event: dict) -> None:
         await reply_flex(reply_token, "帳號綁定提醒 — AgriSync", build_unbound_flex())
         return
 
+    # Intercept confirm/cancel for active guided ordering sessions
+    session = state.line_order_sessions.get(user_id)
+    if session and session.get("step") == "confirm":
+        cmd = text.strip().lower()
+        if cmd in {"確認", "確定", "confirm", "yes", "好", "好的", "ok", "是"}:
+            await _create_order_from_session(user_id, customer, session, reply_token)
+            return
+        elif cmd in {"取消", "cancel", "不要", "算了", "no", "否"}:
+            state.line_order_sessions.pop(user_id, None)
+            state.line_order_attempts.pop(user_id, None)
+            from services.line_notify import reply_text as _reply_text
+            await _reply_text(reply_token, "訂單已取消。如需重新下單，請輸入訂購訊息。")
+            return
+
     # Rich menu button interception — short-circuit before AI pipeline
     if await _handle_menu_command(text, customer, reply_token):
         return
@@ -126,29 +140,38 @@ async def _handle_event(event: dict) -> None:
         )
         await reply_flex(reply_token, "⚠️ 重複訂單攔截 — AgriSync", build_duplicate_flex(orig_id))
     else:
-        prev = state.line_order_attempts.get(user_id, {"count": 0})
-        attempt = prev["count"] + 1
-        state.line_order_attempts[user_id] = {"count": attempt, "last_at": datetime.utcnow().isoformat()}
+        # Update guided session with any newly parsed fields
+        session = _update_order_session(user_id, parsed, state.line_order_sessions.get(user_id))
+        attempt = session.get("attempt", 1)
 
         if attempt >= 5:
+            state.line_order_sessions.pop(user_id, None)
             state.line_order_attempts.pop(user_id, None)
             await reply_flex(
                 reply_token,
                 "👨‍💼 需要業務確認 — AgriSync",
                 build_needs_sales_escalation_flex(customer_name=customer["name"]),
             )
-        else:
-            missing = _analyze_missing_fields(parsed)
-            await reply_flex(
+        elif session.get("step") == "confirm":
+            # All fields collected — ask for confirmation
+            product = state.products.get(session["product_code"], {})
+            unit_price = product.get("current_price", 0)
+            total = session["quantity_kg"] * unit_price
+            from services.line_notify import reply_text as _reply_text
+            await _reply_text(
                 reply_token,
-                f"📋 訂單補充提醒（第 {attempt}/5 次）— AgriSync",
-                build_incomplete_order_hint_flex(
-                    customer_name=customer["name"],
-                    parsed=parsed,
-                    missing_fields=missing,
-                    attempt=attempt,
-                ),
+                f"📋 訂單確認 — AgriSync\n\n"
+                f"商品：{product.get('name', session['product_code'])}\n"
+                f"數量：{session['quantity_kg']} kg\n"
+                f"交貨日：{session['delivery_date']}\n"
+                f"金額：NT${total:,.0f}\n\n"
+                f"請回覆「確認」以建立訂單，或「取消」放棄。",
             )
+        else:
+            # Guide user to provide next missing field
+            question = _next_session_question(session, customer["name"])
+            from services.line_notify import reply_text as _reply_text
+            await _reply_text(reply_token, question)
 
 
 async def _handle_menu_command(text: str, customer: dict, reply_token: str) -> bool:
@@ -187,6 +210,58 @@ async def _handle_menu_command(text: str, customer: dict, reply_token: str) -> b
         await reply_flex(reply_token, "📞 聯絡我們 — AgriSync",
                          build_contact_flex())
     return True
+
+
+def _update_order_session(user_id: str, parsed: dict, existing: dict | None) -> dict:
+    """Merge newly parsed fields into session, advance step, and persist."""
+    if existing is None:
+        existing = {
+            "product_code": None,
+            "quantity_kg": None,
+            "delivery_date": None,
+            "step": "product",
+            "attempt": 0,
+            "started_at": datetime.utcnow().isoformat(),
+        }
+    for field in ("product_code", "quantity_kg", "delivery_date"):
+        val = parsed.get(field)
+        if val is not None:
+            existing[field] = val
+    existing["attempt"] = existing.get("attempt", 0) + 1
+    if not existing.get("product_code"):
+        existing["step"] = "product"
+    elif not existing.get("quantity_kg"):
+        existing["step"] = "quantity"
+    elif not existing.get("delivery_date"):
+        existing["step"] = "date"
+    else:
+        existing["step"] = "confirm"
+    state.line_order_sessions[user_id] = existing
+    return existing
+
+
+def _next_session_question(session: dict, customer_name: str) -> str:
+    step = session.get("step", "product")
+    if step == "product":
+        active = [p for p in state.products.values() if p["status"] == "active"]
+        opts = "、".join(f"{p['name']}({p['code']})" for p in active)
+        return f"您好 {customer_name}！請問要訂購哪項商品？\n可選：{opts}"
+    elif step == "quantity":
+        product = state.products.get(session.get("product_code", ""), {})
+        name = product.get("name", session.get("product_code", ""))
+        price = product.get("current_price", 0)
+        return f"好的！請問需要多少公斤的{name}？\n（目前報價：NT${price}/kg）"
+    elif step == "date":
+        return "請問交貨日期是哪一天？\n（請輸入，例如：2026-12-25 或 12月25日）"
+    return "請確認訂單資訊。"
+
+
+async def _create_order_from_session(user_id: str, customer: dict, session: dict, reply_token: str) -> None:
+    state.line_order_sessions.pop(user_id, None)
+    state.line_order_attempts.pop(user_id, None)
+    order_id, flex = await _create_draft_order(customer, session, "[guided-order]", 0.98)
+    alt = f"訂單已建立 {order_id} ✅" if order_id else "AgriSync 訂單通知"
+    await reply_flex(reply_token, alt, flex)
 
 
 def _analyze_missing_fields(parsed: dict) -> list:

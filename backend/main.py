@@ -16,6 +16,7 @@ from routes.line_webhook import router as line_router
 from routes.payment import router as payment_router
 from routes.invoices import router as invoices_router
 from routes.reports import router as reports_router
+from routes.suppliers import router as suppliers_router
 import state
 import database as db
 
@@ -157,6 +158,7 @@ app.include_router(line_router)
 app.include_router(payment_router)
 app.include_router(invoices_router)
 app.include_router(reports_router)
+app.include_router(suppliers_router)
 
 
 @app.get("/auth/validate")
