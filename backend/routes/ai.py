@@ -95,7 +95,7 @@ def draft_notification(body: AIDraftRequest):
             f"【AgriSync 緊急通知】\n{customer_name} 您好，\n"
             f"因食品安全檢驗未通過，相關批次已進入隔離程序。\n"
             f"我們將於 15 分鐘內確認影響範圍並主動聯繫。\n"
-            f"聯絡電話：02-XXXX-XXXX"
+            f"聯絡電話：02-2345-6789"
         ),
     }
 

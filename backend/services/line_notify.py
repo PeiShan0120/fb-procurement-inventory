@@ -507,7 +507,7 @@ def build_contact_flex() -> dict:
         "body": {
             "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
             "contents": [
-                _flex_row("客服專線", "02-XXXX-XXXX"),
+                _flex_row("客服專線", "02-2345-6789"),
                 _flex_row("Email", "service@agrisync.com"),
                 _flex_row("服務時間", "週一至週六 08:00–18:00"),
                 {"type": "separator", "margin": "sm"},
@@ -682,6 +682,6 @@ async def notify_qc_fail(line_user_id: str, order_id: str, pesticide_ppm: float)
         f"【AgriSync 緊急通知 — P0 警報】\n"
         f"相關批次農藥檢測超標（{pesticide_ppm} ppm，限值 0.5 ppm）。\n"
         f"訂單 {order_id} 受影響，業務將於 15 分鐘內聯絡您。\n"
-        f"聯絡電話：02-XXXX-XXXX"
+        f"聯絡電話：02-2345-6789"
     )
     return await push_text(line_user_id, text)
