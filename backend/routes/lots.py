@@ -26,6 +26,7 @@ async def quality_check(lot_id: str, body: QualityCheckRequest):
         raise HTTPException(status_code=409, detail=f"Lot status is {lot['status']}, QC not applicable")
 
     now = datetime.utcnow().isoformat()
+    original_weight_kg = lot["weight_kg"]
     lot["pesticide_ppm"] = body.pesticide_ppm
     lot["weight_kg"] = body.weight_kg
 
@@ -91,6 +92,24 @@ async def quality_check(lot_id: str, body: QualityCheckRequest):
 
     lot["status"] = "qc_passed"
     db.persist_lot(lot)
+
+    # Partial QC: if inspector weighed less than the original lot, create a remainder lot
+    remainder_weight = round(original_weight_kg - body.weight_kg, 3)
+    remainder_lot_id = None
+    if remainder_weight > 0:
+        remainder_lot_id = f"{lot_id}-R"
+        remainder_lot = {
+            "id": remainder_lot_id,
+            "product_code": lot["product_code"],
+            "weight_kg": remainder_weight,
+            "status": "pending_qc",
+            "pesticide_ppm": None,
+            "supplier_id": lot.get("supplier_id"),
+            "created_at": now,
+        }
+        state.lots[remainder_lot_id] = remainder_lot
+        db.persist_lot(remainder_lot)
+
     return _envelope({
         "lot_id": lot_id,
         "qc_result": "PASS",
@@ -99,7 +118,10 @@ async def quality_check(lot_id: str, body: QualityCheckRequest):
         "hard_limit_ppm": PESTICIDE_HARD_LIMIT_PPM,
         "decision_engine": "RuleEngine",
         "p0_alarm": False,
-        "message": "QC passed — lot available for picking",
+        "remainder_lot_id": remainder_lot_id,
+        "remainder_weight_kg": remainder_weight if remainder_weight > 0 else None,
+        "message": "QC passed — lot available for picking"
+            + (f"；剩餘 {remainder_weight} kg 已建立新批次 {remainder_lot_id}（待QC）" if remainder_lot_id else ""),
     })
 
 
