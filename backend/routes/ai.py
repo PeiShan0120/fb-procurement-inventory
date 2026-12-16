@@ -4,11 +4,12 @@ import structlog
 
 import anthropic as _anthropic
 from openai import AsyncOpenAI
-from models import AIParseRequest, AIDraftRequest, AIQueryRequest
+from models import AIParseRequest, AIDraftRequest, AIQueryRequest, AISendNotificationRequest
 import state
 import database as db
 from config import AI_CONFIDENCE_THRESHOLD, CLAUDE_MODEL, settings
 from services.ai_agent import run_parse_pipeline
+from services.line_notify import push_text
 
 log = structlog.get_logger()
 router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
@@ -111,6 +112,51 @@ def draft_notification(body: AIDraftRequest):
 
     return _envelope({"log_id": log_id, "draft_type": body.draft_type, "draft_text": draft_text,
                       "ai_guardrail": "DRAFT only — human must approve before sending"})
+
+
+@router.post("/send-notification")
+async def send_notification(body: AISendNotificationRequest):
+    log_entry = next((l for l in state.ai_logs if l["id"] == body.log_id), None)
+    if not log_entry:
+        raise HTTPException(status_code=404, detail="AI log entry not found")
+    if log_entry.get("type") != "draft_notification":
+        raise HTTPException(status_code=400, detail="Log entry is not a draft_notification")
+
+    draft_text = log_entry.get("draft_text", "")
+    if not draft_text:
+        raise HTTPException(status_code=400, detail="No draft text found in log entry")
+
+    order_id = log_entry.get("order_id")
+    order = state.orders.get(order_id) if order_id else None
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    customer = state.customers.get(order["customer_id"])
+    line_user_id = customer.get("line_user_id") if customer else None
+    if not line_user_id:
+        raise HTTPException(
+            status_code=400,
+            detail=f"客戶 {order['customer_id']} 尚未綁定 LINE 帳號，請先在客戶頁面完成綁定。"
+        )
+
+    success = await push_text(line_user_id, draft_text)
+    if not success:
+        raise HTTPException(status_code=502, detail="LINE 訊息發送失敗，請確認 LINE Channel Access Token 設定。")
+
+    send_log = {
+        "id": f"AI-SEND-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}",
+        "type": "send_notification",
+        "order_id": order_id,
+        "log_id": body.log_id,
+        "line_user_id": line_user_id,
+        "draft_text": draft_text,
+        "created_at": datetime.utcnow().isoformat(),
+    }
+    state.ai_logs.append(send_log)
+    db.persist_ai_log(send_log)
+    log.info("send_notification_ok", order_id=order_id, customer=order["customer_id"])
+
+    return _envelope({"sent": True, "log_id": send_log["id"], "customer_id": order["customer_id"]})
 
 
 @router.post("/query")

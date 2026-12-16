@@ -34,6 +34,10 @@ class AIDraftRequest(BaseModel):
     draft_type: str  # "confirmation" | "rejection" | "recall"
 
 
+class AISendNotificationRequest(BaseModel):
+    log_id: str
+
+
 class ExceptionResolveRequest(BaseModel):
     resolved_by: str
     resolution_note: str
