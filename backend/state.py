@@ -519,6 +519,9 @@ supplier_scores: dict = {
 # LINE user IDs that messaged the OA but aren't bound to any customer yet
 unbound_line_ids: list = []  # [{"line_user_id": str, "seen_at": str, "last_message": str}]
 
+# LINE order retry tracker: line_user_id -> {"count": int, "last_at": str}
+line_order_attempts: dict = {}
+
 _order_counter = 1
 _exception_counter = 1
 _invoice_counter = 1

@@ -21,6 +21,7 @@ from services.line_notify import (
     verify_signature, reply_text, reply_flex,
     build_order_confirm_flex, build_human_review_flex,
     build_duplicate_flex, build_error_flex, build_unbound_flex,
+    build_incomplete_order_hint_flex, build_needs_sales_escalation_flex,
 )
 from services.ai_agent import run_parse_pipeline
 
@@ -105,6 +106,7 @@ async def _handle_event(event: dict) -> None:
     log.info("line_webhook_parsed", customer=customer["id"], gate=gate, confidence=confidence)
 
     if gate == "PASS":
+        state.line_order_attempts.pop(user_id, None)
         order_id, flex = await _create_draft_order(customer, parsed, text, confidence)
         alt = f"訂單已建立 {order_id} ✅" if order_id else "AgriSync 訂單通知"
         await reply_flex(reply_token, alt, flex)
@@ -114,17 +116,41 @@ async def _handle_event(event: dict) -> None:
         )
         await reply_flex(reply_token, "⚠️ 重複訂單攔截 — AgriSync", build_duplicate_flex(orig_id))
     else:
-        await reply_flex(
-            reply_token,
-            "⚠️ 需要業務確認 — AgriSync",
-            build_human_review_flex(
-                customer_name=customer["name"],
-                product_code=parsed.get("product_code") or "",
-                quantity_kg=parsed.get("quantity_kg"),
-                delivery_date=parsed.get("delivery_date") or "",
-                confidence=confidence,
-            ),
-        )
+        prev = state.line_order_attempts.get(user_id, {"count": 0})
+        attempt = prev["count"] + 1
+        state.line_order_attempts[user_id] = {"count": attempt, "last_at": datetime.utcnow().isoformat()}
+
+        if attempt >= 5:
+            state.line_order_attempts.pop(user_id, None)
+            await reply_flex(
+                reply_token,
+                "👨‍💼 需要業務確認 — AgriSync",
+                build_needs_sales_escalation_flex(customer_name=customer["name"]),
+            )
+        else:
+            missing = _analyze_missing_fields(parsed)
+            await reply_flex(
+                reply_token,
+                f"📋 訂單補充提醒（第 {attempt}/5 次）— AgriSync",
+                build_incomplete_order_hint_flex(
+                    customer_name=customer["name"],
+                    parsed=parsed,
+                    missing_fields=missing,
+                    attempt=attempt,
+                ),
+            )
+
+
+def _analyze_missing_fields(parsed: dict) -> list:
+    """Return keys that are absent or falsy in the parsed order result."""
+    missing = []
+    if not parsed.get("product_code") and not parsed.get("product_name"):
+        missing.append("product_code")
+    if not parsed.get("quantity_kg"):
+        missing.append("quantity_kg")
+    if not parsed.get("delivery_date"):
+        missing.append("delivery_date")
+    return missing
 
 
 async def _create_draft_order(customer: dict, parsed: dict, raw_text: str, confidence: float):

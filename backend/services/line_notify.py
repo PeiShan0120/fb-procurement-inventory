@@ -249,6 +249,107 @@ def build_unbound_flex() -> dict:
     }
 
 
+def build_incomplete_order_hint_flex(
+    customer_name: str,
+    parsed: dict,
+    missing_fields: list,
+    attempt: int,
+    max_attempts: int = 5,
+) -> dict:
+    all_fields = [
+        ("product_code", "品項（蔬菜種類）"),
+        ("quantity_kg", "數量（公斤數）"),
+        ("delivery_date", "交貨日期"),
+    ]
+    checklist_rows = []
+    for key, label in all_fields:
+        ok = key not in missing_fields and bool(parsed.get(key))
+        icon = "✅" if ok else "❌"
+        color = "#22C55E" if ok else "#EF4444"
+        checklist_rows.append({
+            "type": "box", "layout": "horizontal", "margin": "sm",
+            "contents": [
+                {"type": "text", "text": icon, "size": "sm", "flex": 1, "color": color},
+                {"type": "text", "text": label, "size": "sm", "flex": 5, "color": "#374151"},
+            ],
+        })
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#F59E0B",
+            "contents": [
+                {
+                    "type": "box", "layout": "vertical", "flex": 1,
+                    "contents": [
+                        {"type": "text", "text": "📋  訂單補充提醒",
+                         "weight": "bold", "color": "#ffffff", "size": "lg"},
+                        {"type": "text", "text": f"第 {attempt}/{max_attempts} 次嘗試",
+                         "color": "#FEF3C7", "size": "xs", "margin": "xs"},
+                    ]
+                }
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {"type": "text", "text": f"您好 {customer_name}，AI 解析結果如下：",
+                 "size": "sm", "color": "#374151", "wrap": True},
+                {"type": "separator", "margin": "sm"},
+                *checklist_rows,
+                {
+                    "type": "text",
+                    "text": "請補充 ❌ 標示的欄位後重新傳送訊息，例如：\n「我要 100kg 大白菜，12/20 交貨」",
+                    "size": "xs", "color": "#6B7280", "wrap": True, "margin": "md",
+                },
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px",
+            "backgroundColor": "#FFFBEB",
+            "contents": [
+                {"type": "text",
+                 "text": f"剩餘 {max_attempts - attempt} 次機會，超過將轉交業務確認",
+                 "size": "xs", "color": "#92400E", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
+def build_needs_sales_escalation_flex(customer_name: str) -> dict:
+    return {
+        "type": "bubble",
+        "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#7C3AED",
+            "contents": [
+                {"type": "text", "text": "👨‍💼  需要業務確認",
+                 "weight": "bold", "color": "#ffffff", "size": "lg"},
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "sm", "paddingAll": "16px",
+            "contents": [
+                {"type": "text", "text": f"您好 {customer_name}，感謝您的耐心嘗試。",
+                 "size": "sm", "color": "#374151", "wrap": True},
+                {"type": "text",
+                 "text": "您的訂單已多次解析不完整，業務人員將主動聯繫您協助完成訂購。",
+                 "size": "sm", "color": "#374151", "wrap": True, "margin": "sm"},
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px",
+            "backgroundColor": "#F5F3FF",
+            "contents": [
+                {"type": "text", "text": "業務人員將於 24 小時內聯繫您",
+                 "size": "xs", "color": "#5B21B6", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
 async def push_text(to: str, text: str) -> bool:
     """Push a proactive message to a LINE userId or groupId."""
     if not settings.LINE_CHANNEL_ACCESS_TOKEN or not to:
