@@ -1,0 +1,75 @@
+/* AgriSync docs theme — matches Sunnie's Tech Library / Dashboard look (light, Atkinson Hyperlegible).
+   Loaded last on every page; remaps the old dark Tailwind palette to light. 2026-12-17 */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+:root{--tl-bg:#F8FAFC;--tl-paper:#FFFFFF;--tl-ink:#1E293B;--tl-muted:#475569;--tl-soft:#64748B;--tl-line:#E2E8F0;
+--tl-blue:#2f6fde;--tl-blue-s:#e6eefc;--tl-green:#23936a;--tl-green-s:#e2f4ec;--tl-orange:#d9772c;--tl-orange-s:#fcecdf;
+--tl-purple:#7357cf;--tl-purple-s:#ede8fb;--tl-red:#cf4b4b;--tl-red-s:#fbe6e6;--tl-yellow:#a87f0a;--tl-yellow-s:#fff6d6;
+--tl-font:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+
+/* ---- every page: font + link colour ---- */
+body{font-family:var(--tl-font)!important}
+.mono,code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+
+/* ---- dark pages (index, project, notes, skills) ---- */
+body.tl-dark{background:var(--tl-bg)!important;color:var(--tl-ink)!important}
+.tl-dark .gradient-text{background:none!important;-webkit-text-fill-color:var(--tl-ink)!important;color:var(--tl-ink)!important}
+.tl-dark .card{background:var(--tl-paper)!important;border:1px solid var(--tl-line)!important;border-radius:18px!important;box-shadow:none!important}
+.tl-dark .card:hover{border-color:#cbd5e1!important;box-shadow:0 6px 20px rgba(30,41,59,.06)!important}
+.tl-dark .hero-bg{background:none!important}
+/* text */
+.tl-dark .text-white{color:var(--tl-ink)!important}
+.tl-dark .text-slate-200,.tl-dark .text-slate-300,.tl-dark .text-gray-300{color:#334155!important}
+.tl-dark .text-slate-400,.tl-dark .text-gray-400{color:var(--tl-muted)!important}
+.tl-dark .text-slate-500,.tl-dark .text-slate-600,.tl-dark .text-gray-500{color:var(--tl-soft)!important}
+.tl-dark [class*="text-blue-"],.tl-dark [class*="text-sky-"],.tl-dark [class*="text-cyan-"]{color:var(--tl-blue)!important}
+.tl-dark [class*="text-green-"],.tl-dark [class*="text-emerald-"],.tl-dark [class*="text-teal-"]{color:var(--tl-green)!important}
+.tl-dark [class*="text-yellow-"],.tl-dark [class*="text-amber-"]{color:var(--tl-yellow)!important}
+.tl-dark [class*="text-orange-"]{color:var(--tl-orange)!important}
+.tl-dark [class*="text-red-"],.tl-dark [class*="text-pink-"],.tl-dark [class*="text-rose-"]{color:var(--tl-red)!important}
+.tl-dark [class*="text-purple-"],.tl-dark [class*="text-violet-"],.tl-dark [class*="text-indigo-"]{color:var(--tl-purple)!important}
+/* surfaces */
+.tl-dark [class*="bg-white/"],.tl-dark [class*="bg-black/"],.tl-dark .bg-slate-800,.tl-dark .bg-slate-900,.tl-dark .bg-gray-800,.tl-dark .bg-gray-900{background:var(--tl-paper)!important;border-color:var(--tl-line)!important}
+.tl-dark [class*="bg-blue-9"],.tl-dark [class*="bg-blue-6"],.tl-dark [class*="bg-sky-9"]{background:var(--tl-blue-s)!important}
+.tl-dark [class*="bg-green-9"],.tl-dark [class*="bg-emerald-9"]{background:var(--tl-green-s)!important}
+.tl-dark [class*="bg-yellow-9"],.tl-dark [class*="bg-amber-9"]{background:var(--tl-yellow-s)!important}
+.tl-dark [class*="bg-orange-9"]{background:var(--tl-orange-s)!important}
+.tl-dark [class*="bg-red-9"]{background:var(--tl-red-s)!important}
+.tl-dark [class*="bg-purple-9"],.tl-dark [class*="bg-violet-9"],.tl-dark [class*="bg-indigo-9"]{background:var(--tl-purple-s)!important}
+.tl-dark [class*="border-white/"],.tl-dark .border-slate-700,.tl-dark .border-slate-800,.tl-dark .border-gray-700,.tl-dark .border-gray-800{border-color:var(--tl-line)!important}
+/* badges / tags (light tint + strong text, like Tech Library pills) */
+.tl-dark .b-blue,.tl-dark .tag-blue,.tl-dark .badge-blue{background:var(--tl-blue-s)!important;color:var(--tl-blue)!important}
+.tl-dark .b-green,.tl-dark .tag-green,.tl-dark .badge-green{background:var(--tl-green-s)!important;color:var(--tl-green)!important}
+.tl-dark .b-yellow,.tl-dark .tag-yellow,.tl-dark .badge-yellow{background:var(--tl-yellow-s)!important;color:var(--tl-yellow)!important}
+.tl-dark .b-red,.tl-dark .tag-red,.tl-dark .badge-red{background:var(--tl-red-s)!important;color:var(--tl-red)!important}
+.tl-dark .b-purple,.tl-dark .tag-purple,.tl-dark .badge-purple{background:var(--tl-purple-s)!important;color:var(--tl-purple)!important}
+.tl-dark .b-orange,.tl-dark .badge-orange{background:var(--tl-orange-s)!important;color:var(--tl-orange)!important}
+/* tabs, filters, nav */
+.tl-dark .tab-btn,.tl-dark .filter-btn,.tl-dark .nav-link{color:var(--tl-ink)!important;border-color:var(--tl-line)!important;background:var(--tl-paper)}
+.tl-dark .tab-btn.active,.tl-dark .filter-btn.active,.tl-dark .nav-link.active,.tl-dark .sub-tab.active{background:var(--tl-ink)!important;border-color:var(--tl-ink)!important;color:#fff!important}
+.tl-dark .tab-btn:hover:not(.active),.tl-dark .nav-link:hover,.tl-dark .filter-btn:hover{background:#EAEFF3!important}
+.tl-dark .sub-tab.active{border-bottom-color:var(--tl-ink)!important}
+/* tables */
+.tl-dark th{color:var(--tl-muted)!important;border-bottom:1px solid var(--tl-line)!important;background:#F1F5F9}
+.tl-dark td{border-bottom:1px solid var(--tl-line)!important}
+.tl-dark tr:hover td{background:#F8FAFC!important}
+/* code / prompt / diagrams */
+.tl-dark .prompt-block{background:#F1F5F9!important;border-left-color:var(--tl-blue)!important;color:var(--tl-ink)!important}
+.tl-dark pre,.tl-dark code{background:#F1F5F9;color:#0f172a}
+.tl-dark .mermaid{background:#fff!important;border:1px dashed var(--tl-line)}
+.tl-dark .timeline-item::before{border-color:var(--tl-bg)!important;background:var(--tl-blue)!important}
+.tl-dark header,.tl-dark nav,.tl-dark footer{border-color:var(--tl-line)!important}
+.tl-dark [class*="bg-gradient-to"]{background-image:none!important}
+
+/* ---- document pages (sa_v2, sdd): keep print layout, align colours ---- */
+body.tl-doc{color:var(--tl-ink)!important}
+.tl-doc h1,.tl-doc h2,.tl-doc h3{font-family:var(--tl-font)!important;color:var(--tl-ink)!important}
+.tl-doc a{color:var(--tl-blue)}
+
+/* ---- shared "back to library" strip ---- */
+.tl-strip{font-family:var(--tl-font);font-size:13px;background:var(--tl-ink);color:#fff;padding:7px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.tl-strip b{font-weight:700}
+.tl-strip a{color:#fff;opacity:.9;text-decoration:none}
+.tl-strip a:hover{opacity:1;text-decoration:underline}
+@media print{.tl-strip{display:none}}
+/* inline dark bars (sticky headers / side panels) */
+.tl-dark [style*="rgba(10,10,22"],.tl-dark [style*="#0f0f1a"],.tl-dark [style*="#0a0a16"]{background:rgba(248,250,252,.96)!important;border-color:var(--tl-line)!important}
