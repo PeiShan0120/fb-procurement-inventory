@@ -30,6 +30,14 @@ def _build_system_prompt() -> str:
     day_after = (now + timedelta(days=2)).strftime("%Y-%m-%d")
     days_to_monday = (7 - now.weekday()) % 7 or 7
     next_monday = (now + timedelta(days=days_to_monday)).strftime("%Y-%m-%d")
+
+    catalog_lines = [
+        f"  {code}={prod['name']} (NT${prod['current_price']}/{prod.get('unit','kg')})"
+        for code, prod in app_state.products.items()
+        if prod.get("status") == "active"
+    ]
+    catalog = "\n".join(catalog_lines) or "  (no active products)"
+
     return f"""You are an order parser for an agricultural wholesale system (AgriSync).
 Extract order details from the user's message and return ONLY valid JSON.
 
@@ -41,19 +49,22 @@ Today's date is {today} (UTC+8 Taiwan time). Use this to resolve relative dates:
 JSON schema:
 {{
   "product_code": string or null,
-  "product_name": string,
-  "quantity_kg": number,
+  "product_name": string or null,
+  "quantity_kg": number or null,
   "delivery_date": "YYYY-MM-DD" or null,
   "confidence": float between 0 and 1,
   "notes": string or null
 }}
 
-Known product codes: LA1=美生菜, LD1=大白菜, LB1=青花菜.
+Available products (ONLY use these codes — if the product is not in this list, set product_code to null):
+{catalog}
 
 Rules:
 - confidence reflects how complete and unambiguous the order is (0.0–1.0)
 - If quantity is missing or unclear, set confidence below 0.5
+- If only the product is mentioned with no quantity/date, set confidence to 0.3
 - Always resolve relative date expressions to YYYY-MM-DD using today's date above
+- If the customer mentions a product NOT in the catalog, still capture the product_name but set product_code to null
 - Output ONLY the JSON object, no other text"""
 
 
@@ -75,9 +86,15 @@ def _sha(text: str) -> str:
 
 async def n1_input_validate(state: PipelineState) -> PipelineState:
     text = state["raw_text"].strip()
-    if len(text) < 4 or len(text) > 500:
-        return {**state, "gate": "INVALID", "gate_errors": ["Input length out of range (4–500 chars)"]}
-    keywords = ["訂", "要", "kg", "公斤", "order", "買", "purchase", "美生菜", "大白菜", "青花菜"]
+    if len(text) < 2 or len(text) > 500:
+        return {**state, "gate": "INVALID", "gate_errors": ["Input length out of range (2–500 chars)"]}
+    base_keywords = ["訂", "要", "kg", "公斤", "order", "買", "purchase"]
+    product_keywords = [
+        kw for prod in app_state.products.values()
+        for kw in (prod.get("code", "").lower(), prod.get("name", "").lower())
+        if kw
+    ]
+    keywords = base_keywords + product_keywords
     if not any(k.lower() in text.lower() for k in keywords):
         return {**state, "gate": "INVALID", "gate_errors": ["Text does not appear to be an order message"]}
     return {**state, "gate": "PENDING", "gate_errors": []}
@@ -162,6 +179,25 @@ async def n5_gate_validate(state: PipelineState) -> PipelineState:
     if state["gate"] != "PENDING":
         return state
     p = state.get("parsed") or {}
+
+    # Resolve product_code from name if the AI only returned a name
+    pc = p.get("product_code")
+    pname = p.get("product_name") or ""
+    if not pc and pname:
+        pc = next(
+            (code for code, prod in app_state.products.items() if prod.get("name") == pname),
+            None,
+        )
+        if pc:
+            p = {**p, "product_code": pc}
+            state = {**state, "parsed": p}
+
+    # Unknown product check — takes priority so customer gets the right message
+    if pc and pc not in app_state.products:
+        return {**state, "gate": "UNKNOWN_PRODUCT", "gate_errors": [f"商品代碼「{pc}」不在目錄中"]}
+    if pname and not pc:
+        return {**state, "gate": "UNKNOWN_PRODUCT", "gate_errors": [f"商品「{pname}」不在目錄中"]}
+
     errors = []
     qty = p.get("quantity_kg") or 0
     if qty <= 0:

@@ -22,6 +22,7 @@ from services.line_notify import (
     build_order_confirm_flex, build_human_review_flex,
     build_duplicate_flex, build_error_flex, build_unbound_flex,
     build_incomplete_order_hint_flex, build_needs_sales_escalation_flex,
+    build_unknown_product_flex,
     build_price_list_flex, build_my_orders_flex, build_delivery_flex,
     build_order_guide_flex, build_ai_guide_flex, build_contact_flex,
 )
@@ -139,6 +140,13 @@ async def _handle_event(event: dict) -> None:
             (e for e in result.get("gate_errors", []) if isinstance(e, str) and "ORD-" in e), ""
         )
         await reply_flex(reply_token, "⚠️ 重複訂單攔截 — AgriSync", build_duplicate_flex(orig_id))
+    elif gate == "UNKNOWN_PRODUCT":
+        attempted = parsed.get("product_name") or parsed.get("product_code") or "未知商品"
+        await reply_flex(
+            reply_token,
+            "❌ 商品不在目錄中 — AgriSync",
+            build_unknown_product_flex(attempted, state.products),
+        )
     else:
         # Update guided session with any newly parsed fields
         session = _update_order_session(user_id, parsed, state.line_order_sessions.get(user_id))
@@ -242,17 +250,32 @@ def _update_order_session(user_id: str, parsed: dict, existing: dict | None) -> 
 
 def _next_session_question(session: dict, customer_name: str) -> str:
     step = session.get("step", "product")
+
+    # Build a summary of already-collected fields
+    summary_lines = []
+    if session.get("product_code"):
+        product = state.products.get(session["product_code"], {})
+        pname = product.get("name", session["product_code"])
+        price = product.get("current_price", 0)
+        summary_lines.append(f"✅ 商品：{pname}（NT${price}/kg）")
+    if session.get("quantity_kg"):
+        summary_lines.append(f"✅ 數量：{session['quantity_kg']} kg")
+    if session.get("delivery_date"):
+        summary_lines.append(f"✅ 交貨日：{session['delivery_date']}")
+    summary = "\n".join(summary_lines)
+    prefix = f"{summary}\n\n" if summary else ""
+
     if step == "product":
-        active = [p for p in state.products.values() if p["status"] == "active"]
+        active = [p for p in state.products.values() if p.get("status") == "active"]
         opts = "、".join(f"{p['name']}({p['code']})" for p in active)
         return f"您好 {customer_name}！請問要訂購哪項商品？\n可選：{opts}"
     elif step == "quantity":
         product = state.products.get(session.get("product_code", ""), {})
         name = product.get("name", session.get("product_code", ""))
         price = product.get("current_price", 0)
-        return f"好的！請問需要多少公斤的{name}？\n（目前報價：NT${price}/kg）"
+        return f"{prefix}❓ 請問需要多少公斤的{name}？\n（目前報價：NT${price}/kg）"
     elif step == "date":
-        return "請問交貨日期是哪一天？\n（請輸入，例如：2026-12-25 或 12月25日）"
+        return f"{prefix}❓ 請問交貨日期是哪一天？\n（例如：2026-12-25 或 12月25日）"
     return "請確認訂單資訊。"
 
 

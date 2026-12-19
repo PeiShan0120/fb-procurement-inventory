@@ -62,8 +62,8 @@ async def quality_check(lot_id: str, body: QualityCheckRequest):
         db.persist_lot(lot)
         db.persist_exception(exc)
 
-        # Notify affected customers via LINE
-        from services.line_notify import notify_qc_fail
+        # Notify affected customers via LINE — soft delivery-delay message only
+        from services.line_notify import notify_qc_fail_customer
         notified_customers = set()
         for oid in affected_orders:
             order = state.orders.get(oid)
@@ -72,7 +72,7 @@ async def quality_check(lot_id: str, body: QualityCheckRequest):
             customer = state.customers.get(order["customer_id"])
             line_uid = customer.get("line_user_id") if customer else None
             if line_uid and order["customer_id"] not in notified_customers:
-                await notify_qc_fail(line_uid, oid, body.pesticide_ppm)
+                await notify_qc_fail_customer(line_uid, oid)
                 notified_customers.add(order["customer_id"])
 
         return _envelope({

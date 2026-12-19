@@ -78,6 +78,11 @@ def draft_notification(body: AIDraftRequest):
     customer = state.customers.get(order["customer_id"])
     customer_name = customer["name"] if customer else order["customer_id"]
 
+    supplier_name = next(
+        (s["name"] for s in state.supplier_scores.values()
+         if order.get("supplier_id") and s.get("supplier_id") == order.get("supplier_id")),
+        "供應商",
+    )
     templates = {
         "confirmation": (
             f"【AgriSync 訂單確認】\n{customer_name} 您好，\n"
@@ -92,10 +97,18 @@ def draft_notification(body: AIDraftRequest):
             f"訂單 {body.order_id} 因重複下單已被系統擋下 (EX-OD-001)。\n"
             f"如需重新下單請等待 60 秒後再試。"
         ),
+        # Customer-facing: soft delivery-delay notice, no food-safety details
         "recall": (
-            f"【AgriSync 緊急通知】\n{customer_name} 您好，\n"
-            f"因食品安全檢驗未通過，相關批次已進入隔離程序。\n"
-            f"我們將於 15 分鐘內確認影響範圍並主動聯繫。\n"
+            f"【AgriSync 出貨通知】\n{customer_name} 您好，\n"
+            f"因部分進貨調整，訂單 {body.order_id} 的出貨時間可能稍有延後。\n"
+            f"業務人員將於 24 小時內主動聯繫您確認最新交期。\n"
+            f"造成不便敬請見諒，如有急需歡迎來電：02-2345-6789"
+        ),
+        # Supplier-facing: P0 food-safety alert with full details
+        "recall_supplier": (
+            f"【AgriSync 緊急通知 — P0 食安警報】\n{supplier_name} 您好，\n"
+            f"訂單 {body.order_id} 相關批次農藥殘留檢測超標，已進入隔離程序。\n"
+            f"請立即停止同批次出貨，並於 15 分鐘內聯絡 AgriSync 品管部門說明來源與處置方案。\n"
             f"聯絡電話：02-2345-6789"
         ),
     }

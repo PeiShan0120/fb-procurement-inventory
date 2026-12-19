@@ -594,6 +594,59 @@ def build_incomplete_order_hint_flex(
     }
 
 
+def build_unknown_product_flex(attempted_name: str, products: dict) -> dict:
+    active = [p for p in products.values() if p.get("status") == "active"]
+    product_rows: list = []
+    for p in active:
+        product_rows.append({
+            "type": "box", "layout": "horizontal", "margin": "sm",
+            "contents": [
+                {"type": "text", "text": f"{p['name']}", "size": "sm", "flex": 3, "color": "#111827"},
+                {"type": "text", "text": p["code"], "size": "xs", "flex": 2,
+                 "color": "#6B7280", "align": "center"},
+                {"type": "text", "text": f"NT${p['current_price']:.0f}/{p.get('unit','kg')}",
+                 "size": "sm", "flex": 3, "color": "#065F38", "weight": "bold", "align": "end"},
+            ],
+        })
+    body_contents: list = [
+        {"type": "text",
+         "text": f"抱歉，「{attempted_name}」目前不在我們的商品目錄中。",
+         "size": "sm", "color": "#374151", "wrap": True},
+        {"type": "separator", "margin": "sm"},
+        {
+            "type": "box", "layout": "horizontal", "margin": "sm",
+            "contents": [
+                {"type": "text", "text": "品項", "size": "xs", "color": "#9CA3AF", "flex": 3},
+                {"type": "text", "text": "代碼", "size": "xs", "color": "#9CA3AF", "flex": 2, "align": "center"},
+                {"type": "text", "text": "單價", "size": "xs", "color": "#9CA3AF", "flex": 3, "align": "end"},
+            ],
+        },
+        *product_rows,
+    ]
+    return {
+        "type": "bubble", "size": "mega",
+        "header": {
+            "type": "box", "layout": "horizontal", "paddingAll": "16px",
+            "backgroundColor": "#EF4444",
+            "contents": [
+                {"type": "text", "text": "❌  商品不在目錄中", "weight": "bold", "color": "#ffffff", "size": "lg"}
+            ],
+        },
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "none", "paddingAll": "16px",
+            "contents": body_contents,
+        },
+        "footer": {
+            "type": "box", "layout": "vertical", "paddingAll": "12px", "backgroundColor": "#FEF2F2",
+            "contents": [
+                {"type": "text",
+                 "text": "請重新輸入可用商品名稱或代碼，或回覆「查詢報價」查看完整目錄",
+                 "size": "xs", "color": "#991B1B", "align": "center", "wrap": True},
+            ],
+        },
+    }
+
+
 def build_needs_sales_escalation_flex(customer_name: str) -> dict:
     return {
         "type": "bubble",
@@ -677,11 +730,24 @@ async def notify_order_status(line_user_id: str, order_id: str, new_status: str,
     return await push_text(line_user_id, text)
 
 
-async def notify_qc_fail(line_user_id: str, order_id: str, pesticide_ppm: float) -> bool:
+async def notify_qc_fail_supplier(line_user_id: str, order_id: str, pesticide_ppm: float) -> bool:
+    """P0 food-safety alert — sent to the supplier LINE contact."""
     text = (
-        f"【AgriSync 緊急通知 — P0 警報】\n"
-        f"相關批次農藥檢測超標（{pesticide_ppm} ppm，限值 0.5 ppm）。\n"
-        f"訂單 {order_id} 受影響，業務將於 15 分鐘內聯絡您。\n"
+        f"【AgriSync 緊急通知 — P0 食安警報】\n"
+        f"您供應的批次農藥殘留檢測超標（{pesticide_ppm} ppm，法定限值 0.5 ppm）。\n"
+        f"相關批次已進入隔離程序，訂單 {order_id} 暫停出貨。\n"
+        f"請於 15 分鐘內聯絡 AgriSync 品管部門說明。\n"
         f"聯絡電話：02-2345-6789"
+    )
+    return await push_text(line_user_id, text)
+
+
+async def notify_qc_fail_customer(line_user_id: str, order_id: str) -> bool:
+    """Soft delivery-delay notice — sent to the customer. No food-safety details."""
+    text = (
+        f"【AgriSync 出貨通知】\n"
+        f"您好，因部分進貨調整，訂單 {order_id} 的出貨時間可能稍有延後。\n"
+        f"業務人員將於 24 小時內主動聯繫您確認最新交期，造成不便敬請見諒。\n"
+        f"如有急需，歡迎來電：02-2345-6789"
     )
     return await push_text(line_user_id, text)
