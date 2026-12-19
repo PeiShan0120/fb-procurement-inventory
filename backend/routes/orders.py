@@ -139,6 +139,18 @@ def get_order(order_id: str):
     return _envelope(order)
 
 
+_NEXT_STATUSES: dict[str, list[str]] = {
+    "DRAFT":     ["CONFIRMED", "CANCELLED"],
+    "PENDING":   ["CONFIRMED", "CANCELLED"],
+    "CONFIRMED": ["PICKED",    "CANCELLED"],
+    "PICKED":    ["SHIPPED",   "CANCELLED"],
+    "SHIPPED":   ["INVOICED",  "CANCELLED"],
+    "INVOICED":  [],
+    "CANCELLED": [],
+    "PAID":      [],
+}
+
+
 @router.patch("/{order_id}/status")
 async def update_order_status(order_id: str, body: OrderStatusUpdate):
     order = state.orders.get(order_id)
@@ -148,6 +160,12 @@ async def update_order_status(order_id: str, body: OrderStatusUpdate):
         raise HTTPException(status_code=422, detail=f"Invalid status: {body.status}")
 
     old_status = order["status"]
+    allowed = _NEXT_STATUSES.get(old_status, [])
+    if body.status not in allowed:
+        raise HTTPException(
+            status_code=422,
+            detail=f"EX-ORD-004: 狀態轉換不合法 — {old_status} → {body.status} 不被允許。允許的下一步：{allowed or ['（終態）']}",
+        )
     now = datetime.utcnow().isoformat()
     order["status"] = body.status
     order["updated_at"] = now
