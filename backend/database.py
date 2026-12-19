@@ -91,6 +91,7 @@ customers_table = Table(
     Column("credit_used",  Float,       nullable=False, default=0),
     Column("status",       String(20),  nullable=False, default="active"),
     Column("line_user_id", String(100)),
+    Column("password",     String(200)),
 )
 
 invoices_table = Table(
@@ -128,6 +129,12 @@ eight_d_reports_table = Table(
 def init_db():
     """Create tables if they don't exist. Safe to call multiple times."""
     metadata.create_all(engine)
+    # Migrate: add password column to existing customers table if absent
+    with engine.begin() as conn:
+        try:
+            conn.execute(text("ALTER TABLE customers ADD COLUMN password TEXT"))
+        except Exception:
+            pass  # column already exists
 
 
 # ── Load from DB into state dicts ─────────────────────────────────────────────
@@ -155,7 +162,9 @@ def load_all() -> dict:
             result["ai_logs"].append(json.loads(row._mapping["payload"]))
 
         for row in conn.execute(customers_table.select()):
-            result["customers"][row._mapping["id"]] = dict(row._mapping)
+            d = dict(row._mapping)
+            d.setdefault("password", "")
+            result["customers"][d["id"]] = d
 
         for row in conn.execute(invoices_table.select()):
             result["invoices"][row._mapping["id"]] = dict(row._mapping)
@@ -217,7 +226,7 @@ def persist_exception(exc: dict):
 
 
 def persist_customer(customer: dict):
-    row = {k: customer[k] for k in ("id", "name", "credit_limit", "credit_used", "status", "line_user_id")
+    row = {k: customer[k] for k in ("id", "name", "credit_limit", "credit_used", "status", "line_user_id", "password")
            if k in customer}
     with engine.begin() as conn:
         _upsert(conn, customers_table, customers_table.c.id, row)

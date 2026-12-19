@@ -17,6 +17,7 @@ from routes.payment import router as payment_router
 from routes.invoices import router as invoices_router
 from routes.reports import router as reports_router
 from routes.suppliers import router as suppliers_router
+from routes.security import router as security_router
 import state
 import database as db
 
@@ -38,10 +39,12 @@ async def lifespan(app: FastAPI):
         state.exceptions.update(persisted["exceptions"])
     if persisted["ai_logs"]:
         state.ai_logs.extend(persisted["ai_logs"])
-    # Restore persisted customer LINE bindings (overrides seed defaults)
+    # Restore persisted customer data (LINE IDs + passwords override seed defaults)
     for cid, cdata in persisted.get("customers", {}).items():
         if cid in state.customers:
             state.customers[cid]["line_user_id"] = cdata.get("line_user_id")
+            if cdata.get("password"):
+                state.customers[cid]["password"] = cdata["password"]
         else:
             state.customers[cid] = dict(cdata)
     # Persist seed customers that aren't in DB yet
@@ -120,6 +123,32 @@ app.add_middleware(
 )
 
 
+_SQL_PATTERNS = ("union select", "drop table", "<script", "../", "etc/passwd", "cmd.exe")
+
+
+def _get_client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    return forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
+
+
+def _record_security_event(event_type: str, ip: str, path: str, method: str, status: int, detail: str):
+    from datetime import datetime
+    evt = {
+        "id": f"SEC-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}",
+        "type": event_type,
+        "ip": ip,
+        "path": path,
+        "method": method,
+        "status_code": status,
+        "detail": detail,
+        "created_at": datetime.utcnow().isoformat(),
+    }
+    state.security_events.append(evt)
+    if len(state.security_events) > 500:
+        state.security_events[:] = state.security_events[-500:]
+    log.warning("security_event", type=event_type, ip=ip, path=path, detail=detail)
+
+
 @app.middleware("http")
 async def api_key_auth(request: Request, call_next):
     """Reject requests missing X-API-Key when API_KEY is configured."""
@@ -128,8 +157,46 @@ async def api_key_auth(request: Request, call_next):
         if request.method != "OPTIONS" and request.url.path not in skip_paths:
             key = request.headers.get("X-API-Key", "")
             if key != settings.API_KEY:
+                ip = _get_client_ip(request)
+                _record_security_event("AUTH_FAIL", ip, request.url.path, request.method, 401,
+                                       "Invalid or missing API key")
                 from fastapi.responses import JSONResponse
                 return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def security_scan(request: Request, call_next):
+    """Detect suspicious request patterns and rate abuse."""
+    ip = _get_client_ip(request)
+    path = request.url.path
+    query = str(request.url.query).lower()
+    now = time.time()
+
+    # Detect SQL injection / path traversal patterns in URL
+    combined = (path + "?" + query).lower()
+    for pat in _SQL_PATTERNS:
+        if pat in combined:
+            _record_security_event("INJECTION_ATTEMPT", ip, path, request.method, 400,
+                                   f"Suspicious pattern: {pat!r}")
+            break
+
+    # Rate limiting: >60 requests/minute from same IP triggers an event
+    window = state._rate_window.setdefault(ip, [])
+    window[:] = [t for t in window if now - t < 60]
+    window.append(now)
+    if len(window) > 60:
+        _record_security_event("RATE_ABUSE", ip, path, request.method, 429,
+                               f"{len(window)} requests in last 60 s")
+
+    # Prune rate window dict when it grows large
+    if len(state._rate_window) > 1000:
+        cutoff = now - 60
+        for k in list(state._rate_window):
+            state._rate_window[k] = [t for t in state._rate_window[k] if t > cutoff]
+            if not state._rate_window[k]:
+                del state._rate_window[k]
+
     return await call_next(request)
 
 
@@ -159,6 +226,7 @@ app.include_router(payment_router)
 app.include_router(invoices_router)
 app.include_router(reports_router)
 app.include_router(suppliers_router)
+app.include_router(security_router)
 
 
 @app.get("/auth/validate")
