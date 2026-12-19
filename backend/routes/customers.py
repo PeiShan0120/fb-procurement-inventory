@@ -1,7 +1,13 @@
+from datetime import datetime
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 from models import LineBindRequest, CustomerCreate
 import state
 import database as db
+
+
+class CustomerAuthRequest(BaseModel):
+    password: str
 
 router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
 
@@ -36,6 +42,7 @@ def create_customer(body: CustomerCreate):
         "credit_used": body.credit_used,
         "status": body.status,
         "line_user_id": body.line_user_id,
+        "password": body.password or "",
     }
     state.customers[customer_id] = customer
     db.persist_customer(customer)
@@ -89,3 +96,29 @@ def unbind_line_user(customer_id: str):
     state.customers[customer_id]["line_user_id"] = None
     db.persist_customer(state.customers[customer_id])
     return _envelope({"customer_id": customer_id, "status": "unbound"})
+
+
+@router.post("/{customer_id}/auth")
+def auth_customer(customer_id: str, body: CustomerAuthRequest):
+    customer = state.customers.get(customer_id)
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    stored = customer.get("password") or ""
+    if not stored or body.password != stored:
+        raise HTTPException(status_code=401, detail="Invalid customer password")
+    session = {
+        "id": f"SES-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}",
+        "customer_id": customer_id,
+        "customer_name": customer["name"],
+        "login_at": datetime.utcnow().isoformat(),
+    }
+    state.customer_sessions.append(session)
+    if len(state.customer_sessions) > 1000:
+        state.customer_sessions[:] = state.customer_sessions[-1000:]
+    return _envelope({"ok": True, "customer_id": customer_id, "name": customer["name"]})
+
+
+@router.get("/sessions")
+def list_customer_sessions(limit: int = 200):
+    sessions = state.customer_sessions[-limit:][::-1]
+    return _envelope(sessions, {"total": len(state.customer_sessions)})

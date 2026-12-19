@@ -84,6 +84,7 @@ class CustomerCreate(BaseModel):
     credit_used: float = 0.0
     status: str = "active"
     line_user_id: Optional[str] = None
+    password: Optional[str] = None
 
 
 class InvoiceMarkPaid(BaseModel):
