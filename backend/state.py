@@ -542,6 +542,7 @@ supplier_scores: dict = {
         "total_lots": 52,
         "quarantined_lots": 1,
         "last_updated": "2026-12-07T00:00:00",
+        "line_user_id": None,
     },
     "F-002": {
         "supplier_id": "F-002",
@@ -552,6 +553,7 @@ supplier_scores: dict = {
         "total_lots": 38,
         "quarantined_lots": 2,
         "last_updated": "2026-12-07T00:00:00",
+        "line_user_id": None,
     },
 }
 
