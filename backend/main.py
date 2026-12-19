@@ -24,11 +24,21 @@ import database as db
 log = structlog.get_logger()
 
 
+_startup_error: str | None = None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global _startup_error
     # --- Startup: init DB, load persisted state ---
-    db.init_db()
-    persisted = db.load_all()
+    try:
+        db.init_db()
+        persisted = db.load_all()
+    except Exception as exc:
+        _startup_error = f"DB init failed: {exc}"
+        log.error("startup_db_error", error=str(exc))
+        # Fall through — serve from seed data in memory
+        persisted = {"orders": {}, "lots": {}, "exceptions": {}, "ai_logs": [], "customers": {}, "invoices": {}, "eight_d_reports": {}}
     if persisted["orders"]:
         state.orders.update(persisted["orders"])
     if persisted["lots"]:
@@ -93,7 +103,7 @@ async def lifespan(app: FastAPI):
         state._order_counter = oc
     if ec > state._exception_counter:
         state._exception_counter = ec
-    log.info("startup_complete", orders=len(state.orders), lots=len(state.lots), exceptions=len(state.exceptions))
+    log.info("startup_complete", orders=len(state.orders), lots=len(state.lots), exceptions=len(state.exceptions), startup_error=_startup_error)
     yield
     # Shutdown: nothing needed — write-through means DB is already up to date
 
